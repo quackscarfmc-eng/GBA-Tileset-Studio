@@ -12,7 +12,7 @@ import std/[os, strutils]
 import gts/[demo, exporter, selftest]
 import ui/app as appmod
 
-const AppVersion* = "1.0.2"
+const AppVersion* = "1.2.0"
 
 proc main() =
   var args = commandLineParams()
@@ -50,6 +50,7 @@ proc main() =
       quit(0)
     of "--screenshot":
       # GUI smoke test: --screenshot <file.png> [--frames N] [--load-demo]
+      #                 [--settings] [--hover X,Y] [--script "f m x,y|f d|f u|f k <code>"]
       var i = 1
       while i < args.len:
         case args[i]
@@ -58,6 +59,19 @@ proc main() =
           if i < args.len: appmod.gScreenshotFrame = parseInt(args[i])
         of "--load-demo":
           appmod.gLoadDemoOnStart = true
+        of "--settings":
+          appmod.gStartInSettings = true
+        of "--hover":
+          inc i
+          if i < args.len:
+            let parts = args[i].split(',')
+            if parts.len == 2:
+              appmod.gHoverX = parseInt(parts[0])
+              appmod.gHoverY = parseInt(parts[1])
+        of "--script":
+          inc i
+          if i < args.len:
+            appmod.gScript = appmod.parseScript(args[i])
         else:
           appmod.gScreenshotPath = args[i]
         inc i

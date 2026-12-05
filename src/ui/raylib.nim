@@ -46,6 +46,10 @@ proc GetTime*(): cdouble
 proc SetExitKey*(key: cint)
 proc SetConfigFlags*(flags: cuint)
 proc GetRandomValue*(min: cint, max: cint): cint
+proc SetWindowSize*(width: cint, height: cint)
+proc GetCurrentMonitor*(): cint
+proc GetMonitorWidth*(monitor: cint): cint
+proc GetMonitorHeight*(monitor: cint): cint
 
 # ---- input ----
 proc IsKeyPressed*(key: cint): bool
@@ -59,6 +63,7 @@ proc IsMouseButtonReleased*(button: cint): bool
 proc GetMousePosition*(): Vector2
 proc GetMouseWheelMove*(): cfloat
 proc SetMouseCursor*(cursor: cint)
+proc SetMousePosition*(x: cint, y: cint)
 proc GetTouchX*(): cint
 proc GetTouchY*(): cint
 
@@ -159,6 +164,10 @@ const
   FlagVsyncHint* = 0x00000040
   FlagMsaa4xHint* = 0x00000020
 
+  MouseCursorDefault* = 0
+  MouseCursorResizeEW* = 10      # <->
+  MouseCursorResizeNS* = 11      # up/down arrows
+
   TextFilterPoint* = 0
   PixelFormatUncompressedR8G8B8A8* = 1
 
@@ -185,9 +194,24 @@ proc UnloadDroppedFiles*(files: FilePathList) {.cdecl, importc.}
 proc DrawCircle*(centerX: cint, centerY: cint, radius: cfloat, c: Color) {.cdecl, importc.}
 proc SetWindowMinSize*(w: cint, h: cint) {.cdecl, importc.}
 
-# int-arg conveniences (Nim int -> cint) so UI code can pass plain ints
+# int-arg conveniences (Nim int -> cint/cfloat) so UI code can pass plain ints
 proc DrawRectangle*(x, y, w, h: int, c: Color) {.inline.} =
   DrawRectangle(x.cint, y.cint, w.cint, h.cint, c)
+
+proc DrawCircle*(cx, cy, r: int, c: Color) {.inline.} =
+  DrawCircle(cx.cint, cy.cint, r.cfloat, c)
+
+proc BeginScissorMode*(x, y, w, h: int) {.inline.} =
+  BeginScissorMode(x.cint, y.cint, w.cint, h.cint)
+
+proc SetWindowMinSize*(w, h: int) {.inline.} =
+  SetWindowMinSize(w.cint, h.cint)
+
+proc SetWindowSize*(w, h: int) {.inline.} =
+  SetWindowSize(w.cint, h.cint)
+
+proc SetMousePosition*(x, y: int) {.inline.} =
+  SetMousePosition(x.cint, y.cint)
 
 proc TakeScreenshot*(fileName: cstring) {.cdecl, importc.}
 proc IsWindowState*(flag: cuint): bool {.cdecl, importc.}

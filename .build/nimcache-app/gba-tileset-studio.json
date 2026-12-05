@@ -2,48 +2,7 @@
   "cacheVersion": "D20240927T193831",
   "outputFile": "/home/gilesb/Projects/Code/GBA-Tileset-Studio/build/gba-tileset-studio",
   "outputLastModificationTime": "",
-  "compile": [
-    [
-      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sexceptions.nim.c",
-      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sexceptions.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sexceptions.nim.c"
-    ],
-    [
-      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sdollars.nim.c",
-      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sdollars.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sdollars.nim.c"
-    ],
-    [
-      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem.nim.c",
-      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem.nim.c"
-    ],
-    [
-      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@soserrors.nim.c",
-      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@soserrors.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@soserrors.nim.c"
-    ],
-    [
-      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@senvvars.nim.c",
-      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@senvvars.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@senvvars.nim.c"
-    ],
-    [
-      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sos.nim.c",
-      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sos.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sos.nim.c"
-    ],
-    [
-      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@ssheet.nim.c",
-      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@ssheet.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@ssheet.nim.c"
-    ],
-    [
-      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@swidgets.nim.c",
-      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@swidgets.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@swidgets.nim.c"
-    ],
-    [
-      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@sapp.nim.c",
-      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@sapp.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@sapp.nim.c"
-    ],
-    [
-      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mmain.nim.c",
-      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mmain.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mmain.nim.c"
-    ]
-  ],
+  "compile": [],
   "link": [
     "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@stinyfiledialogs@stinyfiledialogs.c.o",
     "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sexceptions.nim.c.o",

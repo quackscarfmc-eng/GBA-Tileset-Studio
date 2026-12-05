@@ -1,17 +1,23 @@
 ## GBA Tileset Studio — native desktop application (raylib UI).
 ## State + frame loop + all views: header, tools/palette panel, tilesheet
-## view, pixel editor, metatile properties, status bar, modals and toasts.
+## view, pixel editor, metatile properties, settings view, status bar,
+## modals and toasts.
 import std/[os, strutils, unicode, sequtils, options]
-import raylib, theme, widgets, filedlg
+import std/algorithm except fill   # algorithm.fill would shadow ToolKind.fill
+import raylib, theme, widgets, filedlg, settings
 import gts/[types, color, behaviors, sheet, demo, project, exporter, importer]
 
-const AppVersion = "1.0.2"
+const AppVersion = "1.2.0"
 
 type
   Toast = object
     msg: string
     born: float64
     bad: bool
+
+  MainView = enum
+    mvEditor     # tilesheet + pixel editor (the working view)
+    mvSettings   # theme / UI-scale settings page
 
   ModalKind = enum
     mkNone
@@ -78,6 +84,25 @@ type
     strokeActive: bool
     lastFrameDir: string
     frameCount: int
+    # view + settings
+    view: MainView
+    settings: Settings
+    # pane sizes (BASE px at 1.0 scale; 0 = follow the theme default).
+    # Stored unscaled so a saved layout rescales together with the UI scale.
+    leftBase: int
+    rightBase: int
+    editBase: int
+    splitDrag: int              # -1 none / 0 left / 1 right / 2 editor height
+    splitMoved: bool            # pane size changed since the drag started
+    # panel scroll (left/right panels overflow at large UI scales or on
+    # short windows — their content becomes scrollable then)
+    leftScroll: int
+    rightScroll: int
+    leftContentH: int
+    rightContentH: int
+    # settings page scroll (same mechanism; content grows with UI scale)
+    setScroll: int
+    setContentH: int
 
 const ZoomLevels = [16, 24, 32, 48, 64, 96, 128]
 
@@ -86,11 +111,59 @@ var
   gScreenshotPath* = ""      # set -> TakeScreenshot(path) then exit
   gScreenshotFrame* = 30     # frame index to capture
   gLoadDemoOnStart* = false
+  gStartInSettings* = false  # open on the settings page (smoke tests)
+  gHoverX* = -1              # park the mouse here every frame (smoke tests;
+  gHoverY* = -1              # used to capture tooltip/hover rendering)
+
+type
+  ScriptStep = object
+    frame: int
+    kind: char          # 'm' move, 'd' press, 'u' release, 'k' key, 'w' wheel
+    x, y: int           # move target / wheel amount*100 / key code
+
+var gScript*: seq[ScriptStep] = @[]   # --script "f m x,y|f d|f u|f k <code>"
+var gScriptHeld = false               # synthetic left button held
+var gScriptWheel = 0.0'f32            # wheel injected this frame
+
+proc parseScript*(spec: string): seq[ScriptStep] =
+  ## "30 m 40,305|32 d|40 u|45 k 71" -> steps. Tolerant of extra spaces.
+  for part in spec.split('|'):
+    let p = part.strip()
+    if p.len == 0: continue
+    var it = ScriptStep(frame: -1, kind: '?')
+    var rest = ""
+    # format: <frame> <kind> [args]
+    var sp = p.split(' ', maxsplit = 2)
+    if sp.len < 2: continue
+    try: it.frame = parseInt(sp[0])
+    except ValueError: continue
+    it.kind = sp[1][0]
+    if sp.len >= 3: rest = sp[2].strip()
+    case it.kind
+    of 'm':
+      let xy = rest.split(',')
+      if xy.len == 2:
+        try:
+          it.x = parseInt(xy[0]); it.y = parseInt(xy[1])
+        except ValueError: continue
+      else: continue
+    of 'd', 'u':
+      discard
+    of 'k':
+      try: it.x = parseInt(rest)
+      except ValueError: continue
+    of 'w':
+      try: it.x = parseInt(rest)
+      except ValueError: continue
+    else: continue
+    result.add it
+  result.sort(proc(a, b: ScriptStep): int = cmp(a.frame, b.frame))
 
 proc newApp(): App =
   result = App(
     sheet: Tilesheet(name: "", columns: BlockColumns, rows: 1,
                      palette: newSeqWith(16, TransparentColor)),
+    settings: defaultSettings(),
     selectedBlock: 0,
     selAnchor: -1,
     activeColor: 1,
@@ -102,6 +175,10 @@ proc newApp(): App =
     editorZoom: 14,
     sheetTexW: -1,
     sheetTexH: -1,
+    leftBase: 0,
+    rightBase: 0,
+    editBase: 0,
+    splitDrag: -1,
   )
 
 # ------------------------------------------------------------------
@@ -393,6 +470,37 @@ proc updateStats(app: App) =
   app.statsDirty = false
 
 # ------------------------------------------------------------------
+# settings (theme + UI scale)
+# ------------------------------------------------------------------
+
+proc fitWindowToScale() =
+  ## After a UI-scale change, keep the window large enough for the scaled
+  ## chrome (bounded by the monitor size; never shrinks the window).
+  let minW = min(sc(1024), GetMonitorWidth(GetCurrentMonitor()).int)
+  let minH = min(sc(640), GetMonitorHeight(GetCurrentMonitor()).int)
+  SetWindowMinSize(minW, minH)
+  if GetScreenWidth().int < minW or GetScreenHeight().int < minH:
+    SetWindowSize(max(GetScreenWidth().int, minW), max(GetScreenHeight().int, minH))
+
+proc setTheme(app: App, k: ThemeKind) =
+  app.settings.theme = k
+  applyThemeKind(k)          # recolours every theme var immediately
+  app.sheetTexValid = false  # transparency checkerboard is baked into it
+  saveSettings(app.settings)
+
+proc setScale(app: App, s: float32) =
+  app.settings.scale = s
+  setUiScale(s)
+  app.setScroll = 0          # page height changes — restart at the top
+  saveSettings(app.settings)
+  fitWindowToScale()
+
+proc applyLoadedSettings(app: App) =
+  applySettings(app.settings)
+  app.sheetTexValid = false
+  fitWindowToScale()
+
+# ------------------------------------------------------------------
 # layout + drawing
 # ------------------------------------------------------------------
 
@@ -403,142 +511,311 @@ type Layout = object
   leftX, leftY, leftW, leftH: int
   rightX, rightY, rightW, rightH: int
 
-proc computeLayout(): Layout =
+proc headerRow2Width(): int =
+  ## Total x-consumption of the header action row on ONE line
+  ## (import .. grid toggle). Keep the numbers in sync with drawHeader.
+  Pad + sc(116 + 96 + 82 + 82 + 128 + 124 + 112) + sc(66)
+
+proc computeLayout(app: App): Layout =
   result.W = GetScreenWidth().int
   result.H = GetScreenHeight().int
-  let centerW = result.W - LeftPanelW - RightPanelW - 4 * Pad
+  # the action row wraps onto a second line when it cannot fit the window
+  # width (small windows, large UI scales) — grow the header accordingly
+  HeaderH = if headerRow2Width() > result.W - Pad: sc(95) else: sc(68)
+  # user-sized panes (base px -> screen px); fall back to the theme default
+  var leftW = if app.leftBase > 0: sc(app.leftBase) else: LeftPanelW
+  var rightW = if app.rightBase > 0: sc(app.rightBase) else: RightPanelW
+  let minCenter = sc(320)
+  # keep the centre view usable on small windows: clamp the panes
+  rightW = min(rightW, max(sc(200), result.W - sc(200) - minCenter - 4 * Pad))
+  leftW = min(leftW, max(sc(150), result.W - rightW - minCenter - 4 * Pad))
+  leftW = max(sc(130), leftW)
+  rightW = max(sc(200), rightW)
+  let centerW = result.W - leftW - rightW - 4 * Pad
   let centerH = result.H - HeaderH - StatusH - 4 * Pad
   result.leftX = Pad
   result.leftY = HeaderH + Pad
-  result.leftW = LeftPanelW
+  result.leftW = leftW
   result.leftH = centerH
-  result.rightX = result.W - RightPanelW - Pad
+  result.rightX = result.W - rightW - Pad
   result.rightY = HeaderH + Pad
-  result.rightW = RightPanelW
+  result.rightW = rightW
   result.rightH = centerH
-  let editH = min(EditorH, max(150, centerH div 3))
-  result.editX = LeftPanelW + 2 * Pad
+  var editH = if app.editBase > 0: sc(app.editBase)
+              else: min(EditorH, max(sc(150), centerH div 3))
+  editH = max(sc(110), min(editH, centerH - sc(140)))
+  result.editX = leftW + 2 * Pad
   result.editY = result.H - StatusH - Pad - editH
   result.editW = centerW
   result.editH = editH
-  result.sheetX = LeftPanelW + 2 * Pad
+  result.sheetX = leftW + 2 * Pad
   result.sheetY = HeaderH + Pad
   result.sheetW = centerW
   result.sheetH = centerH - editH - Pad
+
+# ------------------------------------------------------------------
+# resizable panes (draggable splitters)
+# ------------------------------------------------------------------
+
+const SplitGrip = 4          # visual bar thickness
+const SplitHot = 6           # grab zone half-extent beyond the bar
+
+proc savePaneSizes(app: App) =
+  app.settings.paneLeft = app.leftBase
+  app.settings.paneRight = app.rightBase
+  app.settings.paneEditH = app.editBase
+  saveSettings(app.settings)
+
+proc splitterV(app: App, L: var Layout, x, y, h: int, which: int): bool =
+  ## Vertical splitter bar in the gap before a pane; returns true while the
+  ## pointer is over it (hover OR an active drag on it). New base sizes are
+  ## simply written and computeLayout() clamps them into legal range on the
+  ## relayout, so the centre view can never be squeezed away.
+  let cx = x                       # bar centre
+  let hov = app.ctx.inp.mouse.pointIn(cx - SplitHot, y - SplitHot,
+                                      SplitHot * 2 + 1, h + SplitHot * 2)
+  let active = app.splitDrag == which
+  let barW = if active or hov: SplitGrip + 2 else: SplitGrip
+  DrawRectangle(cx - barW div 2, y, barW, h,
+                if active or hov: SplitterHover else: Splitter)
+  if active or hov:
+    SetMouseCursor(MouseCursorResizeEW)
+  # start a drag
+  if app.splitDrag < 0 and hov and app.ctx.inp.leftPressed:
+    app.splitDrag = which
+    app.splitMoved = false
+    return true
+  if active:
+    if app.ctx.inp.leftDown:
+      let nb = case which
+               of 0: max(0, int((app.ctx.inp.mouse.x.float32 -
+                                 L.leftX.float32 - Pad.float32 / 2) /
+                                uiScale + 0.5'f32))
+               of 1: max(0, int((L.W.float32 - app.ctx.inp.mouse.x.float32 -
+                                 Pad.float32 * 1.5) / uiScale + 0.5'f32))
+               else: app.rightBase
+      if which == 0 and nb != app.leftBase:
+        app.leftBase = nb
+        app.splitMoved = true
+      if which == 1 and nb != app.rightBase:
+        app.rightBase = nb
+        app.splitMoved = true
+      L = computeLayout(app)   # relayout the remaining frame with the new size
+      return true
+    else:
+      # released
+      app.splitDrag = -1
+      if app.splitMoved: app.savePaneSizes()
+      return false
+  return hov
+
+proc splitterH(app: App, L: var Layout, y, x, w: int): bool =
+  ## Horizontal splitter between the sheet view and the pixel editor.
+  let hov = app.ctx.inp.mouse.pointIn(x - SplitHot, y - SplitHot,
+                                      w + SplitHot * 2, SplitHot * 2 + 1)
+  let active = app.splitDrag == 2
+  let barH = if active or hov: SplitGrip + 2 else: SplitGrip
+  DrawRectangle(x, y - barH div 2, w, barH,
+                if active or hov: SplitterHover else: Splitter)
+  if active or hov:
+    SetMouseCursor(MouseCursorResizeNS)
+  if app.splitDrag < 0 and hov and app.ctx.inp.leftPressed:
+    app.splitDrag = 2
+    app.splitMoved = false
+    return true
+  if active:
+    if app.ctx.inp.leftDown:
+      let nb = max(0, int((L.H.float32 - StatusH.float32 - Pad.float32 -
+                           app.ctx.inp.mouse.y.float32 - Pad.float32 / 2) /
+                          uiScale + 0.5'f32))
+      if nb != app.editBase:
+        app.editBase = nb
+        app.splitMoved = true
+      L = computeLayout(app)
+      return true
+    else:
+      app.splitDrag = -1
+      if app.splitMoved: app.savePaneSizes()
+      return false
+  return hov
+
+proc drawSplitters(app: App, L: var Layout) =
+  ## Draggable pane dividers: left pane width, right pane width and the
+  ## pixel-editor height. Only in the editor view. (The mouse cursor is
+  ## reset to the default arrow at the start of every frame; hovered or
+  ## active splitters override it with a resize cursor.)
+  if app.splitDrag < 0 and app.modal != mkNone:
+    return
+  # left splitter: in the Pad gap between the left panel and the sheet view
+  let lx = L.leftX + L.leftW + Pad div 2
+  discard app.splitterV(L, lx, L.leftY, L.leftH, 0)
+  # right splitter: in the Pad gap between the sheet view and the right panel
+  let rx = L.rightX - Pad div 2
+  discard app.splitterV(L, rx, L.rightY, L.rightH, 1)
+  # editor-height splitter: in the Pad gap between the sheet and the editor
+  let ey = L.editY - Pad div 2
+  discard app.splitterH(L, ey, L.sheetX, L.sheetW)
 
 proc drawHeader(app: App, L: Layout) =
   DrawRectangle(0, 0, L.W, HeaderH, BgPanel)
   DrawRectangle(0, HeaderH - 1, L.W, 1, Border)
   # row 1: brand + project name
-  text("GBA", Pad + 2, 8, FontTitle, Accent)
-  text(" TILESET STUDIO", Pad + 62, 8, FontTitle, TextMain)
-  text("v" & AppVersion, Pad + 250, 12, FontSmall, TextFaint)
-  var x = 310
-  text("Project", x, 4, FontSmall, TextDim)
-  if textField(app.ctx, "projname", x, 21, 200, 22, app.projectName, "project name"):
+  text("GBA", Pad + sc(2), sc(8), FontTitle, Accent)
+  text(" TILESET STUDIO", Pad + sc(62), sc(8), FontTitle, TextMain)
+  let brandW = MeasureText("GBA TILESET STUDIO", FontTitle.cint).int
+  text("v" & AppVersion, Pad + brandW + sc(16), sc(12), FontSmall, TextFaint)
+  var x = sc(310)
+  text("Project", x, sc(4), FontSmall, TextDim)
+  if textField(app.ctx, "projname", x, sc(21), sc(200), sc(22), app.projectName, "project name"):
     discard
   if app.unsaved:
-    DrawCircle((x + 210).cint, 15, 3, Amber)
+    DrawCircle(x + sc(210), sc(15), sc(3), Amber)
     app.ctx.tooltip("projname", "unsaved changes")
-  # row 2: actions
+  # settings button, anchored to the top-right corner (always reachable,
+  # raised + icon so it reads as a real button)
+  if settingsButton(app.ctx, "settings", L.W - sc(116) - Pad, sc(8), sc(116), sc(28),
+                    on = app.view == mvSettings):
+    app.view = if app.view == mvSettings: mvEditor else: mvSettings
+  app.ctx.tooltip("settings", "Theme, UI scale and pane layout")
+  # row 2: actions (wraps onto a second line on narrow windows / big scales)
   x = Pad
-  let rowY = 46
-  if button(app.ctx, "import", x, rowY, 108, 21, "Import PNG", accent = true):
+  var rowY = sc(46)
+  proc rowWrap(needW: int) =
+    if x > Pad and x + needW > L.W - Pad:
+      x = Pad
+      rowY += sc(27)
+  rowWrap(sc(108))
+  if button(app.ctx, "import", x, rowY, sc(108), sc(21), "Import PNG", accent = true):
     let path = openPngDialog(app.lastFrameDir)
     if path.len > 0:
       app.pendingImportPath = path
       app.pendingRemoveEmpty = false
       app.modal = mkImportOpts
       app.modalTitle = "Import PNG"
-  x += 116
-  if button(app.ctx, "demo", x, rowY, 88, 21, "Load Demo"):
+  x += sc(116)
+  rowWrap(sc(88))
+  if button(app.ctx, "demo", x, rowY, sc(88), sc(21), "Load Demo"):
     if app.unsaved and app.sheet.blocks.len > 0:
       app.modal = mkConfirmDemo
       app.modalTitle = "Load demo tileset?"
       app.modalMsg = "You have unsaved changes - loading the demo will replace the current tileset."
     else:
       app.loadDemo()
-  x += 96
-  if button(app.ctx, "open", x, rowY, 74, 21, "Open..."):
+  x += sc(96)
+  rowWrap(sc(74))
+  if button(app.ctx, "open", x, rowY, sc(74), sc(21), "Open..."):
     let path = openProjectDialog("")
     if path.len > 0: app.doOpenProject(path)
-  x += 82
-  if button(app.ctx, "save", x, rowY, 74, 21, "Save"):
+  x += sc(82)
+  rowWrap(sc(74))
+  if button(app.ctx, "save", x, rowY, sc(74), sc(21), "Save"):
     app.doSaveProject()
-  x += 82
-  if button(app.ctx, "export", x, rowY, 112, 21, "Export ZIP", accent = true,
+  x += sc(82)
+  rowWrap(sc(112))
+  if button(app.ctx, "export", x, rowY, sc(112), sc(21), "Export ZIP", accent = true,
             enabled = app.sheet.blocks.len > 0):
     let path = saveZipDialog(
       (if app.projectName.len > 0: app.projectName else: "tileset") & "_porymap.zip")
     if path.len > 0: app.doExport(path)
-  x += 128
+  x += sc(128)
   # history
   let canUndo = app.past.len > 0
   let canRedo = app.future.len > 0
-  if button(app.ctx, "undo", x, rowY, 56, 21, "Undo", enabled = canUndo):
+  rowWrap(sc(120))
+  if button(app.ctx, "undo", x, rowY, sc(56), sc(21), "Undo", enabled = canUndo):
     app.undo()
   app.ctx.tooltip("undo", "Undo (Ctrl+Z)")
-  if button(app.ctx, "redo", x + 60, rowY, 56, 21, "Redo", enabled = canRedo):
+  if button(app.ctx, "redo", x + sc(60), rowY, sc(56), sc(21), "Redo", enabled = canRedo):
     app.redo()
   app.ctx.tooltip("redo", "Redo (Ctrl+Y)")
-  x += 124
+  x += sc(124)
   # zoom
-  if button(app.ctx, "zoomout", x, rowY, 30, 21, "-", enabled = app.zoomIdx > 0):
+  rowWrap(sc(112))
+  if button(app.ctx, "zoomout", x, rowY, sc(30), sc(21), "-", enabled = app.zoomIdx > 0):
     dec app.zoomIdx
   app.ctx.tooltip("zoomout", "Zoom out (-)")
   let zl = $(ZoomLevels[app.zoomIdx] div 16) & "x"
-  textC(zl, x + 30, rowY + 4, 44, FontSmall, TextDim)
-  if button(app.ctx, "zoomin", x + 74, rowY, 30, 21, "+", enabled = app.zoomIdx < ZoomLevels.len - 1):
+  textC(zl, x + sc(30), rowY + sc(4), sc(44), FontSmall, TextDim)
+  if button(app.ctx, "zoomin", x + sc(74), rowY, sc(30), sc(21), "+", enabled = app.zoomIdx < ZoomLevels.len - 1):
     inc app.zoomIdx
   app.ctx.tooltip("zoomin", "Zoom in (+)")
-  x += 112
-  if toggle(app.ctx, "gridtgl", x, rowY, 66, 21, "Grid", app.showGrid):
+  x += sc(112)
+  rowWrap(sc(66))
+  if toggle(app.ctx, "gridtgl", x, rowY, sc(66), sc(21), "Grid", app.showGrid):
     app.showGrid = not app.showGrid
   app.ctx.tooltip("gridtgl", "Toggle grid overlay (G)")
 
 proc drawLeftPanel(app: App, L: Layout) =
   drawPanel(L.leftX, L.leftY, L.leftW, L.leftH)
-  var y = L.leftY + Pad
+  let innerX = L.leftX + 1
+  let innerY = L.leftY + 1
+  let innerW = L.leftW - 2
+  let innerH = L.leftH - 2
+  # the panel content becomes scrollable when taller than the panel
+  # (large UI scales on small windows, very short windows)
+  let scrollable = app.leftContentH > innerH
+  let viewW = if scrollable: innerW - sc(10) else: innerW
+  if scrollable:
+    let viewMax = app.leftContentH - innerH
+    if app.ctx.inp.wheel != 0 and
+        app.ctx.inp.mouse.pointIn(L.leftX, L.leftY, L.leftW, L.leftH):
+      app.leftScroll = max(0, min(viewMax,
+        app.leftScroll - int(app.ctx.inp.wheel * sc(48).float32)))
+    app.leftScroll = max(0, min(app.leftScroll, viewMax))
+    BeginScissorMode(innerX, innerY, viewW, innerH)
+    app.ctx.clipOn = true
+    app.ctx.clipX = innerX
+    app.ctx.clipY = innerY
+    app.ctx.clipW = viewW
+    app.ctx.clipH = innerH
+  let contentTop = L.leftY + Pad
+  var y = contentTop - app.leftScroll
+  let panelW = if scrollable: L.leftW - sc(12) else: L.leftW
   text("TOOLS", L.leftX + Pad, y, FontSmall, TextDim)
-  y += 18
+  y += sc(18)
   let names = ["Pencil", "Eraser", "Picker", "Fill"]
   let keys = ["B", "E", "I", "F"]
   for i, n in names:
     let on = app.tool == ToolKind(i)
-    if tabButton(app.ctx, "tool" & $i, L.leftX + Pad, y, L.leftW - 2 * Pad, 26,
+    if tabButton(app.ctx, "tool" & $i, L.leftX + Pad, y, panelW - 2 * Pad, sc(26),
                  n & "  " & keys[i], on):
       app.tool = ToolKind(i)
-    inc y, 28
-  y += 8
+    inc y, sc(28)
+  y += sc(8)
   text("LAYER", L.leftX + Pad, y, FontSmall, TextDim)
-  y += 18
-  if tabButton(app.ctx, "layerbottom", L.leftX + Pad, y, (L.leftW - 3 * Pad) div 2, 26,
+  y += sc(18)
+  if tabButton(app.ctx, "layerbottom", L.leftX + Pad, y, (panelW - 3 * Pad) div 2, sc(26),
                "Bottom", app.activeLayer == bottom):
     app.activeLayer = bottom
-  if tabButton(app.ctx, "layertop", L.leftX + Pad + (L.leftW - 3 * Pad) div 2 + Pad, y,
-               (L.leftW - 3 * Pad) div 2, 26, "Top", app.activeLayer == top):
+  if tabButton(app.ctx, "layertop", L.leftX + Pad + (panelW - 3 * Pad) div 2 + Pad, y,
+               (panelW - 3 * Pad) div 2, sc(26), "Top", app.activeLayer == top):
     app.activeLayer = top
   app.ctx.tooltip("layertop", "Toggle layer (T)")
-  y += 34
+  y += sc(34)
   text("PALETTE", L.leftX + Pad, y, FontSmall, TextDim)
-  y += 18
-  let sw = (L.leftW - 3 * Pad) div 2
-  let sh = 26
+  y += sc(18)
+  let sw = (panelW - 3 * Pad) div 2
+  let sh = sc(26)
   for i in 0 ..< 16:
     let col = i mod 2
     let row = i div 2
     let sx = L.leftX + Pad + col * (sw + Pad)
-    let sy = y + row * (sh + 4)
+    let sy = y + row * (sh + sc(4))
     let c = app.sheet.palette[i]
     let (r, g, b) = gbaToRgb8(c)
     let isHot = app.ctx.hovered(sx, sy, sw, sh, "pal" & $i)
-    DrawRectangle(sx.cint, sy.cint, sw.cint, sh.cint, color(r, g, b, 255))
+    DrawRectangle(sx, sy, sw, sh, color(r, g, b, 255))
     DrawRectangleLinesEx(rect(sx.float32, sy.float32, sw.float32, sh.float32), 1,
-                         if isHot: color(255, 255, 255, 200) else: Border)
+                         if isHot: HoverOutline else: Border)
     if i == app.activeColor:
       DrawRectangleLinesEx(rect(sx.float32 - 1, sy.float32 - 1,
                                 (sw + 2).float32, (sh + 2).float32), 2, Accent)
-    text($i, sx + 3, sy + 3, FontSmall, if (r + g + b) div 3 > 120: TextMain else: color(10, 10, 10, 255))
+    # label colour follows the SWATCH brightness (not the theme): dark
+    # swatches get light text, bright swatches dark text — otherwise index
+    # numbers vanish on near-black palette entries
+    text($i, sx + sc(3), sy + sc(3), FontSmall,
+         if (r + g + b) div 3 > 120: color(12, 14, 16, 255)
+         else: color(238, 242, 246, 255))
     # click = select; right-click = edit color
     if app.ctx.consumeClick(sx, sy, sw, sh):
       app.activeColor = i
@@ -552,8 +829,8 @@ proc drawLeftPanel(app: App, L: Layout) =
       app.modalTitle = "Edit palette color " & $i
     app.ctx.tooltip("pal" & $i, gbaHex24(app.sheet.palette[i]) & "  " &
       formatBgr15(app.sheet.palette[i]) & "  (right-click to edit)")
-  y += 8 * (sh + 4) + 6
-  if button(app.ctx, "editpal", L.leftX + Pad, y, L.leftW - 2 * Pad, 26, "Edit color..."):
+  y += 8 * (sh + sc(4)) + sc(6)
+  if button(app.ctx, "editpal", L.leftX + Pad, y, panelW - 2 * Pad, sc(26), "Edit color..."):
     let i = app.activeColor
     app.colorEditIndex = i
     app.colorEditOrig = app.sheet.palette[i]
@@ -562,24 +839,54 @@ proc drawLeftPanel(app: App, L: Layout) =
     app.colorEditB = app.sheet.palette[i].b
     app.modal = mkColorEditor
     app.modalTitle = "Edit palette color " & $i
-  y += 34
-  if toggle(app.ctx, "transmode", L.leftX + Pad, y, L.leftW - 2 * Pad, 26,
+  y += sc(34)
+  if toggle(app.ctx, "transmode", L.leftX + Pad, y, panelW - 2 * Pad, sc(26),
             if app.transparentMode == checker: "Checker bg" else: "Magenta bg",
             app.transparentMode == magenta):
     app.transparentMode = if app.transparentMode == checker: magenta else: checker
     app.sheetTexValid = false
+  app.leftContentH = y + sc(26) + Pad - contentTop
+  if scrollable:
+    EndScissorMode()
+    app.ctx.clipOn = false
+    discard vScrollBar(app.ctx, innerX + innerW - sc(10), innerY, sc(10), innerH,
+                       app.leftContentH, app.leftScroll)
+  else:
+    app.leftScroll = 0
 
 proc drawRightPanel(app: App, L: Layout) =
   drawPanel(L.rightX, L.rightY, L.rightW, L.rightH)
-  var y = L.rightY + Pad
+  let innerX = L.rightX + 1
+  let innerY = L.rightY + 1
+  let innerW = L.rightW - 2
+  let innerH = L.rightH - 2
+  # scrollable when the metatile form overflows (large scales / short windows)
+  let scrollable = app.rightContentH > innerH
+  if scrollable:
+    let viewMax = app.rightContentH - innerH
+    if app.ctx.inp.wheel != 0 and
+        app.ctx.inp.mouse.pointIn(L.rightX, L.rightY, L.rightW, L.rightH):
+      app.rightScroll = max(0, min(viewMax,
+        app.rightScroll - int(app.ctx.inp.wheel * sc(48).float32)))
+    app.rightScroll = max(0, min(app.rightScroll, viewMax))
+    BeginScissorMode(innerX, innerY, innerW - sc(10), innerH)
+    app.ctx.clipOn = true
+    app.ctx.clipX = innerX
+    app.ctx.clipY = innerY
+    app.ctx.clipW = innerW - sc(10)
+    app.ctx.clipH = innerH
+  let contentTop = L.rightY + Pad
+  var y = contentTop - app.rightScroll
   let x = L.rightX + Pad
-  let w = L.rightW - 2 * Pad
+  let w = (if scrollable: L.rightW - sc(12) else: L.rightW) - 2 * Pad
   text("METATILE", x, y, FontSmall, TextDim)
-  y += 18
+  y += sc(18)
   let hasSel = app.selectedBlock in 0 ..< app.sheet.blocks.len
   let blk = if hasSel: some(app.sheet.blocks[app.selectedBlock]) else: none(Block)
   # preview (composite, 3x)
-  drawPanel(x, y, 64, 64, sunken = true)
+  let pvS = sc(3)                 # preview pixel size
+  let pvP = sc(64)                # preview panel size
+  drawPanel(x, y, pvP, pvP, sunken = true)
   if blk.isSome:
     let pal = effectivePalette(app.sheet, blk.get)
     for py in 0 ..< BlockPx:
@@ -591,91 +898,99 @@ proc drawRightPanel(app: App, L: Layout) =
         if idx != 0:
           let c = if idx < pal.len: pal[idx] else: pal[0]
           let (r, g, b) = gbaToRgb8(c)
-          DrawRectangle((x + 4 + px * 3).cint, (y + 4 + py * 3).cint, 3, 3,
+          DrawRectangle(x + sc(4) + px * pvS, y + sc(4) + py * pvS, pvS, pvS,
                         color(r, g, b, 255))
-  text("#" & $app.selectedBlock, x + 76, y + 4, FontLarge, TextMain)
+  text("#" & $app.selectedBlock, x + sc(76), y + sc(4), FontLarge, TextMain)
   if blk.isSome:
-    text(truncTo(if blk.get.label.len > 0: blk.get.label else: "(unlabeled)", w - 80),
-         x + 76, y + 28, FontSmall, TextDim)
-    text("0x" & resolveBehavior(blk.get.behavior).toHex(3), x + 76, y + 44, FontSmall, TextFaint)
-  y += 74
+    text(truncTo(if blk.get.label.len > 0: blk.get.label else: "(unlabeled)", w - sc(80)),
+         x + sc(76), y + sc(28), FontSmall, TextDim)
+    text("0x" & resolveBehavior(blk.get.behavior).toHex(3), x + sc(76), y + sc(44), FontSmall, TextFaint)
+  y += sc(74)
   text("Label", x, y, FontSmall, TextDim)
-  y += 16
+  y += sc(16)
   if hasSel and blk.isSome:
     var labelBuf = blk.get.label
-    if textField(app.ctx, "blabel", x, y, w, 26, labelBuf, "METATILE_LABEL"):
+    if textField(app.ctx, "blabel", x, y, w, sc(26), labelBuf, "METATILE_LABEL"):
       app.pushHistory()
       app.sheet.blocks[app.selectedBlock].label = labelBuf
       app.sheetTexValid = false # labels do not affect pixels; keep dirty flag sane
       app.statsDirty = true
   else:
-    DrawRectangle(x.cint, y.cint, w.cint, 26, BgSunken)
-  y += 34
+    DrawRectangle(x, y, w, sc(26), BgSunken)
+  y += sc(34)
   text("Behavior", x, y, FontSmall, TextDim)
-  y += 16
+  y += sc(16)
   let behaviorLabel = if blk.isSome: blk.get.behavior else: "-"
-  if button(app.ctx, "behavior", x, y, w, 26, truncTo(behaviorLabel, w - 30),
+  if button(app.ctx, "behavior", x, y, w, sc(26), truncTo(behaviorLabel, w - sc(30)),
             enabled = hasSel):
     app.behaviorFilter = ""
     app.behaviorScroll = 0
     app.modal = mkBehaviorPicker
     app.modalTitle = "Metatile behavior"
-  y += 34
+  y += sc(34)
   text("Layer type", x, y, FontSmall, TextDim)
-  y += 16
+  y += sc(16)
   let layerNames = LAYER_TYPE_NAMES
   let curLayer = if blk.isSome: blk.get.layerType else: 0
-  app.ctx.dropdown("layertype", x, y, w, 26, layerNames, curLayer) do (i: int):
+  app.ctx.dropdown("layertype", x, y, w, sc(26), layerNames, curLayer) do (i: int):
     if hasSel:
       app.pushHistory()
       app.sheet.blocks[app.selectedBlock].layerType = i
       app.statsDirty = true
-  y += 34
+  y += sc(34)
   text("Terrain", x, y, FontSmall, TextDim)
-  y += 16
+  y += sc(16)
   let curTerrain = if blk.isSome: blk.get.terrain else: 0
-  app.ctx.dropdown("terrain", x, y, w, 26, TERRAIN_NAMES, curTerrain) do (i: int):
+  app.ctx.dropdown("terrain", x, y, w, sc(26), TERRAIN_NAMES, curTerrain) do (i: int):
     if hasSel:
       app.pushHistory()
       app.sheet.blocks[app.selectedBlock].terrain = i
       app.statsDirty = true
-  y += 34
+  y += sc(34)
   if hasSel and blk.isSome:
-    if toggle(app.ctx, "encounter", x, y, (w - Pad) div 2, 26, "Encounter",
+    if toggle(app.ctx, "encounter", x, y, (w - Pad) div 2, sc(26), "Encounter",
               blk.get.encounter):
       app.pushHistory()
       app.sheet.blocks[app.selectedBlock].encounter = not blk.get.encounter
       app.statsDirty = true
-    if toggle(app.ctx, "priority", x + (w - Pad) div 2 + Pad, y, (w - Pad) div 2, 26,
+    if toggle(app.ctx, "priority", x + (w - Pad) div 2 + Pad, y, (w - Pad) div 2, sc(26),
               "Priority", blk.get.priority):
       app.pushHistory()
       app.sheet.blocks[app.selectedBlock].priority = not blk.get.priority
-  y += 34
+  y += sc(34)
   # flips apply to selection
   let halfW = (w - Pad) div 2
-  if button(app.ctx, "fliph", x, y, halfW, 26, "Flip H"):
+  if button(app.ctx, "fliph", x, y, halfW, sc(26), "Flip H"):
     app.pushHistory()
     flipSelection(app.sheet, app.selectionIndices(), h = true, v = false)
     app.sheetTexValid = false
-  if button(app.ctx, "flipv", x + halfW + Pad, y, halfW, 26, "Flip V"):
+  if button(app.ctx, "flipv", x + halfW + Pad, y, halfW, sc(26), "Flip V"):
     app.pushHistory()
     flipSelection(app.sheet, app.selectionIndices(), h = false, v = true)
     app.sheetTexValid = false
-  y += 32
-  if button(app.ctx, "dup", x, y, halfW, 26, "Duplicate"):
+  y += sc(32)
+  if button(app.ctx, "dup", x, y, halfW, sc(26), "Duplicate"):
     app.pushHistory()
     discard duplicateBlock(app.sheet, app.selectedBlock)
     app.sheetTexValid = false
     app.statsDirty = true
-  if button(app.ctx, "addrow", x + halfW + Pad, y, halfW, 26, "+ Blank row"):
+  if button(app.ctx, "addrow", x + halfW + Pad, y, halfW, sc(26), "+ Blank row"):
     app.pushHistory()
     addBlankRow(app.sheet)
     app.sheetTexValid = false
     app.statsDirty = true
-  y += 32
-  if button(app.ctx, "delblock", x, y, w, 26, "Delete metatile(s)", danger = true,
+  y += sc(32)
+  if button(app.ctx, "delblock", x, y, w, sc(26), "Delete metatile(s)", danger = true,
             enabled = app.selectionIndices().len > 0):
     app.deleteSelected(erasePixelsOnly = false)
+  app.rightContentH = y + sc(26) + Pad - contentTop
+  if scrollable:
+    EndScissorMode()
+    app.ctx.clipOn = false
+    discard vScrollBar(app.ctx, innerX + innerW - sc(10), innerY, sc(10), innerH,
+                       app.rightContentH, app.rightScroll)
+  else:
+    app.rightScroll = 0
 
 proc drawSheetView(app: App, L: Layout) =
   drawPanel(L.sheetX, L.sheetY, L.sheetW, L.sheetH, sunken = true)
@@ -701,7 +1016,7 @@ proc drawSheetView(app: App, L: Layout) =
         app.scrollX = (app.scrollX + int(app.ctx.inp.mouse.x)) * ZoomLevels[app.zoomIdx] div zoom - int(app.ctx.inp.mouse.x)
         app.scrollY = (app.scrollY + int(app.ctx.inp.mouse.y)) * ZoomLevels[app.zoomIdx] div zoom - int(app.ctx.inp.mouse.y)
     elif over:
-      app.scrollY -= int(app.ctx.inp.wheel * 48)
+      app.scrollY -= int(app.ctx.inp.wheel * sc(48).float32)
   app.scrollX = max(0, min(app.scrollX, max(0, contentW - innerW)))
   app.scrollY = max(0, min(app.scrollY, max(0, contentH - innerH)))
   BeginScissorMode(innerX.cint, innerY.cint, innerW.cint, innerH.cint)
@@ -716,18 +1031,18 @@ proc drawSheetView(app: App, L: Layout) =
     for c in 0 .. app.sheet.columns:
       let gx = drawX + c * zoom
       DrawRectangle(gx.cint, innerY.cint, 1, innerH.cint,
-                    if c mod 2 == 0: color(30, 38, 48, 200) else: color(24, 30, 38, 200))
+                    if c mod 2 == 0: GridA else: GridB)
     for r in 0 .. app.sheet.rows:
       let gy = drawY + r * zoom
       DrawRectangle(innerX.cint, gy.cint, innerW.cint, 1,
-                    if r mod 2 == 0: color(30, 38, 48, 200) else: color(24, 30, 38, 200))
-    if zoom >= 48:
+                    if r mod 2 == 0: GridA else: GridB)
+    if zoom >= sc(48):
       for c in 0 .. app.sheet.columns * 2:
         let gx = drawX + c * (zoom div 2)
-        DrawRectangle(gx.cint, innerY.cint, 1, innerH.cint, color(20, 25, 32, 160))
+        DrawRectangle(gx.cint, innerY.cint, 1, innerH.cint, GridSub)
       for r in 0 .. app.sheet.rows * 2:
         let gy = drawY + r * (zoom div 2)
-        DrawRectangle(innerX.cint, gy.cint, innerW.cint, 1, color(20, 25, 32, 160))
+        DrawRectangle(innerX.cint, gy.cint, innerW.cint, 1, GridSub)
   # hover
   let mx = app.ctx.inp.mouse.x.int
   let my = app.ctx.inp.mouse.y.int
@@ -749,11 +1064,12 @@ proc drawSheetView(app: App, L: Layout) =
                               zoom.float32, zoom.float32), 2, SelectionGlow)
   EndScissorMode()
   # scrollbars
+  let sbW = sc(10)
   if contentH > innerH:
-    discard vScrollBar(app.ctx, innerX + innerW - 10, innerY, 10, innerH,
+    discard vScrollBar(app.ctx, innerX + innerW - sbW, innerY, sbW, innerH,
                        contentH, app.scrollY)
   if contentW > innerW:
-    discard hScrollBar(app.ctx, innerX, innerY + innerH - 10, innerW - (if contentH > innerH: 10 else: 0),
+    discard hScrollBar(app.ctx, innerX, innerY + innerH - sbW, innerW - (if contentH > innerH: sbW else: 0),
                        contentW, app.scrollX)
   # click / drag select
   let inView = app.ctx.inp.mouse.pointIn(innerX, innerY, innerW, innerH)
@@ -772,38 +1088,51 @@ proc drawSheetView(app: App, L: Layout) =
 
 proc drawPixelEditor(app: App, L: Layout) =
   drawPanel(L.editX, L.editY, L.editW, L.editH)
-  let z = app.editorZoom
+  # effective zoom: the user zoom is clamped so the canvas fits the panel
+  # height and leaves room for the side controls (and the right panel);
+  # the canvas shifts left when the window is narrow
+  let availH = L.editH - 2 * Pad
+  let availW = L.editW - 2 * Pad
+  var z = min(app.editorZoom, max(6, availH div BlockPx))
+  if BlockPx * z > availW - sc(92):
+    z = max(6, (availW - sc(92)) div BlockPx)
   let canvasW = BlockPx * z
-  let cx = L.editX + Pad + 190
+  let cx = L.editX + Pad + min(sc(190), max(Pad, availW - canvasW - sc(92)))
   let cy = L.editY + (L.editH - canvasW) div 2
-  # title
-  text("PIXEL EDITOR", L.editX + Pad, L.editY + 8, FontSmall, TextDim)
+  # title / info column: only when the gap left of the canvas is wide enough
+  # to be readable (at extreme scales on narrow windows the canvas takes
+  # the space instead of riding over the text)
+  let textColW = cx - (L.editX + Pad) - Pad
+  let showInfo = textColW >= sc(70)
+  if showInfo:
+    text("PIXEL EDITOR", L.editX + Pad, L.editY + sc(8), FontSmall, TextDim)
   let hasSel = app.selectedBlock in 0 ..< app.sheet.blocks.len
   if not hasSel:
     textC("select a metatile in the sheet view", L.editX, L.editY + L.editH div 2,
           L.editW, FontMedium, TextFaint)
     return
   let blk = app.sheet.blocks[app.selectedBlock]
-  text("metatile #" & $app.selectedBlock &
-    (if blk.label.len > 0: "  " & blk.label else: ""),
-    L.editX + Pad, L.editY + 26, FontMedium, TextMain)
-  text(truncTo("editing " & (if app.activeLayer == bottom: "bottom" else: "top") &
-    " layer | " & $ToolKind(app.tool), 178, FontSmall), L.editX + Pad, L.editY + 46, FontSmall, TextDim)
-  text("left: apply tool", L.editX + Pad, L.editY + L.editH - 40, FontSmall, TextFaint)
-  text("right: erase", L.editX + Pad, L.editY + L.editH - 26, FontSmall, TextFaint)
+  if showInfo:
+    text(truncTo("metatile #" & $app.selectedBlock &
+      (if blk.label.len > 0: "  " & blk.label else: ""), textColW),
+      L.editX + Pad, L.editY + sc(26), FontMedium, TextMain)
+    text(truncTo("editing " & (if app.activeLayer == bottom: "bottom" else: "top") &
+      " layer | " & $ToolKind(app.tool), textColW, FontSmall), L.editX + Pad, L.editY + sc(46), FontSmall, TextDim)
+    text(truncTo("left: apply tool", textColW), L.editX + Pad, L.editY + L.editH - sc(40), FontSmall, TextFaint)
+    text(truncTo("right: erase", textColW), L.editX + Pad, L.editY + L.editH - sc(26), FontSmall, TextFaint)
   # canvas
-  DrawRectangle(cx.cint, cy.cint, canvasW.cint, canvasW.cint, BgSunken)
+  DrawRectangle(cx, cy, canvasW, canvasW, BgSunken)
   DrawTexturePro(app.editTex, rect(0, 0, 16, 16),
                  rect(cx.float32, cy.float32, canvasW.float32, canvasW.float32),
                  v2(0, 0), 0, color(255, 255, 255, 255))
   if app.showGrid:
     for i in 0 .. 16:
-      DrawRectangle((cx + i * z).cint, cy.cint, 1, canvasW.cint, color(18, 23, 30, 220))
-      DrawRectangle(cx.cint, (cy + i * z).cint, canvasW.cint, 1, color(18, 23, 30, 220))
+      DrawRectangle(cx + i * z, cy, 1, canvasW, GridPixel)
+      DrawRectangle(cx, cy + i * z, canvasW, 1, GridPixel)
     # 8x8 quadrant lines stronger
     for i in [0, 8, 16]:
-      DrawRectangle((cx + i * z).cint, cy.cint, 1, canvasW.cint, color(8, 10, 14, 255))
-      DrawRectangle(cx.cint, (cy + i * z).cint, canvasW.cint, 1, color(8, 10, 14, 255))
+      DrawRectangle(cx + i * z, cy, 1, canvasW, GridPixelStrong)
+      DrawRectangle(cx, cy + i * z, canvasW, 1, GridPixelStrong)
   DrawRectangleLinesEx(rect(cx.float32 - 1, cy.float32 - 1,
                             (canvasW + 2).float32, (canvasW + 2).float32), 1, BorderHi)
   # hover cell
@@ -815,7 +1144,7 @@ proc drawPixelEditor(app: App, L: Layout) =
     app.ctx.inp.mouse.pointIn(cx, cy, canvasW, canvasW)
   if overCanvas:
     DrawRectangleLinesEx(rect((cx + px * z).float32, (cy + py * z).float32,
-                              z.float32, z.float32), 1, color(255, 255, 255, 180))
+                              z.float32, z.float32), 1, HoverCell)
     app.ctx.hot = "pixeleditor"
   # painting
   if overCanvas and (app.ctx.inp.leftPressed or app.ctx.inp.rightPressed):
@@ -837,36 +1166,169 @@ proc drawPixelEditor(app: App, L: Layout) =
   if overCanvas:
     let i = py * BlockPx + px
     let val = int(app.sheet.blocks[app.selectedBlock].layerOf(app.activeLayer)[i])
-    text("(" & $px & "," & $py & ") idx " & $val, cx, cy + canvasW + 6, FontSmall, TextDim)
-  # editor zoom buttons (right of canvas)
-  let zx = cx + canvasW + 16
-  if button(app.ctx, "edzoomout", zx, cy, 28, 28, "-", enabled = app.editorZoom > 6):
+    text("(" & $px & "," & $py & ") idx " & $val, cx, cy + canvasW + sc(6), FontSmall, TextDim)
+  # editor side controls (right of canvas) — a compact 2-per-row grid so
+  # the stack fits beside the canvas at every UI scale
+  let zx = cx + canvasW + sc(12)
+  let zy = cy
+  if button(app.ctx, "edzoomout", zx, zy, sc(36), sc(28), "-", enabled = app.editorZoom > 6):
     dec app.editorZoom
-  if button(app.ctx, "edzoomin", zx, cy + 32, 28, 28, "+", enabled = app.editorZoom < 24):
+  app.ctx.tooltip("edzoomout", "Pixel editor zoom out")
+  if button(app.ctx, "edzoomin", zx + sc(42), zy, sc(36), sc(28), "+", enabled = app.editorZoom < 24):
     inc app.editorZoom
-  if toggle(app.ctx, "edghost", zx, cy + 68, 72, 26, "Ghost",
+  app.ctx.tooltip("edzoomin", "Pixel editor zoom in")
+  if toggle(app.ctx, "edghost", zx, zy + sc(32), sc(78), sc(28), "Ghost",
             app.ghostInactive):
     app.ghostInactive = not app.ghostInactive
+  app.ctx.tooltip("edghost", "Ghost the inactive layer")
   # layer quick-toggle
-  if tabButton(app.ctx, "edbottom", zx, cy + 100, 72, 26, "Bottom",
+  if tabButton(app.ctx, "edbottom", zx, zy + sc(64), sc(36), sc(28), "Bot",
                app.activeLayer == bottom):
     app.activeLayer = bottom
-  if tabButton(app.ctx, "edtop", zx, cy + 128, 72, 26, "Top",
+  app.ctx.tooltip("edbottom", "Edit bottom layer (T)")
+  if tabButton(app.ctx, "edtop", zx + sc(42), zy + sc(64), sc(36), sc(28), "Top",
                app.activeLayer == top):
     app.activeLayer = top
+  app.ctx.tooltip("edtop", "Edit top layer (T)")
 
 proc drawStatusBar(app: App, L: Layout) =
   DrawRectangle(0, L.H - StatusH, L.W, StatusH, BgPanel)
   DrawRectangle(0, (L.H - StatusH - 1).cint, L.W, 1, Border)
   let hints = "B/E/I/F tools | T layer | G grid | C/V/X clipboard | Del delete | Shift+Del clear | Ctrl+Z/Y history | Ctrl+S save"
   let hintsW = MeasureText(hints.cstring, FontSmall.cint).int
+  let ty = L.H - StatusH + sc(6)
   if app.statsCache.len > 0:
     let stats = app.statsCache.join("   |   ")
-    let avail = L.W - Pad * 2 - hintsW - 24
-    text(truncTo(stats, avail, FontSmall), Pad, L.H - StatusH + 6, FontSmall, TextDim)
+    let avail = L.W - Pad * 2 - hintsW - sc(24)
+    if avail >= sc(120):
+      text(truncTo(stats, avail, FontSmall), Pad, ty, FontSmall, TextDim)
+    else:
+      text(truncTo(app.statsCache[0], L.W - Pad * 2 - hintsW - sc(24), FontSmall),
+           Pad, ty, FontSmall, TextDim)
   else:
-    text("empty project", Pad, L.H - StatusH + 6, FontSmall, TextFaint)
-  textR(hints, L.W - Pad, L.H - StatusH + 6, FontSmall, TextFaint)
+    text("empty project", Pad, ty, FontSmall, TextFaint)
+  textR(hints, L.W - Pad, ty, FontSmall, TextFaint)
+
+# ------------------------------------------------------------------
+# settings view
+# ------------------------------------------------------------------
+
+proc drawSettingsPage(app: App, L: Layout) =
+  ## Theme (dark / light / system), UI scale and pane layout. Everything
+  ## applies live. The page scrolls when the content outgrows the window
+  ## (large UI scales on short windows) — the Done button stays pinned.
+  let x = Pad
+  let y = HeaderH + Pad
+  let w = L.W - 2 * Pad
+  let h = L.H - HeaderH - StatusH - 2 * Pad
+  drawPanel(x, y, w, h)
+  let innerX = x + 1
+  let innerY = y + 1
+  let innerW = w - 2
+  let innerH = h - 2
+  let scrollable = app.setContentH > innerH
+  let viewW = if scrollable: innerW - sc(10) else: innerW
+  if scrollable:
+    let viewMax = app.setContentH - innerH
+    if app.ctx.inp.wheel != 0 and app.ctx.inp.mouse.pointIn(x, y, w, h):
+      app.setScroll = max(0, min(viewMax,
+        app.setScroll - int(app.ctx.inp.wheel * sc(48).float32)))
+    app.setScroll = max(0, min(app.setScroll, viewMax))
+    BeginScissorMode(innerX, innerY, viewW, innerH)
+    app.ctx.clipOn = true
+    app.ctx.clipX = innerX
+    app.ctx.clipY = innerY
+    app.ctx.clipW = viewW
+    app.ctx.clipH = innerH
+  let cx = x + sc(24)
+  var yy = y + sc(18) - app.setScroll
+  text("SETTINGS", cx, yy, FontTitle, TextMain)
+  DrawRectangle(cx, yy + FontTitle + sc(6), w - sc(48), 1, Border)
+  yy += FontTitle + sc(30)
+
+  # --- theme ------------------------------------------------------
+  text("THEME", cx, yy, FontSmall, TextDim)
+  yy += sc(24)
+  let themeNames = ["Dark", "Light", "System"]
+  let themeTips = ["Emerald on charcoal - the original studio look",
+                   "Paper palette for bright rooms",
+                   "Follow your desktop's colour scheme"]
+  let btnW = sc(110)
+  let btnH = sc(30)
+  for i, n in themeNames:
+    let on = app.settings.theme == ThemeKind(i)
+    if tabButton(app.ctx, "settheme" & $i, cx + i * (btnW + sc(10)), yy, btnW, btnH,
+                 n, on):
+      if not on: app.setTheme(ThemeKind(i))
+    app.ctx.tooltip("settheme" & $i, themeTips[i])
+  yy += btnH + sc(12)
+  let themeNote = case app.settings.theme
+    of thSystem: "System - your desktop prefers " &
+                 (if themeIsDark(): "dark" else: "light")
+    of thDark: "Dark - emerald on charcoal"
+    of thLight: "Light - paper"
+  text(themeNote, cx, yy, FontSmall, TextFaint)
+  yy += sc(40)
+
+  # --- UI scale ---------------------------------------------------
+  text("UI SCALE", cx, yy, FontSmall, TextDim)
+  yy += sc(24)
+  let scaleSteps = [0.75'f32, 1.0'f32, 1.25'f32, 1.5'f32, 1.75'f32]
+  let scaleLabels = ["75%", "100%", "125%", "150%", "175%"]
+  for i, s in scaleSteps:
+    let on = abs(app.settings.scale - s) < 0.01'f32
+    if tabButton(app.ctx, "setscale" & $i, cx + i * (sc(84) + sc(10)), yy, sc(84), btnH,
+                 scaleLabels[i], on):
+      if not on: app.setScale(s)
+    app.ctx.tooltip("setscale" & $i, "Interface at " & scaleLabels[i])
+  yy += btnH + sc(12)
+  text("Scales fonts, panels and controls - applied instantly and saved.",
+       cx, yy, FontSmall, TextFaint)
+  yy += sc(40)
+
+  # --- pane layout ------------------------------------------------
+  text("PANE LAYOUT", cx, yy, FontSmall, TextDim)
+  yy += sc(24)
+  text("Drag the bars between panels to resize the tools palette, the",
+       cx, yy, FontSmall, TextMain)
+  yy += sc(20)
+  text("metatile panel and the pixel editor. Sizes are remembered.",
+       cx, yy, FontSmall, TextMain)
+  yy += sc(26)
+  let custom = app.leftBase > 0 or app.rightBase > 0 or app.editBase > 0
+  if button(app.ctx, "resetpanes", cx, yy, sc(180), btnH, "Reset pane layout",
+            enabled = custom):
+    app.leftBase = 0
+    app.rightBase = 0
+    app.editBase = 0
+    app.savePaneSizes()
+  app.ctx.tooltip("resetpanes", "Back to the default panel sizes")
+  yy += btnH + sc(28)
+
+  # --- about ------------------------------------------------------
+  text("ABOUT", cx, yy, FontSmall, TextDim)
+  yy += sc(24)
+  text("GBA Tileset Studio v" & AppVersion & " - native Nim + raylib",
+       cx, yy, FontMedium, TextMain)
+  yy += sc(26)
+  text("Settings are stored in " & settingsPath(), cx, yy, FontSmall, TextFaint)
+  # content height for next frame's scrollability check (+ bottom padding so
+  # the last section can scroll clear of the pinned Done button)
+  app.setContentH = yy + sc(26) + sc(56) - (y + sc(18))
+  if scrollable:
+    EndScissorMode()
+    app.ctx.clipOn = false
+    discard vScrollBar(app.ctx, innerX + innerW - sc(10), innerY, sc(10), innerH,
+                       app.setContentH, app.setScroll)
+  else:
+    app.setScroll = 0
+
+  # done -> back to the editor (bottom-LEFT: the bottom-right corner is
+  # where toasts appear). Pinned: always visible regardless of scroll.
+  if button(app.ctx, "setdone", x + Pad, y + h - sc(38) - Pad,
+            sc(104), sc(30), "Done", accent = true):
+    app.view = mvEditor
+  app.ctx.tooltip("setdone", "Back to the editor (Esc)")
 
 # ------------------------------------------------------------------
 # modals + toasts
@@ -874,112 +1336,113 @@ proc drawStatusBar(app: App, L: Layout) =
 
 proc drawModal(app: App, L: Layout) =
   if app.modal == mkNone: return
-  DrawRectangle(0, 0, L.W, L.H, color(0, 0, 0, 160))
-  let mw = 480
+  DrawRectangle(0, 0, L.W, L.H, OverlayDim)
+  let mw = min(sc(480), L.W - 2 * Pad)
   let mh = case app.modal
-           of mkImportOpts: 240
-           of mkBehaviorPicker: 420
-           of mkExportSummary: 300
-           of mkColorEditor: 300
-           else: 190
+           of mkImportOpts: min(sc(240), L.H - 2 * Pad)
+           of mkBehaviorPicker: min(sc(420), L.H - 2 * Pad)
+           of mkExportSummary: min(sc(300), L.H - 2 * Pad)
+           of mkColorEditor: min(sc(300), L.H - 2 * Pad)
+           else: min(sc(190), L.H - 2 * Pad)
   let mx = (L.W - mw) div 2
   let my = (L.H - mh) div 2
-  DrawRectangle(mx.cint, my.cint, mw.cint, mh.cint, BgPanel)
+  DrawRectangle(mx, my, mw, mh, BgPanel)
   DrawRectangleLinesEx(rect(mx.float32, my.float32, mw.float32, mh.float32), 2, BorderHi)
-  text(app.modalTitle, mx + 16, my + 12, FontLarge, if app.modalErr: Danger else: TextMain)
-  var y = my + 44
+  text(app.modalTitle, mx + sc(16), my + sc(12), FontLarge, if app.modalErr: Danger else: TextMain)
+  var y = my + sc(44)
   case app.modal
   of mkNone: discard
   of mkConfirmDemo:
-    var wrapped = app.modalMsg
-    text(wrapped, mx + 16, y, FontMedium, TextMain)
-    y = my + mh - 48
-    if button(app.ctx, "md-yes", mx + mw - 190, y, 84, 30, "Load demo", accent = true):
+    text(app.modalMsg, mx + sc(16), y, FontMedium, TextMain)
+    y = my + mh - sc(48)
+    if button(app.ctx, "md-yes", mx + mw - sc(190), y, sc(84), sc(30), "Load demo", accent = true):
       app.loadDemo()
       app.modal = mkNone
-    if button(app.ctx, "md-no", mx + mw - 96, y, 80, 30, "Cancel"):
+    if button(app.ctx, "md-no", mx + mw - sc(96), y, sc(80), sc(30), "Cancel"):
       app.modal = mkNone
   of mkConfirmRestore:
-    text(app.modalMsg, mx + 16, y, FontMedium, TextMain)
-    y = my + mh - 48
-    if button(app.ctx, "md-restore", mx + mw - 200, y, 94, 30, "Restore", accent = true):
+    text(app.modalMsg, mx + sc(16), y, FontMedium, TextMain)
+    y = my + mh - sc(48)
+    if button(app.ctx, "md-restore", mx + mw - sc(200), y, sc(94), sc(30), "Restore", accent = true):
       app.doOpenProject(autosavePath())
       app.modal = mkNone
-    if button(app.ctx, "md-restore-no", mx + mw - 96, y, 80, 30, "Discard"):
+    if button(app.ctx, "md-restore-no", mx + mw - sc(96), y, sc(80), sc(30), "Discard"):
       app.modal = mkNone
   of mkMessage:
-    text(app.modalMsg, mx + 16, y, FontMedium, TextMain)
-    y = my + mh - 48
-    if button(app.ctx, "md-ok", mx + mw - 96, y, 80, 30, "OK", accent = true):
+    text(app.modalMsg, mx + sc(16), y, FontMedium, TextMain)
+    y = my + mh - sc(48)
+    if button(app.ctx, "md-ok", mx + mw - sc(96), y, sc(80), sc(30), "OK", accent = true):
       app.modal = mkNone
     if app.ctx.inp.keyPressed == KeyEnter or app.ctx.inp.keyPressed == KeyEscape:
       app.modal = mkNone
   of mkImportOpts:
     let fi = app.pendingImportPath.splitFile()
-    text("File: " & truncTo(fi.name & fi.ext, mw - 32), mx + 16, y, FontMedium, TextMain)
-    y += 30
-    text("The PNG is quantized to one 16-colour GBA palette (index 0 = transparent)", mx + 16, y, FontSmall, TextDim)
-    y += 26
-    text("and sliced into 16x16 metatiles (8 per row).", mx + 16, y, FontSmall, TextDim)
-    y += 34
-    app.pendingRemoveEmpty = toggle(app.ctx, "md-removeempty", mx + 16, y, mw - 32, 28,
-                                    "Remove fully-transparent metatiles", app.pendingRemoveEmpty)
-    y = my + mh - 48
-    if button(app.ctx, "md-import", mx + mw - 190, y, 84, 30, "Import", accent = true):
+    text("File: " & truncTo(fi.name & fi.ext, mw - sc(32)), mx + sc(16), y, FontMedium, TextMain)
+    y += sc(30)
+    text("The PNG is quantized to one 16-colour GBA palette (index 0 = transparent)", mx + sc(16), y, FontSmall, TextDim)
+    y += sc(26)
+    text("and sliced into 16x16 metatiles (8 per row).", mx + sc(16), y, FontSmall, TextDim)
+    y += sc(34)
+    if toggle(app.ctx, "md-removeempty", mx + sc(16), y, mw - sc(32), sc(28),
+              "Remove fully-transparent metatiles", app.pendingRemoveEmpty):
+      app.pendingRemoveEmpty = not app.pendingRemoveEmpty
+    y = my + mh - sc(48)
+    if button(app.ctx, "md-import", mx + mw - sc(190), y, sc(84), sc(30), "Import", accent = true):
       app.modal = mkNone
       app.doImport()
-    if button(app.ctx, "md-import-no", mx + mw - 96, y, 80, 30, "Cancel"):
+    if button(app.ctx, "md-import-no", mx + mw - sc(96), y, sc(80), sc(30), "Cancel"):
       app.modal = mkNone
     if app.ctx.inp.keyPressed == KeyEscape:
       app.modal = mkNone
   of mkExportSummary:
     for line in app.exportSummaryLines:
       let warn = line.startsWith("!")
-      text(truncTo(line, mw - 32), mx + 16, y, FontSmall, if warn: Amber else: TextMain)
-      y += 22
-    y = my + mh - 48
-    if button(app.ctx, "md-exp-ok", mx + mw - 96, y, 80, 30, "OK", accent = true):
+      text(truncTo(line, mw - sc(32)), mx + sc(16), y, FontSmall, if warn: Amber else: TextMain)
+      y += sc(22)
+    y = my + mh - sc(48)
+    if button(app.ctx, "md-exp-ok", mx + mw - sc(96), y, sc(80), sc(30), "OK", accent = true):
       app.modal = mkNone
     if app.ctx.inp.keyPressed == KeyEnter:
       app.modal = mkNone
   of mkColorEditor:
     let i = app.colorEditIndex
     let (pr, pg, pb) = gbaToRgb8(GbaColor(r: app.colorEditR, g: app.colorEditG, b: app.colorEditB))
-    DrawRectangle((mx + mw - 96).cint, (y - 6).cint, 80, 60, color(pr, pg, pb, 255))
-    DrawRectangleLinesEx(rect((mx + mw - 96).float32, (y - 6).float32, 80, 60), 1, BorderHi)
+    DrawRectangle(mx + mw - sc(96), y - sc(6), sc(80), sc(60), color(pr, pg, pb, 255))
+    DrawRectangleLinesEx(rect((mx + mw - sc(96)).float32, (y - sc(6)).float32,
+                              sc(80).float32, sc(60).float32), 1, BorderHi)
     text(gbaHex24(GbaColor(r: app.colorEditR, g: app.colorEditG, b: app.colorEditB)),
-         mx + mw - 96, y + 62, FontSmall, TextMain)
+         mx + mw - sc(96), y + sc(62), FontSmall, TextMain)
     text(formatBgr15(GbaColor(r: app.colorEditR, g: app.colorEditG, b: app.colorEditB)),
-         mx + mw - 96, y + 78, FontSmall, TextDim)
+         mx + mw - sc(96), y + sc(78), FontSmall, TextDim)
     var ry = y
     for (label, val) in [("R", app.colorEditR), ("G", app.colorEditG), ("B", app.colorEditB)]:
-      text(label & " " & $val & "/31", mx + 16, ry + 4, FontSmall, TextDim)
+      text(label & " " & $val & "/31", mx + sc(16), ry + sc(4), FontSmall, TextDim)
       var sliderVal = val
-      discard slider(app.ctx, "col-" & label, mx + 70, ry, mw - 190, 24,
+      discard slider(app.ctx, "col-" & label, mx + sc(70), ry, mw - sc(190), sc(24),
                      sliderVal, 0, 31)
       if sliderVal != val:
         case label
         of "R": app.colorEditR = sliderVal
         of "G": app.colorEditG = sliderVal
         else: app.colorEditB = sliderVal
-      ry += 32
-    y = my + mh - 48
-    if button(app.ctx, "md-col-ok", mx + mw - 190, y, 84, 30, "Apply", accent = true):
+      ry += sc(32)
+    y = my + mh - sc(48)
+    if button(app.ctx, "md-col-ok", mx + mw - sc(190), y, sc(84), sc(30), "Apply", accent = true):
       app.pushHistory()
       app.sheet.palette[i] = GbaColor(r: app.colorEditR, g: app.colorEditG, b: app.colorEditB)
       app.sheetTexValid = false
       app.modal = mkNone
-    if button(app.ctx, "md-col-no", mx + mw - 96, y, 80, 30, "Cancel"):
+    if button(app.ctx, "md-col-no", mx + mw - sc(96), y, sc(80), sc(30), "Cancel"):
       app.modal = mkNone
     if app.ctx.inp.keyPressed == KeyEscape:
       app.modal = mkNone
   of mkBehaviorPicker:
-    if textField(app.ctx, "bfilter", mx + 16, y, mw - 32, 28, app.behaviorFilter,
+    if textField(app.ctx, "bfilter", mx + sc(16), y, mw - sc(32), sc(28), app.behaviorFilter,
                  "filter by name or value..."):
       app.behaviorScroll = 0
-    y += 36
-    let listH = mh - 44 - 90
-    let rowH = 22
+    y += sc(36)
+    let listH = mh - sc(44) - sc(90)
+    let rowH = sc(22)
     var filtered = newSeq[int]()
     let f = app.behaviorFilter.toLowerAscii()
     for bi, b in METATILE_BEHAVIORS:
@@ -988,18 +1451,18 @@ proc drawModal(app: App, L: Layout) =
         filtered.add bi
     let visible = listH div rowH
     app.behaviorScroll = max(0, min(app.behaviorScroll, max(0, filtered.len - visible)))
-    BeginScissorMode((mx + 14).cint, y.cint, (mw - 28).cint, listH.cint)
+    BeginScissorMode(mx + sc(14), y, mw - sc(28), listH)
     var yy = y
     for n, bi in filtered:
       let rowY = y + n * rowH - app.behaviorScroll
       if rowY < y - rowH or rowY > y + listH: continue
       let b = METATILE_BEHAVIORS[bi]
-      let isHov = app.ctx.inp.mouse.pointIn(mx + 14, rowY, mw - 28, rowH)
+      let isHov = app.ctx.inp.mouse.pointIn(mx + sc(14), rowY, mw - sc(28), rowH)
       if isHov and not b.unused:
-        DrawRectangle((mx + 14).cint, rowY.cint, (mw - 28).cint, rowH.cint, HoverGlow)
-      text(b.name, mx + 22, rowY + 3, FontSmall,
+        DrawRectangle(mx + sc(14), rowY, mw - sc(28), rowH, HoverGlow)
+      text(b.name, mx + sc(22), rowY + sc(3), FontSmall,
            if b.unused: TextFaint elif b.name == "MB_NORMAL": Accent else: TextMain)
-      textR($b.value, mx + mw - 22, rowY + 3, FontSmall,
+      textR($b.value, mx + mw - sc(22), rowY + sc(3), FontSmall,
             if b.unused: TextFaint else: TextDim)
       if app.ctx.inp.leftPressed and isHov and not b.unused:
         app.pushHistory()
@@ -1008,33 +1471,36 @@ proc drawModal(app: App, L: Layout) =
         app.modal = mkNone
       inc yy
     EndScissorMode()
-    DrawRectangleLinesEx(rect((mx + 14).float32, y.float32,
-                              (mw - 28).float32, listH.float32), 1, Border)
-    if app.ctx.inp.wheel != 0 and app.ctx.inp.mouse.pointIn(mx + 14, y, mw - 28, listH):
+    DrawRectangleLinesEx(rect((mx + sc(14)).float32, y.float32,
+                              (mw - sc(28)).float32, listH.float32), 1, Border)
+    if app.ctx.inp.wheel != 0 and app.ctx.inp.mouse.pointIn(mx + sc(14), y, mw - sc(28), listH):
       app.behaviorScroll = max(0, app.behaviorScroll - int(app.ctx.inp.wheel * float32(3 * rowH)))
-    y = my + mh - 48
-    if button(app.ctx, "md-beh-cancel", mx + mw - 96, y, 80, 30, "Close"):
+    y = my + mh - sc(48)
+    if button(app.ctx, "md-beh-cancel", mx + mw - sc(96), y, sc(80), sc(30), "Close"):
       app.modal = mkNone
     if app.ctx.inp.keyPressed == KeyEscape:
       app.modal = mkNone
 
 proc drawToasts(app: App, L: Layout) =
-  var y = L.H - StatusH - 44
+  var y = L.H - StatusH - sc(44)
   for i in countdown(app.toasts.len - 1, max(0, app.toasts.len - 4)):
     let t = app.toasts[i]
     let age = GetTime() - t.born
     if age > 3.8: continue
     let alpha = if age < 3.3: 1.0 else: 1.0 - (age - 3.3) / 0.5
     let tw = MeasureText(t.msg.cstring, FontMedium.cint).int
-    let tx = L.W - tw - 46
-    DrawRectangle(tx.cint, y.cint, (tw + 24).cint, 30,
-                  color(16, 22, 28, int(230 * alpha)))
-    DrawRectangleLinesEx(rect(tx.float32, y.float32, (tw + 24).float32, 30), 1,
+    let tx = L.W - tw - sc(46)
+    let boxW = tw + sc(24)
+    let boxH = sc(30)
+    DrawRectangle(tx, y, boxW, boxH,
+                  color(ToastBg.r.int, ToastBg.g.int, ToastBg.b.int,
+                        int(ToastBg.a.float32 * alpha)))
+    DrawRectangleLinesEx(rect(tx.float32, y.float32, boxW.float32, boxH.float32), 1,
                          if t.bad: Danger else: Accent)
-    DrawText(t.msg.cstring, (tx + 12).cint, (y + 7).cint, FontMedium.cint,
-             if t.bad: color(248, 130, 130, int(255 * alpha))
-             else: color(180, 240, 214, int(255 * alpha)))
-    dec y, 36
+    let tc = if t.bad: ToastBad else: ToastOk
+    DrawText(t.msg.cstring, (tx + sc(12)).cint, (y + sc(7)).cint, FontMedium.cint,
+             color(tc.r.int, tc.g.int, tc.b.int, int(255'f32 * alpha)))
+    dec y, sc(36)
 
 # ------------------------------------------------------------------
 # shortcuts + frame
@@ -1074,6 +1540,8 @@ proc handleShortcuts(app: App) =
     else: discard
     return
   case inp.keyPressed
+  of KeyEscape:
+    if app.view == mvSettings: app.view = mvEditor
   of KeyB: app.tool = pencil
   of KeyE: app.tool = eraser
   of KeyI: app.tool = picker
@@ -1118,7 +1586,42 @@ proc handleDroppedFiles(app: App) =
       else:
         app.toast("Unsupported file type: " & path.splitFile().ext, bad = true)
 
+proc applyScriptInput(inp: var Input, frameNo: int) =
+  ## Smoke-test script: inject moves/presses/releases/keys/wheel at scripted
+  ## frames so the GUI can be driven end-to-end without a real desktop.
+  if gScript.len == 0: return
+  for s in gScript:
+    if s.frame != frameNo: continue
+    case s.kind
+    of 'm':
+      gHoverX = s.x
+      gHoverY = s.y
+      SetMousePosition(s.x, s.y)
+      inp.mouse = v2(s.x.float32, s.y.float32)
+    of 'd':
+      gScriptHeld = true
+      inp.leftPressed = true
+      inp.leftDown = true
+      inp.mouse = GetMousePosition()
+    of 'u':
+      gScriptHeld = false
+      inp.leftReleased = true
+      inp.leftDown = false
+    of 'k':
+      inp.keyPressed = s.x
+      inp.anyKeyPressed = true
+    of 'w':
+      inp.wheel = s.x.float32 / 100.0'f32
+    else: discard
+  if gScriptHeld:
+    inp.leftDown = true
+    inp.mouse = GetMousePosition()
+
 proc frame(app: App) =
+  # smoke-test hook: park the mouse over a fixed point (tooltip captures)
+  if gHoverX >= 0 and gHoverY >= 0:
+    SetMousePosition(gHoverX, gHoverY)
+  SetMouseCursor(MouseCursorDefault)   # splitters re-set it when hovered
   # input snapshot
   var inp = Input()
   inp.mouse = GetMousePosition()
@@ -1136,10 +1639,13 @@ proc frame(app: App) =
     inp.chars.add toUTF8(Rune(c))
   inp.keyPressed = GetKeyPressed()
   inp.anyKeyPressed = inp.keyPressed > 0
+  inp.applyScriptInput(app.frameCount + 1)   # frameCount starts at 0
   app.ctx.inp = inp
   app.ctx.time = GetTime()
   app.ctx.hot = ""
   app.ctx.popups.setLen(0)
+  app.ctx.tipText = ""
+  app.ctx.tipForId = ""
 
   handleDroppedFiles(app)
   handleShortcuts(app)
@@ -1148,44 +1654,59 @@ proc frame(app: App) =
     app.buildSheetTexture()
   app.buildEditorTexture()
 
-  let L = computeLayout()
+  var L = computeLayout(app)
   BeginDrawing()
   ClearBackground(BgDeep)
-  if app.sheet.blocks.len == 0 and app.modal == mkNone:
+  if app.sheet.blocks.len == 0 and app.modal == mkNone and app.view == mvEditor:
     # empty-state hero
-    textC("GBA TILESET STUDIO", 0, L.H div 2 - 140, L.W, FontTitle, Accent)
+    textC("GBA TILESET STUDIO", 0, L.H div 2 - sc(140), L.W, FontTitle, Accent)
     textC("Design 16x16 metatiles for pokeemerald / Porymap - natively, in a single binary.",
-          0, L.H div 2 - 100, L.W, FontMedium, TextDim)
-    let bx = L.W div 2 - 180
-    if button(app.ctx, "hero-import", bx, L.H div 2 - 20, 120, 34, "Import PNG", accent = true):
+          0, L.H div 2 - sc(100), L.W, FontMedium, TextDim)
+    let bx = L.W div 2 - sc(180)
+    if button(app.ctx, "hero-import", bx, L.H div 2 - sc(20), sc(120), sc(34), "Import PNG", accent = true):
       let path = openPngDialog("")
       if path.len > 0:
         app.pendingImportPath = path
         app.pendingRemoveEmpty = false
         app.modal = mkImportOpts
         app.modalTitle = "Import PNG"
-    if button(app.ctx, "hero-demo", bx + 130, L.H div 2 - 20, 120, 34, "Load Demo"):
+    if button(app.ctx, "hero-demo", bx + sc(130), L.H div 2 - sc(20), sc(120), sc(34), "Load Demo"):
       app.loadDemo()
-    if button(app.ctx, "hero-open", bx + 260, L.H div 2 - 20, 100, 34, "Open..."):
+    if button(app.ctx, "hero-open", bx + sc(260), L.H div 2 - sc(20), sc(100), sc(34), "Open..."):
       let path = openProjectDialog("")
       if path.len > 0: app.doOpenProject(path)
-    textC("or drop a .png / .tilesetproj anywhere", 0, L.H div 2 + 40, L.W,
+    textC("or drop a .png / .tilesetproj anywhere", 0, L.H div 2 + sc(40), L.W,
           FontSmall, TextFaint)
     if app.past.len > 0:
       textC("(undo available - Ctrl+Z restores your previous tileset)",
-            0, L.H div 2 + 64, L.W, FontSmall, TextFaint)
+            0, L.H div 2 + sc(64), L.W, FontSmall, TextFaint)
+    # settings stays reachable from the empty state too (same spot as header)
+    if settingsButton(app.ctx, "settings", L.W - sc(116) - Pad, sc(8), sc(116), sc(28),
+                      on = false):
+      app.view = mvSettings
+    app.ctx.tooltip("settings", "Theme, UI scale and pane layout")
+  elif app.view == mvSettings:
+    drawHeader(app, L)
+    drawSettingsPage(app, L)
+    drawStatusBar(app, L)
   else:
     drawHeader(app, L)
     drawLeftPanel(app, L)
     drawRightPanel(app, L)
     drawSheetView(app, L)
     drawPixelEditor(app, L)
+    drawSplitters(app, L)
     drawStatusBar(app, L)
   drawModal(app, L)
   # deferred popup layer (open dropdown lists)
   for p in app.ctx.popups:
     p()
   drawToasts(app, L)
+  # tooltips float above EVERYTHING drawn this frame (views, modals, popups,
+  # toasts) — this is what keeps them in front of later-drawn UI. Hidden
+  # while a modal is up so tips cannot bleed through the overlay.
+  if app.modal == mkNone:
+    app.ctx.flushTooltip()
   EndDrawing()
 
   # autosave every ~5s when dirty
@@ -1302,6 +1823,15 @@ proc runUi*() =
   SetExitKey(0) # ESC closes modals, not the app; use window close button
   var app = newApp()
   app.ctx = WidgetCtx()
+  app.ctx.noTipDelay = gScreenshotPath.len > 0   # deterministic smoke captures
+  # theme + UI scale + pane layout (persisted in ~/.local/share/gba-tileset-studio/)
+  app.settings = loadSettings()
+  applyLoadedSettings(app)
+  app.leftBase = app.settings.paneLeft
+  app.rightBase = app.settings.paneRight
+  app.editBase = app.settings.paneEditH
+  if gStartInSettings:
+    app.view = mvSettings
   if gLoadDemoOnStart:
     app.loadDemo()
   # offer autosave restore (skipped in smoke mode)
