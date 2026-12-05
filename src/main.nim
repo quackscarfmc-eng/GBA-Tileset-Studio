@@ -1,6 +1,9 @@
 ## GBA Tileset Studio — native desktop entry point.
 ##
 ##   gba-tileset-studio              launch the GUI
+##   gba-tileset-studio --software   launch the GUI, forcing Mesa
+##                                   software OpenGL (llvmpipe) — for
+##                                   systems with a broken GLX stack
 ##   gba-tileset-studio --selftest   run the headless engine test-suite
 ##   gba-tileset-studio --export-demo <file.zip>
 ##                                   export the demo tileset as a Porymap ZIP
@@ -9,10 +12,25 @@ import std/[os, strutils]
 import gts/[demo, exporter, selftest]
 import ui/app as appmod
 
-const AppVersion* = "1.0.0"
+const AppVersion* = "1.0.2"
 
 proc main() =
-  let args = commandLineParams()
+  var args = commandLineParams()
+  # --software / --sw may appear anywhere and composes with other flags
+  # (e.g. --screenshot): strip it and force Mesa software GL before any
+  # window is created. GTS_GL_FALLBACK also tells runUi not to retry again.
+  var i = 0
+  while i < args.len:
+    if args[i] == "--software" or args[i] == "--sw":
+      args.delete(i)
+      try:
+        putEnv("__GLX_VENDOR_LIBRARY_NAME", "mesa")
+        putEnv("LIBGL_ALWAYS_SOFTWARE", "1")
+        putEnv(appmod.GlFallbackEnv, "1")
+      except OSError:
+        discard
+    else:
+      inc i
   if args.len > 0:
     case args[0].toLowerAscii()
     of "--selftest", "selftest":
@@ -49,6 +67,9 @@ proc main() =
       echo "GBA Tileset Studio (Nim) v", AppVersion
       echo ""
       echo "  (no arguments)          launch the GUI"
+      echo "  --software, --sw        launch the GUI with Mesa software OpenGL"
+      echo "                          (for broken GPU driver stacks; the GUI"
+      echo "                          also retries this automatically)"
       echo "  --selftest              run the headless engine test-suite"
       echo "  --export-demo <f.zip>   export the demo tileset as a Porymap ZIP"
       echo "  --version               print version"
@@ -60,7 +81,8 @@ proc main() =
   when not defined(noDisplayCheck):
     if not existsEnv("DISPLAY") and not existsEnv("WAYLAND_DISPLAY"):
       echo "No DISPLAY/WAYLAND_DISPLAY found — cannot open a window."
-      echo "Use --selftest or --export-demo for headless operation."
+      echo "Use --selftest or --export-demo for headless operation, or run"
+      echo "inside a graphical session / ssh -X."
       quit(1)
   runUi()
 

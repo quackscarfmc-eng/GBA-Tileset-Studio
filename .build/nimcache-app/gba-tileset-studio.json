@@ -1,0 +1,137 @@
+{
+  "cacheVersion": "D20240927T193831",
+  "outputFile": "/home/gilesb/Projects/Code/GBA-Tileset-Studio/build/gba-tileset-studio",
+  "outputLastModificationTime": "",
+  "compile": [
+    [
+      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sexceptions.nim.c",
+      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sexceptions.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sexceptions.nim.c"
+    ],
+    [
+      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sdollars.nim.c",
+      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sdollars.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sdollars.nim.c"
+    ],
+    [
+      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem.nim.c",
+      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem.nim.c"
+    ],
+    [
+      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@soserrors.nim.c",
+      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@soserrors.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@soserrors.nim.c"
+    ],
+    [
+      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@senvvars.nim.c",
+      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@senvvars.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@senvvars.nim.c"
+    ],
+    [
+      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sos.nim.c",
+      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sos.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sos.nim.c"
+    ],
+    [
+      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@ssheet.nim.c",
+      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@ssheet.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@ssheet.nim.c"
+    ],
+    [
+      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@swidgets.nim.c",
+      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@swidgets.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@swidgets.nim.c"
+    ],
+    [
+      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@sapp.nim.c",
+      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@sapp.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@sapp.nim.c"
+    ],
+    [
+      "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mmain.nim.c",
+      "gcc -c -w -fmax-errors=3 -pthread -O3 -fno-strict-aliasing -fno-ident -fno-math-errno   -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/lib -I/home/gilesb/Projects/Code/GBA-Tileset-Studio/src -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mmain.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mmain.nim.c"
+    ]
+  ],
+  "link": [
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@stinyfiledialogs@stinyfiledialogs.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sexceptions.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sdigitsutils.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sassertions.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sdragonbox.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sformatfloat.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sobjectdollar.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sdollars.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@ssyncio.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sparseutils.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sbitops.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@smath.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@salgorithm.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sunicode.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sstrutils.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@spathnorm.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@soserrors.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@soscommon.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sospaths2.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@soptions.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@stimes.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sosfiles.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sosdirs.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@senvvars.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sosappdirs.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@scmdline.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sos.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@stypes.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@scolor.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@scollections@ssequtils.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sciede.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@ssheet.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sdemo.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@shashes.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@scollections@stables.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@scollections@ssets.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sbehaviors.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sstreams.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@snimpng@snimPNG@snimz.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@snimpng@snimPNG@sfilters.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@snimpng@snimPNG@sresults.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@snimpng@snimPNG@sutils.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@snimpng@snimPNG.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@simage.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@scommon.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sinternal.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@scrc32_simd.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@scrc.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sbitstreams.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sinflate.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@smemfiles.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sadler32_simd.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sadler32.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@slz77.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@ssnappy.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@scollections@sheapqueue.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sdeflate.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@ssysrand.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sziparchives.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sexporter.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@slexbase.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sparsejson.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sjson.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@squantize.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sbase64.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sproject.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@simporter.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sselftest.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@stheme.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@swidgets.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@sfiledlg.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@sapp.nim.c.o",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mmain.nim.c.o"
+  ],
+  "linkcmd": "gcc   -o /home/gilesb/Projects/Code/GBA-Tileset-Studio/build/gba-tileset-studio /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@stinyfiledialogs@stinyfiledialogs.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sexceptions.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sdigitsutils.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sassertions.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sdragonbox.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sformatfloat.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sobjectdollar.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem@sdollars.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@ssyncio.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@ssystem.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sparseutils.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sbitops.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@smath.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@salgorithm.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sunicode.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sstrutils.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@spathnorm.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@soserrors.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@soscommon.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sospaths2.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@soptions.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@stimes.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sosfiles.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sosdirs.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@senvvars.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@sprivate@sosappdirs.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@scmdline.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sos.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@stypes.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@scolor.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@scollections@ssequtils.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sciede.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@ssheet.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sdemo.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@shashes.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@scollections@stables.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@scollections@ssets.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sbehaviors.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sstreams.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@snimpng@snimPNG@snimz.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@snimpng@snimPNG@sfilters.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@snimpng@snimPNG@sresults.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@snimpng@snimPNG@sutils.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@snimpng@snimPNG.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@simage.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@scommon.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sinternal.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@scrc32_simd.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@scrc.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sbitstreams.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sinflate.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@smemfiles.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sadler32_simd.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sadler32.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@slz77.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@ssnappy.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@scollections@sheapqueue.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sdeflate.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@sstd@ssysrand.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@sthird_party@szippy@ssrc@szippy@sziparchives.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sexporter.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@slexbase.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sparsejson.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sjson.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@squantize.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@m..@s.tools@snim@slib@spure@sbase64.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sproject.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@simporter.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mgts@sselftest.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@stheme.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@swidgets.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@sfiledlg.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mui@sapp.nim.c.o /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/nimcache-app/@mmain.nim.c.o  -pthread -pthread -lm -lm -lrt  /home/gilesb/Projects/Code/GBA-Tileset-Studio/.build/raylib/libraylib.a -lX11 -lXrandr -lXi -lXcursor -lXinerama -lGL -lm -lpthread -ldl -lrt  -ldl",
+  "extraCmds": [],
+  "configFiles": [
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/config/nim.cfg",
+    "/home/gilesb/Projects/Code/GBA-Tileset-Studio/.tools/nim/config/config.nims"
+  ],
+  "stdinInput": false,
+  "projectIsCmd": false,
+  "cmdInput": "",
+  "currentDir": "/home/gilesb/Projects/Code/GBA-Tileset-Studio",
+  "cmdline": "",
+  "depfiles": [],
+  "nimexe": ""
+}

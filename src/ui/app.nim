@@ -5,7 +5,7 @@ import std/[os, strutils, unicode, sequtils, options]
 import raylib, theme, widgets, filedlg
 import gts/[types, color, behaviors, sheet, demo, project, exporter, importer]
 
-const AppVersion = "1.0.0"
+const AppVersion = "1.0.2"
 
 type
   Toast = object
@@ -1194,9 +1194,110 @@ proc frame(app: App) =
     app.dirty = false # autosaved state matches current
     app.lastAutosaveAt = GetTime()
 
+# ---------------------------------------------------------------------------
+# Graphics init with automatic software-GL fallback.
+#
+# "GLFW error 65543: GLX: Failed to create context: GLXBadFBConfig" means the
+# default GLX vendor (usually NVIDIA's libGLX.so) could not provide a matching
+# framebuffer config — a broken or mismatched driver stack (NVIDIA + Mesa
+# half-installed, driver/X-server version skew, odd XWayland setups). This is
+# a property of the process' GL stack; we cannot repair it in-place, but we
+# CAN relaunch ourselves once with Mesa software rendering forced:
+#
+#     __GLX_VENDOR_LIBRARY_NAME=mesa   -> select Mesa's libGLX vendor
+#     LIBGL_ALWAYS_SOFTWARE=1          -> Mesa uses llvmpipe (software GL)
+#
+# A fresh execv makes libGLVND/Mesa re-read the environment with none of the
+# failed state cached; the GTS_GL_FALLBACK sentinel prevents retry loops and
+# also lets the relaunched process print a "software mode" note.
+const GlFallbackEnv* = "GTS_GL_FALLBACK"    # shared with main.nim --software
+
+proc glFailDiag() {.noreturn.} =
+  echo ""
+  echo "=========================================================="
+  echo " error: could not open a graphics window on this system."
+  echo "=========================================================="
+  echo ""
+  echo "How to fix it:"
+  echo "  1. Run the app from inside a graphical session, not a bare"
+  echo "     console or plain ssh (echo $DISPLAY must show something)."
+  echo "  2. Check that OpenGL works at all:"
+  echo "        glxinfo -B | head -5"
+  echo "     (glxinfo is in package mesa-utils; the last line must name a"
+  echo "      renderer - software rendering via llvmpipe is fine too)."
+  echo "  3. Force software rendering explicitly (works on almost any"
+  echo "     broken GL stack, including the NVIDIA one above):"
+  echo "        ./build/gba-tileset-studio --software"
+  echo "  4. NVIDIA driver systems: this exact error usually means a"
+  echo "     driver/X-server mismatch (e.g. after a partial upgrade)."
+  echo "     Reinstall/update the driver and reboot, or make Mesa serve"
+  echo "     GLX instead:"
+  echo "        __GLX_VENDOR_LIBRARY_NAME=mesa ./build/gba-tileset-studio"
+  echo "  5. Wayland-only session with broken XWayland/GLX: rebuild with"
+  echo "     the native Wayland backend and run that instead:"
+  echo "        ./build.sh --wayland"
+  echo "  6. Remote machine: use ssh -X, or run the app locally."
+  echo ""
+  echo "If none of this helps, please report the raylib log lines above"
+  echo "together with: glxinfo -B, echo $XDG_SESSION_TYPE, your GPU and"
+  echo "driver version."
+  quit(1)
+
+proc cexecv(path: cstring, argv: cstringArray): cint {.
+    importc: "execv", header: "<unistd.h>".}
+proc cfflush(f: pointer): cint {.importc: "fflush", header: "<stdio.h>".}
+var cstdout {.importc: "stdout", header: "<stdio.h>".}: pointer
+
+proc buildArgv(): cstringArray =
+  ## NULL-terminated argv (program + original parameters) for re-exec.
+  ## Memory comes from alloc0: it never moves, which putenv-style ownership
+  ## semantics of execv require.
+  let n = 1 + paramCount()
+  result = cast[cstringArray](alloc0((n + 1) * sizeof(pointer)))
+  let exe = getAppFilename()
+  result[0] = cast[cstring](alloc0(exe.len + 1))
+  copyMem(cast[pointer](result[0]), cast[pointer](exe.cstring), exe.len)
+  for i in 1 .. paramCount():
+    let a = paramStr(i)
+    result[i] = cast[cstring](alloc0(a.len + 1))
+    copyMem(cast[pointer](result[i]), cast[pointer](a.cstring), a.len)
+
 proc runUi*() =
   SetConfigFlags(FlagWindowResizable)
   InitWindow(1280, 800, "GBA Tileset Studio")
+  if not IsWindowReady():
+    # raylib/GLFW could not open a window (details were printed by raylib
+    # above, e.g. "GLFW error 65543: GLX: Failed to create context").
+    if existsEnv("DISPLAY") and getEnv(GlFallbackEnv) != "1":
+      # There IS an X display, so the default GLX vendor is what failed.
+      # Relaunch ourselves ONCE with Mesa software GL forced (see note at
+      # GlFallbackEnv) — this automatically recovers the GLXBadFBConfig
+      # case without any user action.
+      echo ""
+      echo "note: hardware OpenGL context creation failed (GLFW message"
+      echo "      above) - retrying once with Mesa software rendering ..."
+      try:
+        putEnv("__GLX_VENDOR_LIBRARY_NAME", "mesa")
+        putEnv("LIBGL_ALWAYS_SOFTWARE", "1")
+        putEnv(GlFallbackEnv, "1")
+      except OSError:
+        discard
+      let exe = getAppFilename()
+      if exe.len > 0 and fileExists(exe):
+        let argv = buildArgv()
+        # execv replaces the process image: flush raylib's buffered C-side
+        # stdout first or the log lines above would be lost.
+        discard cfflush(cstdout)
+        discard cexecv(exe.cstring, argv)   # returns only on failure
+        quit(1)                             # exec failed fatally
+      # exe path unavailable: last-ditch in-process retry with new env
+      InitWindow(1280, 800, "GBA Tileset Studio")
+    if not IsWindowReady():
+      glFailDiag()
+  if getEnv(GlFallbackEnv) == "1":
+    echo "note: running on Mesa software OpenGL (llvmpipe). Pixel editing"
+    echo "      works normally; repairing the GPU driver stack will"
+    echo "      restore hardware-accelerated rendering."
   SetTargetFPS(60)
   SetExitKey(0) # ESC closes modals, not the app; use window close button
   var app = newApp()

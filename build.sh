@@ -7,25 +7,34 @@
 #                                                raylib compiled in statically)
 #   release/gba-tileset-studio-<ver>-linux-x86_64.tar.gz
 #
-# Requirements:
-#   - Nim >= 2.0 (https://nim-lang.org — `curl https://nim-lang.org/choosenim/init.sh | sh`)
-#   - gcc / make
-#   - X11 + OpenGL dev headers (the GUI library compiles from source):
-#       Debian/Ubuntu:  sudo apt install build-essential libgl-dev libx11-dev \
-#                       libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
-#       Fedora:         sudo dnf install mesa-libGL-devel libX11-devel \
-#                       libXrandr-devel libXi-devel libXcursor-devel libXinerama-devel
-#       Arch:           sudo pacman -S base-devel libx11 libxrandr libxi \
-#                       libxcursor libxinerama libglvnd
+# This script bootstraps ALL of its dependencies automatically:
+#   - gcc / make / binutils          (via apt / dnf / pacman / zypper)
+#   - X11 + OpenGL dev headers       (via apt / dnf / pacman / zypper)
+#   - Nim >= 2.0                     (official prebuilt binary tarball,
+#                                     installed into ./.tools/nim — no root)
+# You only need: bash, a package manager, sudo (or run as root), and internet
+# access on the first run.
 #
 # The binary itself needs only the usual runtime libs (libX11.so.6, libGL.so.1,
 # …) present on every desktop Linux — everything else is compiled in.
 #
 # Usage:
-#   ./build.sh              full release build
-#   ./build.sh --debug      unoptimized debug build
-#   ./build.sh --no-package skip the tar.gz packaging step
-#   ./build.sh --selftest   run the engine self-test after building
+#   ./build.sh                 full release build (installs deps if missing)
+#   ./build.sh --no-install    never touch the system package manager
+#                              (Nim is still downloaded into ./.tools if absent)
+#   ./build.sh --debug         unoptimized debug build
+#   ./build.sh --no-package    skip the tar.gz packaging step
+#   ./build.sh --selftest      run the engine self-test after building
+#   ./build.sh --wayland       also compile GLFW's native Wayland backend
+#                              (for Wayland systems with broken GLX; the
+#                              binary then works on both X11 and Wayland,
+#                              choosing per session at runtime)
+#
+# The renderer is built against OpenGL 2.1 (shader-based, works on every
+# Linux driver from ~2006 on — including llvmpipe, XWayland and VMs).
+# A 2D pixel editor gains nothing from a 3.3-core context, and asking for
+# one is exactly what triggers "GLFW 65543: GLX: Failed to create context:
+# GLXBadFBConfig" on some driver setups.
 # =============================================================================
 set -euo pipefail
 
@@ -39,12 +48,16 @@ BUILD_TYPE=release
 PACKAGE=1
 RUN_SELFTEST=0
 RUN_SMOKE=0
+INSTALL_SYS=1
+BUILD_WAYLAND=0
 for arg in "$@"; do
   case "$arg" in
     --debug) BUILD_TYPE=debug ;;
     --no-package) PACKAGE=0 ;;
     --selftest) RUN_SELFTEST=1 ;;
     --smoke) RUN_SMOKE=1 ;;
+    --no-install) INSTALL_SYS=0 ;;
+    --wayland) BUILD_WAYLAND=1 ;;
     -h|--help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $arg (try --help)"; exit 2 ;;
   esac
@@ -53,23 +66,124 @@ done
 msg() { printf '\e[1;32m==>\e[0m %s\n' "$*"; }
 die() { printf '\e[1;31merror:\e[0m %s\n' "$*" >&2; exit 1; }
 
-# ---------------------------------------------------------------- tool checks
-msg "checking tools"
-command -v cc  >/dev/null 2>&1 || command -v gcc >/dev/null 2>&1 || die "gcc/cc not found (install build-essential)"
-command -v make >/dev/null 2>&1 || die "make not found"
-if command -v nim >/dev/null 2>&1; then
-  NIM=nim
-elif [ -x "$HOME/.nimble/bin/nim" ]; then
-  NIM="$HOME/.nimble/bin/nim"
-else
-  die "Nim not found. Install it with:  curl https://nim-lang.org/choosenim/init.sh | sh -s -- stable"
+# ------------------------------------------------------- system dependencies
+# Detect the distro's package manager and, when allowed, install the build
+# toolchain and X11/OpenGL dev headers. Idempotent: only runs when something
+# is actually missing.
+NIM_VERSION="2.2.4"
+# raylib OpenGL API — 2.1 for maximum driver compatibility (see header note)
+RAYLIB_GRAPHICS=GRAPHICS_API_OPENGL_21
+
+pkg_mgr=""
+if   command -v apt-get >/dev/null 2>&1; then pkg_mgr=apt
+elif command -v dnf     >/dev/null 2>&1; then pkg_mgr=dnf
+elif command -v pacman  >/dev/null 2>&1; then pkg_mgr=pacman
+elif command -v zypper  >/dev/null 2>&1; then pkg_mgr=zypper
+fi
+
+sys_pkgs() {  # $1..$4 = package lists for apt / dnf / pacman / zypper (space-separated).
+  # The list variables are deliberately UNQUOTED: word splitting must turn
+  # them into one argument per package — quoted, pacman/apt/dnf would look
+  # for a single package literally named "base-devel curl xz …".
+  case "$pkg_mgr" in
+    apt)    $SUDO apt-get update -qq && $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $1 ;;
+    dnf)    $SUDO dnf install -y -q --refresh $2 ;;
+    pacman) $SUDO pacman -Syu --needed --noconfirm $3 ;;
+    zypper) $SUDO zypper -n --gpg-auto-import-keys refresh && $SUDO zypper -n install $4 ;;
+    *)      die "no supported package manager (apt/dnf/pacman/zypper) — install deps manually, see README" ;;
+  esac
+}
+SUDO="sudo"
+[ "$(id -u)" = 0 ] && SUDO=""
+
+have_cc=0
+if command -v cc >/dev/null 2>&1 || command -v gcc >/dev/null 2>&1; then have_cc=1; fi
+have_make=0
+if command -v make >/dev/null 2>&1; then have_make=1; fi
+have_xlib=1
+for h in X11/Xlib.h X11/Xlib-xcb.h X11/extensions/Xrandr.h X11/extensions/XInput2.h \
+         X11/extensions/Xcursor.h X11/extensions/Xinerama.h GL/gl.h; do
+  found=0
+  for d in /usr/include /usr/X11R6/include /usr/local/include; do
+    [ -f "$d/$h" ] && found=1
+  done
+  [ "$found" = 1 ] || have_xlib=0
+done
+
+# Wayland dev bits (only relevant with --wayland)
+have_wayland=1
+command -v wayland-scanner >/dev/null 2>&1 || have_wayland=0
+command -v pkg-config  >/dev/null 2>&1 || have_wayland=0
+pkg-config --exists wayland-client xkbcommon 2>/dev/null || have_wayland=0
+if [ "$BUILD_WAYLAND" = 1 ] && [ "$have_wayland" = 0 ]; then have_xlib=0; fi  # force the installer below
+
+if [ "$INSTALL_SYS" = 1 ] && { [ "$have_cc" = 0 ] || [ "$have_make" = 0 ] || [ "$have_xlib" = 0 ]; }; then
+  [ -n "$pkg_mgr" ] || die "cannot auto-install: no supported package manager found. Install gcc/make + X11/OpenGL headers manually (see README), or pass a custom RAYLIB_CFLAGS."
+  msg "installing build toolchain + X11/OpenGL dev headers via $pkg_mgr (may ask for your sudo password)"
+  if [ "$pkg_mgr" = pacman ]; then
+    msg "pacman: syncing repos with -Syu — Arch requires a full sync+upgrade before installing (other system packages may be updated)"
+  fi
+  # --wayland pulls in the native Wayland backend deps as well
+  APT_LIST="build-essential curl xz-utils ca-certificates pkg-config libgl-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev"
+  DNF_LIST="@development-tools curl xz pkgconf-pkg-config mesa-libGL-devel libX11-devel libXrandr-devel libXi-devel libXcursor-devel libXinerama-devel"
+  PAC_LIST="base-devel curl xz pkgconf libx11 libxrandr libxi libxcursor libxinerama libglvnd"
+  ZYP_LIST="curl xz pkg-config pattern:devel_basis Mesa-libGL-devel libX11-devel libXrandr-devel libXi-devel libXcursor-devel libXinerama-devel"
+  if [ "$BUILD_WAYLAND" = 1 ]; then
+    APT_LIST="$APT_LIST libwayland-dev libxkbcommon-dev wayland-protocols"
+    DNF_LIST="$DNF_LIST wayland-devel libxkbcommon-devel wayland-protocols-devel"
+    PAC_LIST="$PAC_LIST wayland libxkbcommon wayland-protocols"
+    ZYP_LIST="$ZYP_LIST libwayland-client-devel libxkbcommon-devel wayland-protocols"
+  fi
+  if ! sys_pkgs "$APT_LIST" "$DNF_LIST" "$PAC_LIST" "$ZYP_LIST"
+  then
+    if [ "$pkg_mgr" = pacman ]; then
+      echo "hint: run 'sudo pacman -Syu' once yourself to check mirrors/keyring, then re-run ./build.sh" >&2
+    fi
+    die "package installation failed — install the packages listed in README.md manually and re-run"
+  fi
+fi
+
+# ------------------------------------------------------------- Nim bootstrap
+find_nim() {
+  if   command -v nim >/dev/null 2>&1; then       command -v nim
+  elif [ -x "$ROOT/.tools/nim/bin/nim" ]; then     echo "$ROOT/.tools/nim/bin/nim"
+  elif [ -x "$HOME/.nimble/bin/nim" ]; then       echo "$HOME/.nimble/bin/nim"
+  elif [ -x "/usr/local/bin/nim" ]; then          echo "/usr/local/bin/nim"
+  else echo ""; fi
+}
+
+NIM="$(find_nim)"
+if [ -z "$NIM" ]; then
+  msg "Nim not found — downloading official prebuilt Nim $NIM_VERSION into ./.tools/nim (no root needed)"
+  command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 \
+    || die "neither curl nor wget available — install one first (sudo apt install curl)"
+  mkdir -p .tools
+  TARBALL="nim-$NIM_VERSION-linux_x64.tar.xz"
+  URL="https://nim-lang.org/download/$TARBALL"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fSL --retry 3 -o ".tools/$TARBALL" "$URL" || die "download failed: $URL"
+  else
+    wget -q --tries=3 -O ".tools/$TARBALL" "$URL" || die "download failed: $URL"
+  fi
+  rm -rf ".tools/nim-$NIM_VERSION" .tools/nim
+  tar -xJf ".tools/$TARBALL" -C .tools
+  mv ".tools/nim-$NIM_VERSION" .tools/nim
+  NIM="$ROOT/.tools/nim/bin/nim"
+  "$NIM" --version >/dev/null 2>&1 || die "downloaded Nim is not runnable"
+  msg "Nim $NIM_VERSION installed locally at .tools/nim"
 fi
 msg "nim: $($NIM -v 2>/dev/null | head -1)"
 
-missing_header() {
-  local h="$1" pkg="$2"
-  die "missing $h — install it with:  sudo apt install $pkg  (or your distro's equivalent)"
-}
+# ---------------------------------------------------------------- tool checks
+msg "checking tools"
+command -v cc >/dev/null 2>&1 || command -v gcc >/dev/null 2>&1 || die "gcc/cc not found (re-run without --no-install, or install build-essential)"
+command -v make >/dev/null 2>&1 || die "make not found (re-run without --no-install)"
+if [ "$have_xlib" = 0 ] && [ -z "${RAYLIB_CFLAGS:-}" ]; then
+  # last chance: a sysroot provided via RAYLIB_CFLAGS is honoured later
+  for d in /usr/include /usr/X11R6/include /usr/local/include; do
+    [ -f "$d/X11/Xlib.h" ] && have_xlib=1
+  done
+fi
 
 # ---------------------------------------------------------------- raylib build
 msg "preparing raylib 6.2 sources (vendored tarball)"
@@ -84,12 +198,38 @@ if [ ! -f .build/raylib/raylib.h ]; then
   fi
 fi
 
-msg "compiling raylib (static)"
-if [ ! -f .build/raylib/libraylib.a ]; then
+msg "compiling raylib (static, $RAYLIB_GRAPHICS$( [ "$BUILD_WAYLAND" = 1 ] && echo ' +Wayland backend' ))"
+RL_STAMP=".build/raylib-config.txt"
+RL_NEED_BUILD=0
+[ -f .build/raylib/libraylib.a ] || RL_NEED_BUILD=1
+RL_STAMP_VAL="$(cat "$RL_STAMP" 2>/dev/null || true)"
+[ "$RL_STAMP_VAL" = "$RAYLIB_GRAPHICS:$BUILD_WAYLAND" ] || RL_NEED_BUILD=1
+if [ "$RL_NEED_BUILD" = 1 ]; then
+  if [ "$have_xlib" = 0 ] && [ -z "${RAYLIB_CFLAGS:-}" ]; then
+    die "X11 headers not found — re-run without --no-install so they can be installed"
+  fi
+  # make does not notice that CFLAGS (-D_GLFW_WAYLAND / -DGRAPHICS_API_*)
+  # changed — stale .o files from a previous configuration would be reused
+  # silently. Wipe them whenever the configuration differs from the stamp.
+  if [ -n "$RL_STAMP_VAL" ] && [ "$RL_STAMP_VAL" != "$RAYLIB_GRAPHICS:$BUILD_WAYLAND" ]; then
+    msg "raylib configuration changed — cleaning previous objects"
+    make -C .build/raylib clean > /dev/null 2>&1 || rm -f .build/raylib/*.o
+  fi
+  RL_CFLAGS="${RAYLIB_CFLAGS:-}"
+  RL_WAYLAND=FALSE
+  if [ "$BUILD_WAYLAND" = 1 ]; then
+    RL_WAYLAND=TRUE
+    command -v wayland-scanner >/dev/null 2>&1 || die "--wayland: wayland-scanner not found (install libwayland-dev + wayland-protocols, or drop --wayland)"
+    RL_CFLAGS="$RL_CFLAGS $(pkg-config --cflags wayland-client wayland-cursor wayland-egl xkbcommon 2>/dev/null || true)"
+  fi
   make -C .build/raylib -j"$(nproc 2>/dev/null || echo 2)" \
     PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=STATIC RAYLIB_RELEASE_PATH=. \
-    CUSTOM_CFLAGS="${RAYLIB_CFLAGS:-}" \
+    RAYLIB_SRC_PATH=. \
+    GRAPHICS="$RAYLIB_GRAPHICS" \
+    GLFW_LINUX_ENABLE_X11=TRUE GLFW_LINUX_ENABLE_WAYLAND="$RL_WAYLAND" \
+    CUSTOM_CFLAGS="$RL_CFLAGS" \
     > .build/raylib-build.log 2>&1 || { tail -30 .build/raylib-build.log; die "raylib build failed"; }
+  echo "$RAYLIB_GRAPHICS:$BUILD_WAYLAND" > "$RL_STAMP"
 fi
 test -f .build/raylib/libraylib.a || die "raylib static lib missing"
 msg "raylib ok: $(du -h .build/raylib/libraylib.a | cut -f1)"
@@ -139,6 +279,15 @@ if [ "$BUILD_TYPE" = release ]; then
   NIMFLAGS+=(-d:release --opt:speed)
 else
   NIMFLAGS+=(-d:debug --stackTrace --lineTrace --excessiveStackTrace:off)
+fi
+if [ "$BUILD_WAYLAND" = 1 ]; then
+  if pkg-config --exists wayland-client wayland-cursor wayland-egl xkbcommon 2>/dev/null; then
+    WL_LIBS="$(pkg-config --libs wayland-client wayland-cursor wayland-egl xkbcommon)"
+  else
+    WL_LIBS="-lwayland-client -lwayland-cursor -lwayland-egl -lxkbcommon"
+  fi
+  for l in $WL_LIBS; do NIMFLAGS+=(--passL:"$l"); done
+  msg "wayland link libs: $WL_LIBS"
 fi
 "$NIM" c "${NIMFLAGS[@]}" -o:build/gba-tileset-studio src/main.nim
 

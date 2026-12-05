@@ -62,27 +62,58 @@ match the original byte-for-byte (see *Verification* below).
 
 ## Build (single-file Linux binary)
 
-Requirements:
+**No prerequisites.** `build.sh` bootstraps everything it needs:
 
-* **Nim ≥ 2.0** — e.g. `curl https://nim-lang.org/choosenim/init.sh | sh -s -- stable`
-* gcc/cc + make
-* X11 & OpenGL dev headers (only needed to *compile* the GUI library):
-  * Debian/Ubuntu: `sudo apt install build-essential libgl-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev`
-  * Fedora: `sudo dnf install mesa-libGL-devel libX11-devel libXrandr-devel libXi-devel libXcursor-devel libXinerama-devel`
-  * Arch: `sudo pacman -S base-devel libx11 libxrandr libxi libxcursor libxinerama libglvnd`
+* If gcc / make / X11 & OpenGL dev headers are missing it installs them via
+  your package manager (apt / dnf / pacman / zypper — asks for sudo).
+  * Debian/Ubuntu: `build-essential curl xz-utils libgl-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev`
+  * Fedora: `@development-tools curl xz mesa-libGL-devel libX11-devel libXrandr-devel libXi-devel libXcursor-devel libXinerama-devel`
+  * Arch: `base-devel curl xz libx11 libxrandr libxi libxcursor libxinerama libglvnd`
+    (installed via `sudo pacman -Syu --needed` — a full repo sync + upgrade, as Arch requires before installing)
+  * openSUSE: `curl xz pattern:devel_basis Mesa-libGL-devel libX11-devel libXrandr-devel libXi-devel libXcursor-devel libXinerama-devel`
+* If **Nim ≥ 2.0** is not installed it downloads the official prebuilt Nim
+  2.2.4 binary tarball into the project's `./.tools/nim/` (no root, no
+  choosenim) — nothing outside the project directory is touched.
+* All Nim libraries and raylib 6.2 itself are vendored in `third_party/`, so
+  the build works offline once the two steps above are done.
 
-Then:
+So on a fresh machine, this is all you do:
 
 ```bash
-./build.sh              # release build + tar.gz packaging
+./build.sh              # installs deps if missing, then release build + tar.gz
 ./build/gba-tileset-studio
 ```
+
+Pass `--no-install` if you never want the script to touch the system package
+manager (Nim is still downloaded into the project if absent).
 
 The script compiles **raylib 6.2 statically** from the vendored source tarball
 (`third_party/raylib-6.2-src.tar.gz`), links it into the Nim binary, strips
 it and produces `release/gba-tileset-studio-<version>-linux-x86_64.tar.gz`.
 The result is **one executable file**; at runtime it only needs the usual
 desktop libraries (`libX11.so.6`, `libGL.so.1`, …).
+
+The renderer is built against **OpenGL 2.1** (shader-based, but requesting a
+plain compatibility context). Every Linux GPU driver made in the last two
+decades can provide it — including llvmpipe software rendering, XWayland,
+VMs and older Intel chips. raylib's default OpenGL 3.3 *core-profile* request
+is exactly what triggers `GLFW 65543: GLX: Failed to create context:
+GLXBadFBConfig` on some driver setups, so it is not used; for a 2D pixel
+editor there is no difference (verified pixel-identical output).
+
+### Wayland users
+
+By default the app runs through XWayland (GLX), which works on the vast
+majority of setups. If your system has broken GLX, build the variant with
+GLFW's **native Wayland backend** compiled in as well:
+
+```bash
+./build.sh --wayland     # extra build deps are auto-installed too
+```
+
+That binary works on both X11 and Wayland sessions — GLFW picks the right
+backend at runtime according to your session type. On Wayland it renders
+via EGL and never touches GLX at all.
 
 More build.sh flags: `--debug` (unoptimized + traces), `--no-package`,
 `--selftest` (run the engine test-suite after building), `--smoke` (launch the
@@ -94,6 +125,7 @@ GUI headlessly under Xvfb and save a screenshot — CI-friendly).
 gba-tileset-studio --selftest              # 102-check engine test-suite
 gba-tileset-studio --export-demo out.zip   # export the demo tileset
 gba-tileset-studio --version
+gba-tileset-studio --software              # GUI with Mesa software OpenGL
 gba-tileset-studio --screenshot ui.png --frames 30 --load-demo   # GUI smoke test
 ```
 
@@ -176,3 +208,37 @@ CROSS-ENGINE VERDICT: PERFECT — port is bit-exact with the TS engine
 * tinyfiledialogs (vendored): zlib — Guillaume Vareille.
 * Behavior table generated from pokeemerald-expansion's
   `metatile_behaviors.h` (rh-hideout/pokeemerald-expansion).
+
+
+## Troubleshooting
+
+**The program starts, prints a GLFW error and exits with a message.**
+Since v1.0.2 this should be rare: when the default GLX vendor fails —
+the NVIDIA "GLXBadFBConfig" class of errors — the app automatically
+relaunches itself once with Mesa software rendering forced. You will see
+a short `retrying once with Mesa software rendering` note, then the editor
+runs normally on llvmpipe (pixel editing is not noticeably slower for a
+2D tool; a `note:` line tells you it happened).
+
+If a window still cannot be opened, the on-screen message lists the fixes;
+in short:
+
+* `glxinfo -B | head -5` (package `mesa-utils`) must print a renderer —
+  if it errors, your OpenGL stack is broken independently of this app.
+* `./build/gba-tileset-studio --software` (or `--sw`) forces Mesa
+  software OpenGL from the very first attempt.
+* NVIDIA systems: `GLXBadFBConfig` almost always means a driver/X-server
+  mismatch (typical after a partial upgrade) — reinstall/update the
+  driver and reboot, or let Mesa serve GLX for this app:
+  `__GLX_VENDOR_LIBRARY_NAME=mesa ./build/gba-tileset-studio`.
+* Wayland sessions: `./build.sh --wayland` produces a binary that renders
+  natively via EGL and bypasses GLX entirely.
+* llvmpipe (software rendering) is fully supported if you have no GPU driver.
+
+The automatic retry is guarded by a sentinel environment variable
+(`GTS_GL_FALLBACK=1`), so a still-broken system gets exactly one retry and
+then the clean diagnostic message — never a restart loop.
+
+**Past versions crashed with SIGSEGV right after "Platform initialization
+failed"** — that was a missing window-ready check; since v1.0.1 the app
+exits cleanly with the message above instead.
