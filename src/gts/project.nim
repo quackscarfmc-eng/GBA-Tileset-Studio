@@ -11,8 +11,8 @@
 ## than 16 entries (raw / unindexed imports). Both are additive — files
 ## without them parse exactly as before, and the web app ignores the extra
 ## key, so project interchange is unaffected.
-import std/[json, base64, times, strutils, sequtils]
-import types, color, sheet, prefabs, subtilesets
+import std/[json, times, sequtils]
+import types, sheet, prefabs, subtilesets
 
 const
   ProjectFormat* = "gba-tileset-studio/project"

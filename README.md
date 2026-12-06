@@ -9,13 +9,13 @@ self-contained executable with no runtime dependencies beyond stock X11/OpenGL.
 This is a native **Nim** rewrite of the web-based
 [GBA-Tileset-Studio](https://github.com/quackscarfmc-eng/GBA-Tileset-Studio)
 (TypeScript/Next.js + Electron). The engine is a **bit-exact port** — verified
-against the original TypeScript engine, the demo tileset, the `.tilesetproj`
+against the original TypeScript engine, the reference test art, the `.tilesetproj`
 project files, the quantizer output and every file inside the exported ZIP
 match the original byte-for-byte (see *Verification* below).
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ GBA TILESET STUDIO    [Import PNG] [Load Demo] [Open] [Save] [Export] │
+│ GBA TILESET STUDIO    [Import PNG] [Open] [Save] [Export ZIP]        │
 ├────────┬──────────────────────────────────────────────┬──────────────┤
 │ Tools  │  Tilesheet view (zoom, grid, rect-select)    │ Metatile     │
 │ Palette│                                              │  properties  │
@@ -135,8 +135,6 @@ match the original byte-for-byte (see *Verification* below).
   layer of the window with a fully opaque background and a drop shadow
   (previously they could be hidden behind later-drawn views or let busy UI
   bleed through) and appear after a short hover dwell.
-* **Demo tileset** — the same 32-metatile procedural sheet as the web app,
-  pixel-identical.
 
 ## Build (single-file Linux binary)
 
@@ -200,11 +198,10 @@ GUI headlessly under Xvfb and save a screenshot — CI-friendly).
 ### Headless / CLI use
 
 ```bash
-gba-tileset-studio --selftest              # 401-check engine test-suite
-gba-tileset-studio --export-demo out.zip   # export the demo tileset
+gba-tileset-studio --selftest              # 408-check engine test-suite
 gba-tileset-studio --version
 gba-tileset-studio --software              # GUI with Mesa software OpenGL
-gba-tileset-studio --screenshot ui.png --frames 30 --load-demo   # GUI smoke test
+gba-tileset-studio --screenshot ui.png --frames 30   # GUI smoke test
 gba-tileset-studio --import-zip set.zip    # summarize a ZIP / folder import
 ```
 
@@ -260,11 +257,11 @@ src/gts/              engine (UI-free, fully testable)
   image.nim           PNG decode/encode (nimPNG)
   ciede.nim           CIEDE2000 perceptual colour difference
   sheet.nim           edit ops (paint/fill/clipboard/flips/rows/delete)
-  demo.nim            procedural demo sheet (mulberry32, motif port)
+  testart.nim         procedural self-test fixture sheet (mulberry32, motif port)
   project.nim         .tilesetproj v3 serialize/parse
   importer.nim        PNG -> tilesheet
   exporter.nim        Porymap ZIP export (subtiles, segments, slot mapping)
-  selftest.nim        102-check headless test-suite
+  selftest.nim        headless test-suite (408 checks, grows with features)
 src/ui/               raylib UI
   raylib.nim          thin C binding (static link)
   theme.nim           emerald/amber dark theme + layout
@@ -283,8 +280,8 @@ build.sh              one-shot release build
   labels, palettes, colour groups — is restored losslessly.
 * **Threaded import** — big imports run off the main thread with stage
   progress and Cancel; the UI never freezes.
-* **Engine self-test** — `./build/gba-tileset-studio --selftest` runs 401
-  checks: color math, quantizer (exact & median-cut paths), demo art,
+* **Engine self-test** — `./build/gba-tileset-studio --selftest` runs 408
+  checks: color math, quantizer (exact & median-cut paths), test art,
   project round-trip (base64 + plain-array layers), subtile dedup,
   `metatiles.bin` / `metatile_attributes.bin` byte layouts, ZIP export
   structure, PNG import round-trip, segmentation, CIEDE2000 and GBA slot
@@ -315,9 +312,8 @@ build.sh              one-shot release build
 CROSS-ENGINE VERDICT: PERFECT — port is bit-exact with the TS engine
 ```
 
-* **GUI smoke test** — `--screenshot` boots the real GUI, loads the demo and
-  captures a frame (verified visually): no overlaps, tiles/palette/panels all
-  render.
+* **GUI smoke test** — `--screenshot` boots the real GUI and captures a
+  frame (verified visually): no overlaps, tiles/palette/panels all render.
 
 ## Licenses
 

@@ -43,7 +43,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(pwd)"
 
-VERSION="$(grep -m1 'AppVersion' src/main.nim | sed 's/.*"\(.*\)".*/\1/' || true)"
+# single source of truth: src/ui/app.nim's AppVersion (main.nim re-exports it)
+VERSION="$(grep -m1 'AppVersion\* = "' src/ui/app.nim | sed 's/.*"\(.*\)".*/\1/' || true)"
 [ -n "$VERSION" ] || VERSION="1.0.0"
 
 BUILD_TYPE=release
@@ -328,7 +329,7 @@ if [ "$RUN_SMOKE" = 1 ]; then
     Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
     XVFB_PID=$!
     sleep 1.5
-    if ! DISPLAY=:99 ./build/gba-tileset-studio --screenshot .build/smoke.png          --frames 30 --load-demo 2>&1 | grep -q "screenshot saved"; then
+    if ! DISPLAY=:99 ./build/gba-tileset-studio --screenshot .build/smoke.png          --frames 30 2>&1 | grep -q "screenshot saved"; then
       kill $XVFB_PID 2>/dev/null || true
       die "GUI smoke test failed"
     fi

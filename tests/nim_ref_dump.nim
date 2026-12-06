@@ -1,7 +1,7 @@
 ## Nim-side twin of the TS reference dump (same synthetic image, same JSON
 ## outputs) for byte-level port verification.
 import std/[json, os, sequtils, strutils]
-import gts/[demo, project, exporter, quantize, types, color, image,
+import gts/[testart, project, exporter, quantize, types, color, image,
                prefabs, importzip]
 import zippy/ziparchives
 
@@ -40,7 +40,7 @@ writeFile(getEnv("REF_DIR", ".") / "nim_quantize.json", $qj)
 echo "quantize ok: ", q.transparentCount, " transparent"
 
 # ---------------- 2. project serialization ----------------
-let sheet = buildDemoSheet()
+let sheet = buildTestSheet()
 let ui = SerializedProjectUi(zoom: 4, showGrid: true, activeColor: 3,
                              activeLayer: 1, tool: 2)
 let projText = serializeProject("demo project", sheet, ui, "source.png")

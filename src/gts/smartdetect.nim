@@ -458,3 +458,34 @@ proc normalizeGrid*(img: RgbaImage, g: SmartGrid): RgbaImage =
           result.data[di + 1] = img.data[si + 1]
           result.data[di + 2] = img.data[si + 2]
           result.data[di + 3] = img.data[si + 3]
+
+proc cropCellsTight*(img: RgbaImage, g: SmartGrid,
+                     c0, r0, cols, rows: int): RgbaImage =
+  ## The selected cell range of grid `g` as a TIGHT image: each cell's tile
+  ## content (origin + pitch honoured) is copied in order, so separator gaps
+  ## between the selected tiles never enter the crop and the result can be
+  ## sliced at tile steps directly. Out-of-image tails are transparent.
+  ## A plain grid (pitch == tile, zero origin) reduces to the straight
+  ## pixel rectangle starting at the first selected cell.
+  let t = max(1, g.tileX)
+  let th = max(1, g.tileY)
+  result = RgbaImage(width: cols * t, height: rows * th,
+                     data: newString(cols * t * rows * th * 4))
+  for r in 0 ..< rows:
+    for c in 0 ..< cols:
+      let sx = g.offX + (c0 + c) * g.pitchX
+      let sy = g.offY + (r0 + r) * g.pitchY
+      for y in 0 ..< th:
+        let iy = sy + y
+        if iy < 0 or iy >= img.height: continue
+        let srcRow = (iy * img.width + sx) * 4
+        let dstRow = ((r * th + y) * result.width + c * t) * 4
+        for x in 0 ..< t:
+          let ix = sx + x
+          if ix < 0 or ix >= img.width: continue
+          let si = srcRow + x * 4
+          let di = dstRow + x * 4
+          result.data[di] = img.data[si]
+          result.data[di + 1] = img.data[si + 1]
+          result.data[di + 2] = img.data[si + 2]
+          result.data[di + 3] = img.data[si + 3]

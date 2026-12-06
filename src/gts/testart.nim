@@ -1,8 +1,9 @@
-## Procedural demo tilesheet — port of `src/lib/gba/demo.ts`.
-## 19 hand-designed 8×8 subtile motifs are composed 2×2 (flips allowed) into
+## Procedural test-art tilesheet — internal fixture used only by the
+## self-test suite (a port of the reference engine's demo art). 19
+## hand-designed 8×8 subtile motifs are composed 2×2 (flips allowed) into
 ## 32 blocks (8 columns × 4 rows). Palette and emerald/amber vibe unchanged.
 import std/[math]
-import types, color, sheet
+import types, sheet
 
 type Rng = object
   s: uint32
@@ -18,7 +19,7 @@ proc next(r: var Rng): float64 =
   t = t xor (t + ((t xor (t shr 7)) * (t or 61'u32)))
   float64(t xor (t shr 14)) / 4294967296.0
 
-const DemoPalette*: seq[GbaColor] = @[
+const TestPalette*: seq[GbaColor] = @[
   GbaColor(r: 31, g: 0, b: 31),  # 0 transparent (magenta)
   GbaColor(r: 3, g: 4, b: 5),    # 1 outline
   GbaColor(r: 3, g: 12, b: 7),   # 2 grass dark
@@ -301,8 +302,8 @@ const Specs: seq[BlockSpec] = @[
   spec("LEDGE_S_ROCKY", "MB_JUMP_SOUTH", bottom = [G, G, s(dsPebbles), s(dsSoil)]),
 ]
 
-proc buildDemoSheet*(): Tilesheet =
-  ## 8 columns × 4 rows = 32 blocks of hand-composed 16×16 demo art.
+proc buildTestSheet*(): Tilesheet =
+  ## 8 columns × 4 rows = 32 blocks of hand-composed 16×16 test art.
   var blocks = newSeq[Block](Specs.len)
   for id, sp in Specs:
     var b = newBlankBlock(id)
@@ -316,9 +317,9 @@ proc buildDemoSheet*(): Tilesheet =
     b.top = if sp.hasTop: composeLayer(sp.top) else: blankLayer()
     blocks[id] = b
   result = Tilesheet(
-    name: "demo_outdoor",
+    name: "test_art",
     columns: BlockColumns,
     rows: rowsFor(blocks.len, BlockColumns),
-    palette: DemoPalette,
+    palette: TestPalette,
     blocks: blocks,
   )

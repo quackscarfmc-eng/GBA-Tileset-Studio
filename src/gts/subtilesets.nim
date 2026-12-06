@@ -16,7 +16,7 @@
 ##   palettes) so the UI can block creation while over a GBA limit;
 ## * serialization rides the project file under an optional `subTilesets`
 ##   key (old readers ignore it, absent key = empty list).
-import std/[tables, sets, times, strutils, json, algorithm]
+import std/[tables, sets, times, json, algorithm]
 import types, color, sheet, exporter
 
 type

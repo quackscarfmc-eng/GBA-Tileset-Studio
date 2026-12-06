@@ -5,17 +5,16 @@
 ##                                   software OpenGL (llvmpipe) — for
 ##                                   systems with a broken GLX stack
 ##   gba-tileset-studio --selftest   run the headless engine test-suite
-##   gba-tileset-studio --export-demo <file.zip>
-##                                   export the demo tileset as a Porymap ZIP
 ##   gba-tileset-studio --import-zip <file.zip|folder>
 ##                                   headless Porymap ZIP / tileset-folder
 ##                                   import summary (test/script path)
 ##   gba-tileset-studio --version    print version
 import std/[os, strutils]
-import gts/[demo, exporter, selftest, importzip, convert, rescale]
+import gts/[selftest, importzip, convert, rescale]
 import ui/app as appmod
 
-const AppVersion* = "2.2.1"
+# the version string lives in ui/app.nim (header + settings read it too)
+const AppVersion* = appmod.AppVersion
 
 proc main() =
   var args = commandLineParams()
@@ -40,16 +39,6 @@ proc main() =
       quit(runSelfTests())
     of "--version", "-v":
       echo "GBA Tileset Studio (Nim) v" & AppVersion
-      quit(0)
-    of "--export-demo", "export-demo":
-      if args.len < 2:
-        echo "usage: gba-tileset-studio --export-demo <output.zip>"
-        quit(2)
-      let sheet = buildDemoSheet()
-      let res = buildPorymapZip("demo_outdoor", sheet)
-      writeFile(args[1], res.zipBytes)
-      echo "wrote ", args[1], " (", res.segments, " segment(s), lossless=",
-        $res.lossless, ", warnings=", $res.warnings.len, ")"
       quit(0)
     of "convert":
       # headless build-pipeline verb: PNG | .tilesetproj | Porymap ZIP/folder
@@ -139,16 +128,14 @@ proc main() =
         echo "import failed: ", e.msg
         quit(1)
     of "--screenshot":
-      # GUI smoke test: --screenshot <file.png> [--frames N] [--load-demo]
-      #                 [--settings] [--hover X,Y] [--script "f m x,y|f d|f u|f k <code>"]
+      # GUI smoke test: --screenshot <file.png> [--frames N] [--settings]
+      #                 [--hover X,Y] [--script "f m x,y|f d|f u|f k <code>"]
       var i = 1
       while i < args.len:
         case args[i]
         of "--frames":
           inc i
           if i < args.len: appmod.gScreenshotFrame = parseInt(args[i])
-        of "--load-demo":
-          appmod.gLoadDemoOnStart = true
         of "--import-file":
           inc i
           if i < args.len: appmod.gImportFileOnStart = args[i]
@@ -178,7 +165,6 @@ proc main() =
       echo "                          (for broken GPU driver stacks; the GUI"
       echo "                          also retries this automatically)"
       echo "  --selftest              run the headless engine test-suite"
-      echo "  --export-demo <f.zip>   export the demo tileset as a Porymap ZIP"
       echo "  convert <in> -o out.zip headless conversion (PNG | .tilesetproj |"
       echo "                          Porymap ZIP/folder -> Porymap ZIP; see"
       echo "                          'gba-tileset-studio convert --help')"
@@ -193,7 +179,7 @@ proc main() =
   when not defined(noDisplayCheck):
     if not existsEnv("DISPLAY") and not existsEnv("WAYLAND_DISPLAY"):
       echo "No DISPLAY/WAYLAND_DISPLAY found — cannot open a window."
-      echo "Use --selftest or --export-demo for headless operation, or run"
+      echo "Use --selftest or 'convert' for headless operation, or run"
       echo "inside a graphical session / ssh -X."
       quit(1)
   runUi()

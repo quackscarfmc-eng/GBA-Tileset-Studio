@@ -6,7 +6,7 @@ proc drawSheetView(app: App, L: Layout) =
   let innerW = L.sheetW - 2
   let innerH = L.sheetH - 2
   if app.sheet.blocks.len == 0:
-    textC("no tileset - Import PNG, Load Demo or Open a project",
+    textC("no tileset - Import PNG or Open a project",
           innerX, innerY + innerH div 2 - 10, innerW, FontMedium, TextFaint)
     return
   let zoom = ZoomLevels[app.zoomIdx]
@@ -44,8 +44,14 @@ proc drawSheetView(app: App, L: Layout) =
       app.zoomIdx = max(0, min(ZoomLevels.len - 1,
         app.zoomIdx + (if app.ctx.inp.wheel > 0: 1 else: -1)))
       if old != app.zoomIdx:
-        app.scrollX = (app.scrollX + int(app.ctx.inp.mouse.x)) * ZoomLevels[app.zoomIdx] div zoom - int(app.ctx.inp.mouse.x)
-        app.scrollY = (app.scrollY + int(app.ctx.inp.mouse.y)) * ZoomLevels[app.zoomIdx] div zoom - int(app.ctx.inp.mouse.y)
+        # keep the metatile under the cursor fixed: anchor at the cursor
+        # position RELATIVE TO THE VIEW, not in window coordinates (the old
+        # window-coord anchor shifted the sheet by innerX*(z'/z - 1) px on
+        # every zoom step, so the grid visibly slid while zooming)
+        let relX = int(app.ctx.inp.mouse.x) - innerX
+        let relY = int(app.ctx.inp.mouse.y) - innerY
+        app.scrollX = (app.scrollX + relX) * ZoomLevels[app.zoomIdx] div zoom - relX
+        app.scrollY = (app.scrollY + relY) * ZoomLevels[app.zoomIdx] div zoom - relY
     elif over:
       app.scrollY -= int(app.ctx.inp.wheel * sc(48).float32)
   app.scrollX = max(0, min(app.scrollX, max(0, contentW - innerW)))

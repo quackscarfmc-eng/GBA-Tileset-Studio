@@ -51,15 +51,6 @@ proc drawHeader(app: App, L: Layout) =
       app.modalTitle = if path.toLowerAscii().endsWith(".zip"): "Import Porymap ZIP" else: "Import PNG"
   app.ctx.tooltip("import", "Import a PNG tilesheet or a Porymap ZIP (drag & drop works too)")
   x += sc(116)
-  rowWrap(sc(88))
-  if button(app.ctx, "demo", x, rowY, sc(88), sc(21), "Load Demo"):
-    if app.unsaved and app.sheet.blocks.len > 0:
-      app.modal = mkConfirmDemo
-      app.modalTitle = "Load demo tileset?"
-      app.modalMsg = "You have unsaved changes - loading the demo will replace the current tileset."
-    else:
-      app.loadDemo()
-  x += sc(96)
   rowWrap(sc(74))
   if button(app.ctx, "open", x, rowY, sc(74), sc(21), "Open..."):
     let path = openProjectDialog("")

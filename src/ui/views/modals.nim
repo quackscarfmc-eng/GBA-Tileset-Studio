@@ -44,14 +44,6 @@ proc drawModal(app: App, L: Layout) =
     if button(app.ctx, "md-pfdel-no", mx + mw - sc(96), y, sc(80), sc(30), "Cancel"):
       app.pendingDeletePrefab = -1
       app.modal = mkNone
-  of mkConfirmDemo:
-    text(app.modalMsg, mx + sc(16), y, FontMedium, TextMain)
-    y = my + mh - sc(48)
-    if button(app.ctx, "md-yes", mx + mw - sc(190), y, sc(84), sc(30), "Load demo", accent = true):
-      app.loadDemo()
-      app.modal = mkNone
-    if button(app.ctx, "md-no", mx + mw - sc(96), y, sc(80), sc(30), "Cancel"):
-      app.modal = mkNone
   of mkConfirmRestore:
     text(app.modalMsg, mx + sc(16), y, FontMedium, TextMain)
     y = my + mh - sc(48)
@@ -132,15 +124,12 @@ proc drawModal(app: App, L: Layout) =
       # bottom band: indexing mode (+ threshold) + colour warning + the
       # GBA-limits prompt — height depends on what is shown
       let srcTile = app.importEffectiveTile()
-      var cellsX = ceilDiv(app.importPreviewW, srcTile)
-      var cellsY = ceilDiv(app.importPreviewH, srcTile)
-      if app.importTileChoice == 0 and app.importSmart.found:
-        # smart auto: count tiles on the detected grid (origin + pitch)
-        let g = app.importSmart
-        cellsX = (if app.importPreviewW > g.offX:
-                    ceilDiv(app.importPreviewW - g.offX, g.pitchX) else: 0)
-        cellsY = (if app.importPreviewH > g.offY:
-                    ceilDiv(app.importPreviewH - g.offY, g.pitchY) else: 0)
+      # the ONE grid geometry for overlay, hit-testing and prefab capture:
+      # a plain grid for an explicit tile choice, the detected origin/pitch
+      # for smart auto — always exactly what the import worker will slice
+      let geom = app.importGridGeom()
+      let (cellsX, cellsY) = gridCellCount(app.importPreviewW,
+                                           app.importPreviewH, geom)
       let cells = cellsX * cellsY
       let est = if srcTile == BlockPx: app.importSubtileEstimate else: -1
       let overMt = cells > MaxMetatilesPerSegment
@@ -170,17 +159,33 @@ proc drawModal(app: App, L: Layout) =
                    (if app.ctx.inp.wheel > 0: 1.25'f32 else: 0.8'f32)))
         let anchorX = float32(app.ctx.inp.mouse.x.int - viewX) - float32(app.importPanX)
         let anchorY = float32(app.ctx.inp.mouse.y.int - viewY) - float32(app.importPanY)
-        app.importPanX = int(anchorX * zoom / oldZoom - anchorX) + app.importPanX
-        app.importPanY = int(anchorY * zoom / oldZoom - anchorY) + app.importPanY
+        # keep the image point under the cursor fixed: the on-screen distance
+        # from the image origin scales by zoom/oldZoom, so pan must absorb
+        # anchor * (1 - new/old) — the old sign was inverted, which made the
+        # grid slide away from the cursor while zooming
+        app.importPanX = app.importPanX + int(anchorX - anchorX * zoom / oldZoom)
+        app.importPanY = app.importPanY + int(anchorY - anchorY * zoom / oldZoom)
         app.importZoom = zoom
       # LEFT drag = cell-snapped prefab selection; RIGHT drag = pan
       # (browser parity: the left button is strictly for selecting)
       let overView = app.ctx.inp.mouse.pointIn(viewX, viewY, viewW, viewH)
-      let cellScr = max(1, int(float32(srcTile) * zoom))
+      # grid origin / steps in SCREEN space — the same mapping the overlay
+      # below draws with, so hit-testing can never disagree with the picture
+      let orgX = viewX + app.importPanX + int(float32(geom.offX) * zoom)
+      let orgY = viewY + app.importPanY + int(float32(geom.offY) * zoom)
+      let stepX = max(1, int(float32(geom.pitchX) * zoom))
+      let stepY = max(1, int(float32(geom.pitchY) * zoom))
+      let tileScrX = max(1, int(float32(geom.tileX) * zoom))
+      let tileScrY = max(1, int(float32(geom.tileY) * zoom))
       proc cellAt(mx2, my2: int): tuple[c, r: int] =
-        let px = mx2 - (viewX + app.importPanX)
-        let py = my2 - (viewY + app.importPanY)
-        (px div cellScr, py div cellScr)
+        # floor division: the margin left/above the grid origin counts as
+        # OUTSIDE (truncating div mapped it onto the first tile); the result
+        # is clamped so drags past an edge extend to the last real cell
+        var c = divFloor(mx2 - orgX, stepX)
+        var r = divFloor(my2 - orgY, stepY)
+        if cellsX > 0: c = max(0, min(cellsX - 1, c)) else: c = 0
+        if cellsY > 0: r = max(0, min(cellsY - 1, r)) else: r = 0
+        (c, r)
       if overView and app.ctx.inp.rightPressed:
         app.importDragLastX = app.ctx.inp.mouse.x.int
         app.importDragLastY = app.ctx.inp.mouse.y.int
@@ -218,48 +223,35 @@ proc drawModal(app: App, L: Layout) =
         rect((viewX + app.importPanX).float32, (viewY + app.importPanY).float32,
              drawW.float32, drawH.float32),
         v2(0, 0), 0, color(255, 255, 255, 255))
-      # source-grid overlay: for the smart auto mode draw the DETECTED grid
-      # (origin offsets + separator pitch); otherwise the chosen tile size
-      let tile = app.importEffectiveTile()
-      let useSmartGrid = app.importTileChoice == 0 and app.importSmart.found and
-        (app.importSmart.pitchX != tile or app.importSmart.offX != 0 or
-         app.importSmart.pitchY != tile or app.importSmart.offY != 0)
-      if tile >= 4 and float32(tile) * zoom >= 8'f32:
+      # source-grid overlay on the ACTIVE geometry: the detected grid for
+      # smart auto (origin offsets + separator pitch), the chosen tile size
+      # otherwise — the same lines the selection snaps to, scaled exactly
+      # like the texture underneath
+      if geom.tileX >= 4 and float32(geom.tileX) * zoom >= 8'f32:
         let gx = viewX + app.importPanX
         let gy = viewY + app.importPanY
-        if useSmartGrid:
-          let g = app.importSmart
-          var c = 0
-          while g.offX + c * g.pitchX <= app.importPreviewW:
-            DrawRectangle(gx + int(float32(g.offX + c * g.pitchX) * zoom),
-                          viewY, 1, viewH, GridB)
-            inc c
-          var r = 0
-          while g.offY + r * g.pitchY <= app.importPreviewH:
-            DrawRectangle(viewX, gy + int(float32(g.offY + r * g.pitchY) * zoom),
-                          viewW, 1, GridB)
-            inc r
-        else:
-          var c = 0
-          while c * tile <= app.importPreviewW:
-            DrawRectangle(gx + c * tile * int(zoom * float32(tile)) div tile,
-                          viewY, 1, viewH, GridB)
-            inc c
-          var r = 0
-          while r * tile <= app.importPreviewH:
-            DrawRectangle(viewX, gy + r * tile * int(zoom * float32(tile)) div tile,
-                          viewW, 1, GridB)
-            inc r
-      # prefab selection overlay (cell-snapped, accent)
+        var c = 0
+        while geom.offX + c * geom.pitchX <= app.importPreviewW:
+          DrawRectangle(gx + int(float32(geom.offX + c * geom.pitchX) * zoom),
+                        viewY, 1, viewH, GridB)
+          inc c
+        var r = 0
+        while geom.offY + r * geom.pitchY <= app.importPreviewH:
+          DrawRectangle(viewX, gy + int(float32(geom.offY + r * geom.pitchY) * zoom),
+                        viewW, 1, GridB)
+          inc r
+      # prefab selection overlay (cell-snapped to the ACTIVE grid, accent):
+      # full pitch between tiles, tile size for the last one — separator
+      # gaps are spanned but never included as a trailing band
       if app.importSelC0 >= 0:
         let c0 = min(app.importSelC0, app.importSelC1)
         let c1 = max(app.importSelC0, app.importSelC1)
         let r0 = min(app.importSelR0, app.importSelR1)
         let r1 = max(app.importSelR0, app.importSelR1)
-        let sx0 = viewX + app.importPanX + c0 * cellScr
-        let sy0 = viewY + app.importPanY + r0 * cellScr
-        let sw2 = (c1 - c0 + 1) * cellScr
-        let sh2 = (r1 - r0 + 1) * cellScr
+        let sx0 = orgX + c0 * stepX
+        let sy0 = orgY + r0 * stepY
+        let sw2 = (c1 - c0) * stepX + tileScrX
+        let sh2 = (r1 - r0) * stepY + tileScrY
         DrawRectangle(sx0, sy0, sw2, sh2, SelectionGlow)
         DrawRectangleLinesEx(rect(sx0.float32, sy0.float32,
                                   sw2.float32, sh2.float32), 2, Accent)
@@ -288,6 +280,7 @@ proc drawModal(app: App, L: Layout) =
         app.importZoom = 0'f32  # re-fit on grid change
         app.importPanX = 0
         app.importPanY = 0
+        app.importSelC0 = -1    # the old selection is on another grid now
       var yy = viewY + sc(56)
       if app.importTileChoice == ImportTileCustomIdx:
         # manual tile size: any grid 4..128 px, typed by the user
@@ -297,6 +290,7 @@ proc drawModal(app: App, L: Layout) =
           app.importZoom = 0'f32
           app.importPanX = 0
           app.importPanY = 0
+          app.importSelC0 = -1  # grid changed — the selection would lie
         yy += sc(48)
       elif app.importTileChoice == 0:
         # smart indexer readout

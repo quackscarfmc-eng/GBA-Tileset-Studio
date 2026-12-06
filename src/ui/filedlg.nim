@@ -18,7 +18,6 @@ proc tinyfd_messageBox*(aTitle: cstring, aMessage: cstring, aDialogType: cstring
 proc tinyfd_notifyPopup*(aTitle: cstring, aMessage: cstring, aIconType: cstring)
 {.pop.}
 
-import std/[os]
 
 proc openPngDialog*(defaultPath: string): string =
   var patterns = allocCstringArray(["*.png"])

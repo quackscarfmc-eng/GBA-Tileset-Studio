@@ -1,7 +1,7 @@
 import std/[json, times, sequtils]
-import gts/[types, color, ciede, prefabs, project, sheet, demo]
+import gts/[types, color, ciede, prefabs, project, sheet, testart]
 
-let sh = buildDemoSheet()
+let sh = buildTestSheet()
 let members = [sh.blocks[0], sh.blocks[1], sh.blocks[8], sh.blocks[9]]
 var prefab = prefabFromBlocks("Big Tree", 2, members, sh.palette, "demo.png")
 let house = [sh.blocks[0], sh.blocks[1], sh.blocks[2],

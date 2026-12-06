@@ -195,7 +195,7 @@ proc textField*(ctx: WidgetCtx, id: string, x, y, w, h: int,
     if ctx.inp.keyPressed == KeyBackspace and textBuf.len > 0:
       var cut = textBuf.len - 1
       while cut > 0 and (textBuf[cut].ord and 0xC0) == 0x80: dec cut
-      textBuf.delete(cut, textBuf.len - 1)
+      textBuf.delete(cut..textBuf.len - 1)
       changed = true
     for r in ctx.inp.chars.runes:
       if r.int >= 32 and r.int != 127:

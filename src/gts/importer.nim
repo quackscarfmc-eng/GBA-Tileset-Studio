@@ -6,7 +6,7 @@
 ## + `lib/gba/rescale.ts`. The engine calls are pure (no raylib), so the
 ## staged variant runs unchanged on a worker thread; the GUI joins and
 ## uploads textures only after the job completes.
-import std/[os, strutils, tables, sets]
+import std/[os, strutils, sets]
 import types, color, image, quantize, sheet, rescale, grouping, smartdetect
 
 type

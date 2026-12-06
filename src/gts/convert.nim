@@ -4,7 +4,7 @@
 ## pipeline and exporter the GUI uses, so CLI and GUI can never drift apart
 ## (P2-6). Pure engine code, no raylib; prints a one-line summary.
 import std/[os, strutils]
-import types, sheet, importer, project, exporter, importzip, prefabs, rescale, grouping
+import types, importer, project, exporter, importzip, prefabs, rescale, grouping
 
 type
   ConvertOptions* = object

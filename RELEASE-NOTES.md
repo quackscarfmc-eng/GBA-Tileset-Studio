@@ -1,3 +1,47 @@
+# v2.3.0
+
+Demo project removed and the import dialog's grid made fully consistent
+(self-test grew from 401 to 408 checks; all 401 existing checks still pass
+unchanged):
+
+* **Demo project removed.** The "Load Demo" buttons (header + empty-state
+  hero), the `Load demo tileset?` confirmation dialog, the `--export-demo`
+  CLI verb and the `--load-demo` smoke-test flag are gone — the app now
+  starts cleanly on its own two actions, Import PNG and Open. The
+  procedural demo art survives only as an internal self-test fixture
+  (`src/gts/testart.nim`), invisible to users.
+
+* **Import dialog: grid no longer drifts while navigating — tile and
+  prefab selection stay locked to the visible grid.** Two bugs fixed:
+  * the wheel-zoom anchor had its sign inverted, so zooming slid the sheet
+    away from the cursor instead of keeping the point under the cursor
+    fixed (the "grid moves around a bit" while panning/zooming);
+  * the drawn grid overlay, the drag-selection hit-testing and the prefab
+    capture each used a *different* grid: the overlay drew the smart
+    tile-indexer's detected grid (origin offsets, separator pitch) while
+    selection/capture snapped to a plain origin-0 grid — with an offset or
+  gapped sheet the selection rectangle progressively walked off the tiles
+  and captured prefabs were cropped from the wrong pixels. All three now
+  share one geometry (`importGridGeom`), and the capture crops the exact
+  tile content (`cropCellsTight`): gaps are spanned, never captured, and
+  the first tile starts at the detected origin. Cell hit-testing now uses
+  floor division (a click in the margin left of the grid no longer snaps
+  onto the first tile) and clamps to the real cell range so drags past an
+  edge extend to the last tile. Changing the tile size or grid mode clears
+  the stale selection instead of keeping one that would lie.
+
+* **Main sheet view: Ctrl+wheel zoom no longer jumps.** The zoom anchor
+  was computed in window coordinates instead of view-relative ones, so
+  every zoom step shifted the sheet by `panel-width × (zoom ratio - 1)`
+  pixels. The metatile under the cursor now stays under the cursor.
+
+* **Housekeeping** (all compiler warnings from the v2.2.1 build log
+  cleared): unused imports removed from `sheet`, `project`, `importer`,
+  `convert`, `subtilesets`, `filedlg`; the deprecated `delete(s, a, b)` /
+  `..b` spellings updated; dead code dropped (the unused legacy `doImport`
+  and `gScriptWheel`); the version string is now a single constant shared
+  by the CLI, header and settings page (they had drifted to 2.2.0/2.2.1).
+
 # v2.2.1
 
 Build-system fix — no editor functionality changed:

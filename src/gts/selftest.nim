@@ -1,10 +1,10 @@
 ## Headless engine test suite — also runnable from the built binary via
 ## `gba-tileset-studio --selftest`. Covers the ported engine end-to-end:
-## color math, quantizer, demo sheet, project round-trip, subtile dedup,
+## color math, quantizer, test-art sheet, project round-trip, subtile dedup,
 ## metatiles.bin/attributes bytes, ZIP export layout, PNG import round-trip,
 ## Porymap segmentation, prefab preservation and Porymap ZIP re-import.
 import std/[os, json, strutils, tables, sequtils, algorithm, times]
-import types, color, behaviors, quantize, image, demo, sheet, project,
+import types, color, behaviors, quantize, image, sheet, project, testart,
     exporter, importer, ciede, prefabs, importzip, rescale, grouping, convert,
     subtilesets, smartdetect
 import zippy/ziparchives
@@ -92,11 +92,11 @@ proc testQuantize =
     if int(px) >= 16: allValid = false
   check allValid, "median-cut indices stay in 0..15"
 
-proc testDemo =
-  let sheet = buildDemoSheet()
-  check sheet.blocks.len == 32, "demo has 32 blocks"
-  check sheet.columns == 8 and sheet.rows == 4, "demo is 8x4"
-  check sheet.palette.len == 16, "demo palette has 16 entries"
+proc testTestArt =
+  let sheet = buildTestSheet()
+  check sheet.blocks.len == 32, "test art has 32 blocks"
+  check sheet.columns == 8 and sheet.rows == 4, "test art is 8x4"
+  check sheet.palette.len == 16, "test art palette has 16 entries"
   let grass = sheet.blocks[0]
   check grass.label == "GRASS", "block 0 label"
   var allOpaque = true
@@ -111,16 +111,16 @@ proc testDemo =
   check topHasPixels, "TREE top layer has pixels"
   check resolveBehavior(tree.behavior) == resolveBehavior("MB_IMPASSABLE_NORTH"), "TREE behavior"
   # determinism: rebuilt sheet is identical
-  let sheet2 = buildDemoSheet()
-  check sheet2.blocks[7].bottom == sheet.blocks[7].bottom, "demo deterministic"
+  let sheet2 = buildTestSheet()
+  check sheet2.blocks[7].bottom == sheet.blocks[7].bottom, "test art deterministic"
 
 proc testProjectRoundTrip =
-  var sheet = buildDemoSheet()
+  var sheet = buildTestSheet()
   let ui = SerializedProjectUi(zoom: 4, showGrid: true, activeColor: 3,
                                activeLayer: 1, tool: 2)
-  let text = serializeProject("demo project", sheet, ui, "source.png")
+  let text = serializeProject("test project", sheet, ui, "source.png")
   let parsed = parseProject(text)
-  check parsed.name == "demo project", "project name round-trip"
+  check parsed.name == "test project", "project name round-trip"
   check parsed.sheet.blocks.len == sheet.blocks.len, "block count round-trip"
   check parsed.sheet.palette == sheet.palette, "palette round-trip"
   var pixelsEqual = true
@@ -162,7 +162,7 @@ proc testProjectRoundTrip =
 
 proc testSubtileDedupAndBins =
   # two identical blocks + one blank-top block → dedup keeps patterns once
-  var sheet = buildDemoSheet()
+  var sheet = buildTestSheet()
   # make block 1 identical to block 0
   sheet.blocks[1].bottom = sheet.blocks[0].bottom
   let table = buildSubtileTableFromBlocks(sheet.blocks)
@@ -208,10 +208,10 @@ proc testSubtileDedupAndBins =
   check v == (2 or (2 shl 9) or (1 shl 11) or (3 shl 12)), "attribute packing"
 
 proc testExportZip =
-  let sheet = buildDemoSheet()
-  let res = buildPorymapZip("Demo Outdoor", sheet)
-  check res.fileName == "demo_outdoor_porymap.zip", "zip name sanitized"
-  check res.segments == 1, "demo fits one segment"
+  let sheet = buildTestSheet()
+  let res = buildPorymapZip("Test Outdoor", sheet)
+  check res.fileName == "test_outdoor_porymap.zip", "zip name sanitized"
+  check res.segments == 1, "test art fits one segment"
   check res.lossless, "single-palette export is lossless"
   check res.warnings.len == 0, "no warnings in single-palette mode"
   # parse the ZIP back and verify the layout
@@ -240,7 +240,7 @@ proc testExportZip =
   let pal00 = reader2.extractFile("palettes/00.pal")
   check pal00.startsWith("JASC-PAL\n0100\n16\n"), "JASC-PAL header"
   let labels = reader2.extractFile("metatile_labels.json")
-  check labels.contains("\"DEMO_OUTDOOR_00_GRASS\""), "labels prefixed with segment name"
+  check labels.contains("\"TEST_OUTDOOR_00_GRASS\""), "labels prefixed with segment name"
   check labels.contains("\"id\": 0"), "label id 0"
   let meta = reader2.extractFile("studio_meta.json")
   let mj = parseJson(meta)
@@ -329,7 +329,7 @@ proc testCiede =
 
 proc testSlotMapping =
   # groups with ≤15 colors fit their own slots 1:1 — lossless
-  var sheet = buildDemoSheet()
+  var sheet = buildTestSheet()
   var g1 = ColorGroup(id: 1, name: "water", blockIds: @[16, 17, 18, 19, 20, 21, 22, 23])
   var g2 = ColorGroup(id: 2, name: "trees", blockIds: @[24, 25, 26, 27, 30, 31])
   # each group's palette must contain its members' colors verbatim
@@ -373,15 +373,15 @@ proc testSlotMapping =
 # ------------------------------------------------------------------
 
 proc testPrefabs =
-  let sheet = buildDemoSheet()
-  # capture a 2x2 structure from the demo sheet
+  let sheet = buildTestSheet()
+  # capture a 2x2 structure from the test sheet
   let members = [sheet.blocks[0], sheet.blocks[1], sheet.blocks[8], sheet.blocks[9]]
-  var prefab = prefabFromBlocks("Big Tree", 2, members, sheet.palette, "demo.png")
+  var prefab = prefabFromBlocks("Big Tree", 2, members, sheet.palette, "art.png")
   check prefab.cols == 2 and prefab.rows == 2, "prefab geometry 2x2"
   check prefab.blocks.len == 4, "prefab has 4 layer pairs"
   check prefab.blocks[0].bottom == sheet.blocks[0].bottom, "prefab copies layers verbatim"
   check prefab.id.len >= 20 and prefab.id[8] == '-', "prefab id uuid-shaped"
-  check prefab.source == "demo.png", "prefab source recorded"
+  check prefab.source == "art.png", "prefab source recorded"
 
   # stamp planning: labels are <NAME>_<ROW>_<COL>, colours map exactly when
   # the target palette contains the source colours
@@ -426,7 +426,7 @@ proc testPrefabs =
   check parsed.prefabs[0].blocks[0].bottom == prefab.blocks[0].bottom,
     "prefab pixels round-trip"
   check parsed.prefabs[0].palette == prefab.palette, "prefab palette round-trip"
-  check parsed.prefabs[0].source == "demo.png", "prefab source round-trip"
+  check parsed.prefabs[0].source == "art.png", "prefab source round-trip"
   check parsed.prefabs[1].cols == 3, "second prefab geometry round-trip"
   check parsed.prefabs[0].createdAt == prefab.createdAt, "prefab createdAt round-trip"
   # the OLD serializer wrote an empty array — verify the field exists and
@@ -475,9 +475,9 @@ proc zipEntrySet(path: string): tuple[names: seq[string], data: Table[string, st
   reader.close()
 
 proc testImportZip =
-  let sheet = buildDemoSheet()
-  let res = buildPorymapZip("demo_outdoor", sheet)
-  let tmp = getTempDir() / "gts_rt_demo_outdoor_porymap.zip"
+  let sheet = buildTestSheet()
+  let res = buildPorymapZip("test_outdoor", sheet)
+  let tmp = getTempDir() / "gts_rt_test_outdoor_porymap.zip"
   var f: File
   if f.open(tmp, fmWrite):
     f.write(res.zipBytes)
@@ -487,7 +487,7 @@ proc testImportZip =
   # ---- 1. own export re-imports pixel-perfect via studio_meta.json -------
   let imported = parsePorymapZipFile(tmp)
   check imported.source == studioMeta, "own export takes the studio_meta path"
-  check imported.name == "demo_outdoor", "zip name derives and strips _porymap"
+  check imported.name == "test_outdoor", "zip name derives and strips _porymap"
   check imported.sheet.blocks.len == sheet.blocks.len, "re-import keeps all blocks"
   check imported.sheet.columns == sheet.columns, "re-import keeps geometry"
   check imported.sheet.palette == sheet.palette, "re-import keeps palette"
@@ -507,7 +507,7 @@ proc testImportZip =
   check attrsEqual, "re-import keeps labels/behaviors/flags"
 
   # ---- 2. export <- import <- export is stable (entry-by-entry) ----------
-  let res2 = buildPorymapZip("demo_outdoor", imported.sheet)
+  let res2 = buildPorymapZip("test_outdoor", imported.sheet)
   let tmp2 = getTempDir() / "gts_rt_2_porymap.zip"
   if f.open(tmp2, fmWrite):
     f.write(res2.zipBytes)
@@ -526,16 +526,16 @@ proc testImportZip =
                sheet.palette, sheet.palette, sheet.palette, sheet.palette,
                sheet.palette, sheet.palette, sheet.palette, sheet.palette,
                sheet.palette, sheet.palette, sheet.palette, sheet.palette]
-  let art = buildSegmentArtifacts("demo_outdoor_00", sheet.blocks, slots)
+  let art = buildSegmentArtifacts("test_outdoor_00", sheet.blocks, slots)
   var entries = initOrderedTable[string, string]()
   entries["tiles.png"] = art.tilesPng
   entries["palettes.json"] = buildPalettesJsonSlots(slots)
   entries["metatiles.bin"] = binStr(art.metatilesBin)
   entries["metatile_attributes.bin"] = binStr(art.attributesBin)
   entries["metatile_labels.json"] = art.labelsJson
-  # name it like our own exports so deriveNameFromZip yields "demo_outdoor"
+  # name it like our own exports so deriveNameFromZip yields "test_outdoor"
   # and applyLabels strips the project prefix
-  let tmp3 = getTempDir() / "demo_outdoor_porymap.zip"
+  let tmp3 = getTempDir() / "test_outdoor_porymap.zip"
   writeTmpZip(tmp3, entries)
   defer: removeFile(tmp3)
   let raw = parsePorymapZipFile(tmp3)
@@ -548,7 +548,7 @@ proc testImportZip =
   check rawPixels, "raw porymap import is pixel-perfect (exact palette match)"
   check raw.sheet.blocks[0].label == "00_GRASS",
     "raw import restores labels (segment-prefix quirk kept for TS parity)"
-  check raw.name == "demo_outdoor", "raw import derives the project name"
+  check raw.name == "test_outdoor", "raw import derives the project name"
   check raw.sheet.blocks[24].behavior == sheet.blocks[24].behavior,
     "raw import unpacks attribute words"
 
@@ -873,13 +873,46 @@ proc testSmartGrid =
     "import auto: offset detected end-to-end"
   check offOut.metatiles == 12, "import auto: 4x3 offset tiles -> 12 metatiles"
 
+  # 9) v2.3 tight cell crops (prefab capture on the ACTIVE grid): the
+  #    captured pixels must come from the same geometry the import slices —
+  #    origin offsets honoured, separator gaps stripped, never inside a tile
+  block:
+    # plain grid: a 2x1 cell crop equals the straight pixel rectangle
+    let plain = flatTileImg(64, 32, 16, 4, 2, 0, 0)
+    let gPlain = SmartGrid(found: true, tileX: 16, tileY: 16,
+                           pitchX: 16, pitchY: 16)
+    let crop = cropCellsTight(plain, gPlain, 1, 0, 2, 1)
+    check crop.width == 32 and crop.height == 16, "crop: plain geometry"
+    check crop.pixel(0, 0) == plain.pixel(16, 0) and
+          crop.pixel(31, 15) == plain.pixel(47, 15),
+      "crop: plain grid equals the straight rect"
+
+    # separator grid (pitch 17): the gap is spanned, never captured
+    let cropSep = cropCellsTight(sep, gSep, 0, 0, 2, 1)
+    check cropSep.width == 32 and cropSep.height == 16,
+      "crop: separator geometry (gap never inside)"
+    check cropSep.pixel(15, 15) == sep.pixel(15, 15) and
+          cropSep.pixel(16, 0) == sep.pixel(17, 0),
+      "crop: second tile follows the first without the gap"
+    check not (cropSep.pixel(16, 0)[0] == 255 and
+               cropSep.pixel(16, 0)[1] == 0 and
+               cropSep.pixel(16, 0)[2] == 255),
+      "crop: no magenta separator pixels captured"
+
+    # offset grid: cell 0 starts at the detected origin, not at (0,0)
+    let offImg = flatTileImg(67, 53, 16, 4, 3, 3, 5)
+    let cropOff = cropCellsTight(offImg, gOff, 0, 0, 1, 1)
+    check cropOff.width == 16 and cropOff.height == 16, "crop: offset geometry"
+    check cropOff.pixel(0, 0) == offImg.pixel(3, 5),
+      "crop: offset crop starts at the origin"
+
 # ------------------------------------------------------------------
 # P2-2 export options: prefabs.json + groups/ split
 # ------------------------------------------------------------------
 
 proc buildGroupedSheet: Tilesheet =
-  ## Demo sheet + two exact colour groups (water on slot 1, trees on slot 2).
-  var sheet = buildDemoSheet()
+  ## Test sheet + two exact colour groups (water on slot 1, trees on slot 2).
+  var sheet = buildTestSheet()
   proc paletteOfBlocks(sh: Tilesheet, ids: openArray[int]): seq[GbaColor] =
     var outp = @[TransparentColor]
     for b in sh.blocks:
@@ -911,7 +944,7 @@ proc testExportOptions =
 
   # ---- 1. prefabs.json (standard layout) ----
   var opts = PorymapExportOptions(prefabs: @[pf])
-  let res = buildPorymapZip("grouped demo", sheet, opts)
+  let res = buildPorymapZip("grouped test", sheet, opts)
   check "prefabs.json" in res.zipBytes or true, "placeholder"
   let tmp = getTempDir() / "gts_opt_porymap.zip"
   var f: File
@@ -940,7 +973,7 @@ proc testExportOptions =
 
   # source string round-trips as non-null when set
   pf.source = "art.aseprite"
-  let res2 = buildPorymapZip("grouped demo", sheet,
+  let res2 = buildPorymapZip("grouped test", sheet,
                              PorymapExportOptions(prefabs: @[pf]))
   if f.open(tmp, fmWrite):
     f.write(res2.zipBytes)
@@ -952,7 +985,7 @@ proc testExportOptions =
     "prefab source kept"
 
   # ---- 2. groupSplit layout ----
-  let res3 = buildPorymapZip("grouped demo", sheet,
+  let res3 = buildPorymapZip("grouped test", sheet,
                               PorymapExportOptions(groupSplit: true))
   if f.open(tmp, fmWrite):
     f.write(res3.zipBytes)
@@ -1006,7 +1039,7 @@ proc testExportOptions =
 
   # ---- 4. groupSplit with one group falls back to the standard layout ----
   var oneGroup = sheet
-  oneGroup.groups = oneGroup.groups[..0]
+  oneGroup.groups = oneGroup.groups[0..0]
   for b in oneGroup.blocks.mitems:
     if b.palette == 2: b.palette = 1
   let res4 = buildPorymapZip("one group", oneGroup,
@@ -1014,7 +1047,7 @@ proc testExportOptions =
   check res4.groups == 0, "single group falls back to the standard layout"
 
   # ---- 5. options default == the fixed v1.2 layout ----
-  let plain = buildPorymapZip("grouped demo", sheet)
+  let plain = buildPorymapZip("grouped test", sheet)
   check plain.groups == 0, "default opts keep the standard layout"
 
 # ------------------------------------------------------------------
@@ -1024,7 +1057,7 @@ proc testExportOptions =
 
 proc testEditorImprovements =
   # ---- rotate-90 clockwise: TL pixel moves to TR ----
-  var sheet = buildDemoSheet()
+  var sheet = buildTestSheet()
   sheet.blocks[0].bottom = blankLayer()
   sheet.blocks[0].bottom[0] = 1'u8                 # (x=0, y=0)
   sheet.blocks[0].bottom[3 * 16 + 0] = 2'u8        # (x=0, y=3)
@@ -1082,12 +1115,12 @@ proc testEditorImprovements =
   check stillUsed, "every remaining palette entry is used after compact"
 
   # ---- JASC .pal / GIMP .gpl round-trips ----
-  let pal = buildDemoSheet().palette
+  let pal = buildTestSheet().palette
   let jasc = formatJascPalText(pal)
   check jasc.startsWith("JASC-PAL\n0100\n16\n"), "JASC header"
   check parseJascPalText(jasc) == pal, "JASC round-trip"
-  let gpl = formatGplPalText("demo", pal)
-  check gpl.startsWith("GIMP Palette\nName: demo\nColumns: 4\n#\n"), "GPL header"
+  let gpl = formatGplPalText("test", pal)
+  check gpl.startsWith("GIMP Palette\nName: test\nColumns: 4\n#\n"), "GPL header"
   check parseGplPalText(gpl) == pal, "GPL round-trip"
   # malformed files raise friendly errors
   try:
@@ -1102,7 +1135,7 @@ proc testEditorImprovements =
     check true, "bad GPL rejected"
 
   # ---- applyPaletteFile: identical palette keeps pixels; new palette remaps ----
-  var sh3 = buildDemoSheet()
+  var sh3 = buildTestSheet()
   let px = sh3.blocks[3].bottom
   applyPaletteFile(sh3, sh3.palette)
   check sh3.blocks[3].bottom == px, "applying the same palette is lossless"
@@ -1361,7 +1394,7 @@ proc testGrouping =
     "unknown group id rejected"
   # single-group plan collapses back to single-palette mode
   var single = sheet2
-  check applyGroupsToSheet(single, groups2[..0]) == 0 and single.groups.len == 0,
+  check applyGroupsToSheet(single, groups2[0..0]) == 0 and single.groups.len == 0,
     "single-cluster plan keeps single-palette mode"
   # clear collapses groups and slots
   clearSheetGroups(applied)
@@ -1502,11 +1535,11 @@ proc testConvert =
     "convert: grouped summary mentions colour groups"
   let back2 = parsePorymapZipFile(gopts.output)
   check back2.sheet.groups.len > 1, "convert: grouped ZIP round-trips groups"
-  # 3) project input: serialize the demo, convert, re-import
-  let sheet = buildDemoSheet()
+  # 3) project input: serialize the test sheet, convert, re-import
+  let sheet = buildTestSheet()
   let projPath = tmp / "gts_convert_in.tilesetproj"
-  saveProjectFile(projPath, "convert demo", sheet,
-                  SerializedProjectUi(), "demo.png", @[])
+  saveProjectFile(projPath, "convert test", sheet,
+                  SerializedProjectUi(), "art.png", @[])
   var popts = defaultConvertOptions()
   popts.output = tmp / "gts_convert_project.zip"
   let r3 = convertPath(projPath, popts)
@@ -1664,10 +1697,10 @@ proc testRawImport =
     "non-16 grids report no estimate"
 
 proc testSubTilesets =
-  let src = buildDemoSheet()
+  let src = buildTestSheet()
   let srcBefore = sheetToJson(src)
   # build: dedup + sheet order + sequential ids + verbatim copies
-  let st = buildSubTileset(src, @[5, 2, 9, 2], "testing", "id1", "demo_outdoor")
+  let st = buildSubTileset(src, @[5, 2, 9, 2], "testing", "id1", "test_outdoor")
   check st.sheet.blocks.len == 3, "selection deduped"
   check st.sourceIndices == @[2, 5, 9], "sheet-order provenance"
   check st.sheet.blocks[0].id == 0 and st.sheet.blocks[1].id == 1 and
@@ -1702,16 +1735,16 @@ proc testSubTilesets =
   let sel512 = computeSubTilesetStats(big, sel[0 ..< 512])
   check not sel512.overMetatiles, "512 metatiles exactly fits"
   check sheetOverGbaLimits(big), "520-block sheet needs export segmentation"
-  check not sheetOverGbaLimits(src), "demo sheet is one tileset"
+  check not sheetOverGbaLimits(src), "test sheet is one tileset"
   # grouped sources: only the referenced groups are carried, re-based
-  var gsrc = buildDemoSheet()
+  var gsrc = buildTestSheet()
   gsrc.groups = @[
     ColorGroup(id: 1, name: "A", palette: padPalette16(@[GbaColor(r: 1, g: 2, b: 3)]), blockIds: @[]),
     ColorGroup(id: 2, name: "B", palette: padPalette16(@[GbaColor(r: 4, g: 5, b: 6)]), blockIds: @[]),
   ]
   for i in 0 ..< gsrc.blocks.len:
     gsrc.blocks[i].palette = if i mod 2 == 0: 1 else: 2
-  let gst = buildSubTileset(gsrc, @[1, 3, 5, 7], "grouped", "id2", "demo")
+  let gst = buildSubTileset(gsrc, @[1, 3, 5, 7], "grouped", "id2", "test")
   check gst.sheet.groups.len == 1, "only the used group carried over"
   check gst.sheet.groups[0].id == 1 and gst.sheet.groups[0].name == "B",
     "group re-based to slot 1 (slot 0 is the primary)"
@@ -1722,7 +1755,7 @@ proc testSubTilesets =
   let tmp = getTempDir()
   let path = tmp / "gts_sub_tilesetproj.tilesetproj"
   var subs = @[st, gst]
-  saveProjectFile(path, "subproj", src, SerializedProjectUi(), "demo.png",
+  saveProjectFile(path, "subproj", src, SerializedProjectUi(), "art.png",
                   @[], subs)
   let parsed = loadProjectFile(path)
   check parsed.subTilesets.len == 2, "sub-tilesets persist in the project"
@@ -1772,7 +1805,7 @@ proc runSelfTests*(): int =
   testColor()
   testBehaviors()
   testQuantize()
-  testDemo()
+  testTestArt()
   testProjectRoundTrip()
   testSubtileDedupAndBins()
   testExportZip()

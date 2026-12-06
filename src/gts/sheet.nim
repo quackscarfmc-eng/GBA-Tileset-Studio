@@ -4,7 +4,7 @@
 ## Also the JSON codec for sheets: the exact `.tilesetproj` block/sheet
 ## serialization (shared by the project format and sub-tilesets so the two
 ## can never drift).
-import std/[strutils, sets, sequtils, tables, json, base64]
+import std/[strutils, sequtils, tables, json, base64]
 import types, color, ciede
 
 proc padPalette16*(p: openArray[GbaColor]): seq[GbaColor] =

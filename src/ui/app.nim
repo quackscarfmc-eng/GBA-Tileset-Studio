@@ -6,11 +6,13 @@ import std/[os, strutils, unicode, sequtils, options, tables, json]
 import std/algorithm except fill   # algorithm.fill would shadow ToolKind.fill
 import std/atomics  # Thread/Channel come from system with --threads:on
 import raylib, theme, widgets, filedlg, settings
-import gts/[types, color, behaviors, sheet, demo, project, exporter, importer,
+import gts/[types, color, behaviors, sheet, project, exporter, importer,
              prefabs, importzip, rescale, grouping, subtilesets, smartdetect]
 import gts/[image]
 
-const AppVersion = "2.2.0"
+# Single source of truth for the version string (main.nim re-exports it;
+# header + settings page read it).
+const AppVersion* = "2.3.0"
 
 # group chip colours (mirrors the web app's GROUP_CHIP_COLORS)
 const GroupChipColors = [
@@ -43,7 +45,6 @@ type
 
   ModalKind = enum
     mkNone
-    mkConfirmDemo
     mkImportOpts
     mkExportOpts
     mkExportSummary
@@ -280,7 +281,6 @@ const ZoomLevels = [16, 24, 32, 48, 64, 96, 128]
 var
   gScreenshotPath* = ""      # set -> TakeScreenshot(path) then exit
   gScreenshotFrame* = 30     # frame index to capture
-  gLoadDemoOnStart* = false
   gStartInSettings* = false  # open on the settings page (smoke tests)
   gImportFileOnStart* = ""   # open the import modal with this file (smoke)
   gHoverX* = -1              # park the mouse here every frame (smoke tests;
@@ -294,7 +294,6 @@ type
 
 var gScript*: seq[ScriptStep] = @[]   # --script "f m x,y|f d|f u|f k <code>"
 var gScriptHeld = false               # synthetic left button held
-var gScriptWheel = 0.0'f32            # wheel injected this frame
 
 proc parseScript*(spec: string): seq[ScriptStep] =
   ## "30 m 40,305|32 d|40 u|45 k 71" -> steps. Tolerant of extra spaces.
@@ -361,7 +360,7 @@ proc newApp(): App =
 proc pushHistory(app: App) =
   app.past.add app.sheet
   if app.past.len > 50:
-    app.past.delete(0, 0)
+    app.past.delete(0..0)
   app.future.setLen(0)
   app.dirty = true
   app.unsaved = true
@@ -498,7 +497,7 @@ proc buildEditorTexture(app: App) =
 
 proc toast(app: App, msg: string, bad = false) =
   app.toasts.add Toast(msg: msg, born: GetTime(), bad: bad)
-  if app.toasts.len > 5: app.toasts.delete(0, 0)
+  if app.toasts.len > 5: app.toasts.delete(0..0)
 
 proc autosavePath(): string =
   getHomeDir() / ".local" / "share" / "gba-tileset-studio" / "autosave.tilesetproj"
@@ -604,6 +603,33 @@ proc importEffectiveTile*(app: App): int =
     app.importSmart.tileX
   elif app.importDetectedTile >= 8: app.importDetectedTile
   else: BlockPx
+
+func divFloor(a, b: int): int =
+  ## floor(a / b) for ints. Nim's `div` truncates toward zero, which maps
+  ## a click 3 px left of the grid origin onto cell 0; floor keeps the
+  ## margin strictly outside the first cell.
+  let q = a div b
+  if (a mod b != 0) and ((a < 0) != (b < 0)): q - 1 else: q
+
+proc importGridGeom*(app: App): SmartGrid =
+  ## The grid geometry EVERYTHING in the import dialog must agree on: the
+  ## preview overlay drawing, the cell hit-testing, the selection rectangle
+  ## and the prefab capture — because it is the geometry the import worker
+  ## slices with. A manual tile choice (or a trivial detection) is a plain
+  ## grid at the origin; smart auto with a non-trivial detection carries the
+  ## detected origin offsets and full pitch (tile + separator gap).
+  let t = app.importEffectiveTile()
+  result = SmartGrid(found: true, tileX: t, tileY: t, pitchX: t, pitchY: t)
+  if app.importTileChoice == 0 and app.importSmart.found:
+    let g = app.importSmart
+    if g.pitchX != g.tileX or g.pitchY != g.tileY or
+       g.offX != 0 or g.offY != 0:
+      result = g
+
+proc gridCellCount*(imgW, imgH: int, g: SmartGrid): tuple[cols, rows: int] =
+  ## How many tiles fit on grid `g` (origin + pitch) inside a WxH image.
+  result.cols = if imgW > g.offX: ceilDiv(imgW - g.offX, g.pitchX) else: 0
+  result.rows = if imgH > g.offY: ceilDiv(imgH - g.offY, g.pitchY) else: 0
 
 proc loadImportPreview*(app: App) =
   ## Decode the pending PNG once (fast) so the modal can preview it and the
@@ -955,9 +981,10 @@ proc stampPrefabIntoSheet(app: App, p: Prefab): int =
   result = plan.blocks.len
 
 proc captureSelectionAsPrefab(app: App) =
-  ## Import dialog: crop the selected source region, resample like the
-  ## import, quantize on a dedicated palette, slice into blocks and register
-  ## the prefab in the global library (steps 1-5 of the web dialog).
+  ## Import dialog: crop the selected source cells (on the ACTIVE grid —
+  ## origin offsets and separator gaps honoured, exactly what the import
+  ## slices), resample like the import, quantize on a dedicated palette,
+  ## slice into blocks and register the prefab in the global library.
   if app.importPreviewData.len == 0: return
   if app.importSelC0 < 0: return
   let c0 = min(app.importSelC0, app.importSelC1)
@@ -969,15 +996,15 @@ proc captureSelectionAsPrefab(app: App) =
   if cols * rows > 256:
     app.toast("Prefab too large - at most 256 metatiles (16x16)", bad = true)
     return
-  let cell = app.importEffectiveTile()
+  let g = app.importGridGeom()
   let img = RgbaImage(width: app.importPreviewW, height: app.importPreviewH,
                       data: app.importPreviewData)
-  let sx = min(c0 * cell, img.width - 1)
-  let sy = min(r0 * cell, img.height - 1)
-  let sw = min(cols * cell, img.width - sx)
-  let sh = min(rows * cell, img.height - sy)
+  # tight crop: only the selected cells' tile content, gaps stripped — a
+  # plain grid reduces to the straight pixel rectangle
+  let tight = cropCellsTight(img, g, c0, r0, cols, rows)
   try:
-    let cap = capturePrefabFromImage(img, (sx, sy, sw, sh), cell, rmAuto)
+    let cap = capturePrefabFromImage(tight, (0, 0, tight.width, tight.height),
+                                     g.tileX, rmAuto)
     var name = app.importPrefabName.strip()
     if name.len == 0:
       name = nextPrefabName(app.prefabLibrary.len)
@@ -1283,25 +1310,6 @@ proc clearGroupsDialog(app: App) =
   app.toast("Colour groups cleared - blocks remapped to the primary palette")
   app.modal = mkNone
 
-proc doImport(app: App) =
-  ## Legacy synchronous import (kept for --script smoke tests); the modal
-  ## path goes through startImportJob/pollImportJob instead.
-  try:
-    let outcome = importPngFile(app.pendingImportPath, app.pendingRemoveEmpty)
-    app.loadSheetInto(outcome.sheet, outcome.sheet.name,
-                      app.pendingImportPath, resetHistory = false)
-    app.prefabs = @[]
-    var msg = "Imported " & $outcome.metatiles & " metatiles (" &
-      $outcome.paletteSize & " colors)"
-    if outcome.removedEmptyIds.len > 0:
-      msg.add " - removed empty ids " & outcome.removedEmptyIds.mapIt($it).join(",")
-    app.toast(msg)
-  except CatchableError as e:
-    app.modal = mkMessage
-    app.modalTitle = "Import failed"
-    app.modalMsg = e.msg
-    app.modalErr = true
-
 proc doExport(app: App, path: string, groupSplit: bool, withPrefabs: bool) =
   if app.sheet.blocks.len == 0:
     app.toast("Nothing to export - load or draw a tileset first", bad = true)
@@ -1409,11 +1417,6 @@ proc doOpenProject(app: App, path: string) =
     app.modalTitle = "Open failed"
     app.modalMsg = e.msg
     app.modalErr = true
-
-proc loadDemo(app: App) =
-  app.loadSheetInto(buildDemoSheet(), "demo_outdoor", "", resetHistory = true)
-  app.prefabs = @[]
-  app.toast("Loaded demo tileset (32 metatiles)")
 
 proc deleteSelected(app: App, erasePixelsOnly: bool) =
   let indices = app.selectionIndices()
@@ -1827,7 +1830,7 @@ proc frame(app: App) =
     textC("GBA TILESET STUDIO", 0, L.H div 2 - sc(140), L.W, FontTitle, Accent)
     textC("Design 16x16 metatiles for pokeemerald / Porymap - natively, in a single binary.",
           0, L.H div 2 - sc(100), L.W, FontMedium, TextDim)
-    let bx = L.W div 2 - sc(180)
+    let bx = L.W div 2 - sc(115)
     if button(app.ctx, "hero-import", bx, L.H div 2 - sc(20), sc(120), sc(34), "Import...", accent = true):
       let path = openTilesheetDialog("")
       if path.len > 0:
@@ -1835,9 +1838,7 @@ proc frame(app: App) =
         app.pendingRemoveEmpty = false
         app.modal = mkImportOpts
         app.modalTitle = "Import PNG"
-    if button(app.ctx, "hero-demo", bx + sc(130), L.H div 2 - sc(20), sc(120), sc(34), "Load Demo"):
-      app.loadDemo()
-    if button(app.ctx, "hero-open", bx + sc(260), L.H div 2 - sc(20), sc(100), sc(34), "Open..."):
+    if button(app.ctx, "hero-open", bx + sc(130), L.H div 2 - sc(20), sc(100), sc(34), "Open..."):
       let path = openProjectDialog("")
       if path.len > 0: app.doOpenProject(path)
     textC("or drop a .png / .zip / .tilesetproj anywhere", 0, L.H div 2 + sc(40), L.W,
@@ -1999,8 +2000,6 @@ proc runUi*() =
   app.prefabLibrary = loadPrefabLibrary(prefabLibraryPath())
   if gStartInSettings:
     app.view = mvSettings
-  if gLoadDemoOnStart:
-    app.loadDemo()
   if gImportFileOnStart.len > 0:
     app.pendingImportPath = gImportFileOnStart
     app.pendingRemoveEmpty = false
