@@ -1751,6 +1751,18 @@ LA3_: ;
 	}
 LA8_: ;
 }
+N_LIB_PRIVATE N_NIMCALL(void, eqsink___pureZosproc_u1794)(tyTuple__XOVT24GHXwqiEj5GCsEGCA* dest_p0, tyTuple__XOVT24GHXwqiEj5GCsEGCA src_p1) {
+	if ((*dest_p0).Field0.p != src_p1.Field0.p) {	if ((*dest_p0).Field0.p && !((*dest_p0).Field0.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared((*dest_p0).Field0.p);
+}
+	}
+(*dest_p0).Field0.len = src_p1.Field0.len; (*dest_p0).Field0.p = src_p1.Field0.p;
+	(*dest_p0).Field1 = src_p1.Field1;
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___pureZosproc_u1782)(tyTuple__XOVT24GHXwqiEj5GCsEGCA* dest_p0) {
+	(*dest_p0).Field0.len = 0; (*dest_p0).Field0.p = NIM_NIL;
+	(*dest_p0).Field1 = 0;
+}
 N_LIB_PRIVATE N_NIMCALL(tyTuple__XOVT24GHXwqiEj5GCsEGCA, eqdup___pureZosproc_u1791)(tyTuple__XOVT24GHXwqiEj5GCsEGCA src_p0) {
 	tyTuple__XOVT24GHXwqiEj5GCsEGCA result;
 	nimZeroMem((void*)(&result), sizeof(tyTuple__XOVT24GHXwqiEj5GCsEGCA));

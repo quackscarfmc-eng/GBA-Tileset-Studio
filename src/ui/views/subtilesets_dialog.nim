@@ -2,8 +2,11 @@
 # v2.1 GBA sub-tileset builder: select metatiles on the source grid (click /
 # drag-paint), watch the live GBA budgets (512 metatiles / 1024 subtiles /
 # 16 palette slots), and copy the selection into any number of smaller
-# sub-tilesets. The SOURCE sheet is never modified — blocks are copied in
-# sheet order, so the imported layout stays exactly as it was.
+# sub-tilesets. The grid shows the sheet's ORIGINAL layout (sheet.columns
+# metatiles per row, like the sheet view and the prefab-capture grid), so
+# what you select is exactly what you see in the editor. The SOURCE sheet
+# is never modified — blocks are copied in sheet order, so the imported
+# layout stays exactly as it was.
 
 proc drawSubTilesetsDialog(app: App, L: Layout) =
   let mw = min(sc(780), L.W - 2 * Pad)
@@ -42,49 +45,80 @@ proc drawSubTilesetsDialog(app: App, L: Layout) =
   let gridY = leftY + sc(24)
   let gridH = leftH - sc(24)
   DrawRectangle(leftX, gridY, leftW, gridH, BgSunken)
-  let cell = sc(30)
+  # ORIGINAL SHEET LAYOUT: `sheet.columns` metatiles per row, every cell at
+  # its true sheet position — the same layout the sheet view and the import
+  # dialog's prefab-capture grid show. The old builder re-flowed blocks to
+  # fill the panel width, so the metatile you clicked could sit somewhere
+  # else in the real sheet; selection has to match what you see in-editor.
+  let columns = max(1, app.sheet.columns)
   let gap = sc(2)
-  let perRow = max(1, (leftW - sc(8)) div (cell + gap))
-  let rows = ceilDiv(app.sheet.blocks.len, perRow)
-  let contentH = rows * (cell + gap)
+  let fitCell = ((leftW - sc(8) - gap) div columns) - gap
+  let cell = max(sc(12), min(sc(30), fitCell))   # readable minimum, sane cap
+  let stride = cell + gap
+  let rows = ceilDiv(app.sheet.blocks.len, columns)
+  let contentH = rows * stride
+  let contentW = columns * stride
   var scroll = app.subScroll
-  # wheel scrolls the grid (hover only)
+  var scrollX = app.subScrollX
+  # wheel scrolls vertically (hover only); when the sheet fits vertically
+  # but is wider than the panel, the wheel scrolls horizontally instead
   if app.ctx.inp.wheel != 0 and
       app.ctx.inp.mouse.pointIn(leftX, gridY, leftW, gridH):
-    scroll = max(0, min(max(0, contentH - gridH + sc(4)),
-      scroll - int(app.ctx.inp.wheel * float32(3 * (cell + gap)))))
+    if contentH > gridH - sc(8):
+      scroll = max(0, min(max(0, contentH - gridH + sc(4)),
+        scroll - int(app.ctx.inp.wheel * float32(3 * stride))))
+    elif contentW > leftW - sc(8):
+      scrollX = max(0, min(max(0, contentW - leftW + sc(4)),
+        scrollX - int(app.ctx.inp.wheel * float32(3 * stride))))
   BeginScissorMode(leftX.cint, gridY.cint, leftW.cint, gridH.cint)
+  # hover: invert the layout directly (floor-div keeps the margins outside)
   var hoverCell = -1
-  for bi in 0 ..< app.sheet.blocks.len:
-    let row = bi div perRow
-    let col = bi mod perRow
-    let cx = leftX + sc(4) + col * (cell + gap)
-    let cy = gridY + sc(4) + row * (cell + gap) - scroll
-    if cy + cell < gridY or cy > gridY + gridH: continue   # cull
-    # block raster straight from the sheet texture
-    let texCol = (bi mod app.sheet.columns) * BlockPx
-    let texRow = (bi div app.sheet.columns) * BlockPx
-    DrawTexturePro(app.sheetTex,
-      rect(texCol.float32, texRow.float32, BlockPx.float32, BlockPx.float32),
-      rect(cx.float32, cy.float32, cell.float32, cell.float32),
-      v2(0, 0), 0, color(255, 255, 255, 255))
-    let sel = bi < app.subSel.len and app.subSel[bi]
-    if sel:
-      DrawRectangle(cx, cy, cell, cell, SelectionGlow)
-    let hov = app.ctx.inp.mouse.pointIn(cx, cy, cell, cell)
-    if hov: hoverCell = bi
-    DrawRectangleLinesEx(rect(cx.float32, cy.float32, cell.float32, cell.float32),
-                         if sel: 2 else: 1,
-                         if sel: Accent elif hov: BorderHi else: Border)
-    # group chip (bottom-left, like the groups dialog)
-    if app.sheet.blocks[bi].palette > 0 and app.sheet.groups.len > 0:
-      DrawRectangle(cx, cy + cell - sc(6), sc(6), sc(6),
-                    groupChipColor(app.sheet.blocks[bi].palette))
+  if app.ctx.inp.mouse.pointIn(leftX, gridY, leftW, gridH):
+    let hcol = divFloor(int(app.ctx.inp.mouse.x) - (leftX + sc(4) - scrollX),
+                        stride)
+    let hrow = divFloor(int(app.ctx.inp.mouse.y) - (gridY + sc(4) - scroll),
+                        stride)
+    if hcol >= 0 and hcol < columns and hrow >= 0:
+      let hidx = hrow * columns + hcol
+      if hidx < app.sheet.blocks.len: hoverCell = hidx
+  # draw only the visible rows of the ORIGINAL layout; the texture rect is
+  # the cell's true sheet position, so the raster is a 1:1 mapping
+  let firstRow = max(0, divFloor(scroll - sc(4), stride))
+  let lastRow = min(rows - 1, (scroll + gridH) div stride + 1)
+  for row in firstRow .. lastRow:
+    let cy = gridY + sc(4) + row * stride - scroll
+    block rowLoop:
+      for col in 0 ..< columns:
+        let bi = row * columns + col
+        if bi >= app.sheet.blocks.len: break rowLoop
+        let cx = leftX + sc(4) + col * stride - scrollX
+        if cx + cell < leftX or cx > leftX + leftW: continue   # h cull
+        DrawTexturePro(app.sheetTex,
+          rect((col * BlockPx).float32, (row * BlockPx).float32,
+               BlockPx.float32, BlockPx.float32),
+          rect(cx.float32, cy.float32, cell.float32, cell.float32),
+          v2(0, 0), 0, color(255, 255, 255, 255))
+        let sel = bi < app.subSel.len and app.subSel[bi]
+        if sel:
+          DrawRectangle(cx, cy, cell, cell, SelectionGlow)
+        let hov = bi == hoverCell
+        DrawRectangleLinesEx(rect(cx.float32, cy.float32, cell.float32, cell.float32),
+                             if sel: 2 else: 1,
+                             if sel: Accent elif hov: BorderHi else: Border)
+        # group chip (bottom-left, like the groups dialog)
+        if app.sheet.blocks[bi].palette > 0 and app.sheet.groups.len > 0:
+          DrawRectangle(cx, cy + cell - sc(6), sc(6), sc(6),
+                        groupChipColor(app.sheet.blocks[bi].palette))
   EndScissorMode()
   if contentH > gridH - sc(8):
     discard vScrollBar(app.ctx, leftX + leftW - sc(10), gridY, sc(8), gridH,
                        contentH + sc(8), scroll)
+  if contentW > leftW - sc(8):
+    discard hScrollBar(app.ctx, leftX, gridY + gridH - sc(10),
+                       leftW - (if contentH > gridH - sc(8): sc(10) else: 0),
+                       contentW, scrollX)
   app.subScroll = scroll
+  app.subScrollX = scrollX
   # click toggles; drag paints with the state of the FIRST cell hit
   if hoverCell >= 0:
     if app.ctx.inp.leftPressed:
@@ -96,8 +130,9 @@ proc drawSubTilesetsDialog(app: App, L: Layout) =
       app.subSetBlock(hoverCell, app.subDragTarget)
   if not app.ctx.inp.leftDown: app.subDragCell = -1
   app.ctx.tooltip("sub-grid",
-    "Click a metatile to toggle it; hold and drag to paint. The counters on " &
-    "the right track the GBA budgets live")
+    "Click a metatile to toggle it; hold and drag to paint. The grid keeps " &
+    "the sheet's original layout (columns per row), and the counters on the " &
+    "right track the GBA budgets live")
 
   # ---- right: budgets + create + list -----------------------------
   let rightX = leftX + leftW + sc(16)

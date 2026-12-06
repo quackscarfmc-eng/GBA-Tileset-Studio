@@ -120,7 +120,7 @@ struct tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ {
 	NCSTRING filename;
 };
 struct tySequence__HUTew5FI3Xa3hNtshtkN2A_Content { NI cap; tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ data[SEQ_DECL_SIZE]; };
-N_LIB_PRIVATE N_NOINLINE(void, raiseResultDefect__OOZthird95partyZnimpngZnim807871_u11467)(NimStringV2 m_p0, tyObject_PNGResultcolonObjectType___AaJT9cRHDFpWvVrC4AsXprQ* v_p1);
+N_LIB_PRIVATE N_NOINLINE(void, raiseResultDefect__OOZthird95partyZnimpngZnim807871_u11410)(NimStringV2 m_p0, tyObject_PNGResultcolonObjectType___AaJT9cRHDFpWvVrC4AsXprQ* v_p1);
 N_LIB_PRIVATE N_NIMCALL(void*, nimNewObj)(NI size_p0, NI alignment_p1);
 N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__OOZthird95partyZnimpngZnim807871Zresults_u389)(void* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZnimpngZnim807871Zresults_u26)(tyObject_ResultDefect__mXJ6u0GoqGv71kxmZ29ahQg* dest_p0);
@@ -146,7 +146,7 @@ static N_INLINE(void, nimCopyMem)(void* dest_p0, void* source_p1, NI size_p2);
 N_LIB_PRIVATE N_NOINLINE(void, raiseRangeErrorI)(NI64 i_p0, NI64 a_p1, NI64 b_p2);
 N_LIB_PRIVATE N_NIMCALL(NimStringV2, rawNewString)(NI space_p0);
 static N_INLINE(NIM_BOOL, nimDecRefIsLastCyclicStatic)(void* p_p0, TNimTypeV2* desc_p1);
-N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZnimpngZnim807871_u10215)(tyObject_PNGResultcolonObjectType___AaJT9cRHDFpWvVrC4AsXprQ* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZnimpngZnim807871_u10158)(tyObject_PNGResultcolonObjectType___AaJT9cRHDFpWvVrC4AsXprQ* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, nimRawDispose)(void* p_p0, NI alignment_p1);
 N_LIB_PRIVATE TNimTypeV2 NTIv2__mXJ6u0GoqGv71kxmZ29ahQg_;
 static const struct {
@@ -273,7 +273,7 @@ N_LIB_PRIVATE N_NIMCALL(void, eqtrace___OOZthird95partyZnimpngZnim807871Zresults
 	nimTraceRefDyn(&(*dest_p0).Sup.Sup.parent, env_p1);
 	nimTraceRefDyn(&(*dest_p0).Sup.Sup.up, env_p1);
 }
-N_LIB_PRIVATE N_NOINLINE(void, raiseResultDefect__OOZthird95partyZnimpngZnim807871_u11467)(NimStringV2 m_p0, tyObject_PNGResultcolonObjectType___AaJT9cRHDFpWvVrC4AsXprQ* v_p1) {
+N_LIB_PRIVATE N_NOINLINE(void, raiseResultDefect__OOZthird95partyZnimpngZnim807871_u11410)(NimStringV2 m_p0, tyObject_PNGResultcolonObjectType___AaJT9cRHDFpWvVrC4AsXprQ* v_p1) {
 	NimStringV2 colontmpD_;
 	tyObject_ResultDefect__mXJ6u0GoqGv71kxmZ29ahQg* T1_;
 {	colontmpD_.len = 0; colontmpD_.p = NIM_NIL;
@@ -287,7 +287,7 @@ N_LIB_PRIVATE N_NOINLINE(void, raiseResultDefect__OOZthird95partyZnimpngZnim8078
 goto BeforeRet_;
 	}BeforeRet_: ;
 }
-N_LIB_PRIVATE N_NIMCALL(NimStringV2, error__OOZthird95partyZnimpngZnim807871_u11461)(tyObject_Result__hv9cqTjOIRBQ1kfvG3Rtrzg self_p0) {
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, error__OOZthird95partyZnimpngZnim807871_u11404)(tyObject_Result__hv9cqTjOIRBQ1kfvG3Rtrzg self_p0) {
 	NimStringV2 result;
 NIM_BOOL* nimErr_;
 {nimErr_ = nimErrorFlag();
@@ -296,7 +296,7 @@ NIM_BOOL* nimErr_;
 		if (!self_p0.o) goto LA3_;
 		if (!(((2 &((NU8)1<<((NU)((self_p0.o))&7U)))!=0))) 		{ raiseFieldError2(TM__7w9bGwvIWznruy4OClq9bMkQ_8, (NI)(self_p0.o)); goto BeforeRet_;
 		}
-		raiseResultDefect__OOZthird95partyZnimpngZnim807871_u11467(TM__7w9bGwvIWznruy4OClq9bMkQ_6, self_p0._o_2.v);
+		raiseResultDefect__OOZthird95partyZnimpngZnim807871_u11410(TM__7w9bGwvIWznruy4OClq9bMkQ_6, self_p0._o_2.v);
 		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
 	}
 LA3_: ;
@@ -329,7 +329,7 @@ static N_INLINE(void, appendString)(NimStringV2* dest_p0, NimStringV2 src_p1) {
 LA3_: ;
 	}BeforeRet_: ;
 }
-N_LIB_PRIVATE N_NOINLINE(void, raiseResultDefect__OOZthird95partyZnimpngZnim807871_u11454)(NimStringV2 m_p0, NimStringV2 v_p1) {
+N_LIB_PRIVATE N_NOINLINE(void, raiseResultDefect__OOZthird95partyZnimpngZnim807871_u11397)(NimStringV2 m_p0, NimStringV2 v_p1) {
 	tyObject_ResultDefect__mXJ6u0GoqGv71kxmZ29ahQg* T1_;
 	NimStringV2 T2_;
 {	T1_ = NIM_NIL;
@@ -378,7 +378,7 @@ LA3_: ;
 	}BeforeRet_: ;
 	return result;
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZnimpngZnim807871_u11390)(tyObject_Result__hv9cqTjOIRBQ1kfvG3Rtrzg* dest_p0) {
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZnimpngZnim807871_u11333)(tyObject_Result__hv9cqTjOIRBQ1kfvG3Rtrzg* dest_p0) {
 	switch ((*dest_p0).o) {
 	case NIM_FALSE:
 	{
@@ -394,7 +394,7 @@ N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZnimpngZnim807871_u1139
 			T5_ = (NIM_BOOL)0;
 			T5_ = nimDecRefIsLastCyclicStatic((*dest_p0)._o_2.v, ((TNimTypeV2*) ((&NTIv2__AaJT9cRHDFpWvVrC4AsXprQ_))));
 			if (!T5_) goto LA6_;
-			eqdestroy___OOZthird95partyZnimpngZnim807871_u10215((*dest_p0)._o_2.v);
+			eqdestroy___OOZthird95partyZnimpngZnim807871_u10158((*dest_p0)._o_2.v);
 			nimRawDispose((*dest_p0)._o_2.v, ((NI)8));
 		}
 LA6_: ;

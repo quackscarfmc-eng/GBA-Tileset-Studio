@@ -45,6 +45,8 @@ typedef struct tyObject_FieldDefect__YXu8hulgCfgmRUEAmcLYZg tyObject_FieldDefect
 typedef struct tyObject_ObjectConversionDefect__3O7e1klgsc29b9bpWZf9aO14g tyObject_ObjectConversionDefect__3O7e1klgsc29b9bpWZf9aO14g;
 typedef struct tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg;
 typedef struct tyObject_IOError__7Z7PZKTqVCVOFJjFvxKRVw tyObject_IOError__7Z7PZKTqVCVOFJjFvxKRVw;
+typedef struct tyObject_ResourceExhaustedError__OBBkbGhNOt9cHifDCwS8abQ tyObject_ResourceExhaustedError__OBBkbGhNOt9cHifDCwS8abQ;
+typedef struct tyObject_DeadThreadDefect__TzECOsCoz9bfiDm1gHM72Ow tyObject_DeadThreadDefect__TzECOsCoz9bfiDm1gHM72Ow;
 typedef struct tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ;
 struct TNimTypeV2 {
 	void* destructor;
@@ -149,6 +151,12 @@ struct tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg {
 struct tyObject_IOError__7Z7PZKTqVCVOFJjFvxKRVw {
 	tyObject_CatchableError__k74YdwHUYwwwa6x5ByqReg Sup;
 };
+struct tyObject_ResourceExhaustedError__OBBkbGhNOt9cHifDCwS8abQ {
+	tyObject_CatchableError__k74YdwHUYwwwa6x5ByqReg Sup;
+};
+struct tyObject_DeadThreadDefect__TzECOsCoz9bfiDm1gHM72Ow {
+	tyObject_Defect__MpNz09bBKL0ULZYgwfRpLmA Sup;
+};
 struct tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ {
 	NCSTRING procname;
 	NI line;
@@ -194,11 +202,17 @@ N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__systemZexceptions_u74)(void* dest_p0)
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___system_u5014)(tyObject_ObjectConversionDefect__3O7e1klgsc29b9bpWZf9aO14g* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqtrace___system_u5026)(tyObject_ObjectConversionDefect__3O7e1klgsc29b9bpWZf9aO14g* dest_p0, void* env_p1);
 N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__systemZexceptions_u76)(void* dest_p0);
-N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZnimpngZnim807871_u9928)(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg* dest_p0);
-N_LIB_PRIVATE N_NIMCALL(void, eqtrace___OOZthird95partyZnimpngZnim807871_u9940)(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg* dest_p0, void* env_p1);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___pureZjson_u3357)(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqtrace___pureZjson_u3369)(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg* dest_p0, void* env_p1);
 N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__systemZexceptions_u78)(void* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___system_u8962)(tyObject_IOError__7Z7PZKTqVCVOFJjFvxKRVw* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqtrace___system_u8974)(tyObject_IOError__7Z7PZKTqVCVOFJjFvxKRVw* dest_p0, void* env_p1);
+N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__systemZexceptions_u80)(void* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___stdZtypedthreads_u244)(tyObject_ResourceExhaustedError__OBBkbGhNOt9cHifDCwS8abQ* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqtrace___stdZtypedthreads_u256)(tyObject_ResourceExhaustedError__OBBkbGhNOt9cHifDCwS8abQ* dest_p0, void* env_p1);
+N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__systemZexceptions_u82)(void* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___system_u8031)(tyObject_DeadThreadDefect__TzECOsCoz9bfiDm1gHM72Ow* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqtrace___system_u8043)(tyObject_DeadThreadDefect__TzECOsCoz9bfiDm1gHM72Ow* dest_p0, void* env_p1);
 N_LIB_PRIVATE TNimTypeV2 NTIv2__vwS84JxaXEdhT7EMvMN7kQ_;
 N_LIB_PRIVATE TNimTypeV2 NTIv2__sFPmz0shN6EZpbpEgxR0zg_;
 N_LIB_PRIVATE TNimTypeV2 NTIv2__zH3VPhYPegosZrGtdoqQqg_;
@@ -210,6 +224,8 @@ N_LIB_PRIVATE TNimTypeV2 NTIv2__YXu8hulgCfgmRUEAmcLYZg_;
 N_LIB_PRIVATE TNimTypeV2 NTIv2__3O7e1klgsc29b9bpWZf9aO14g_;
 N_LIB_PRIVATE TNimTypeV2 NTIv2__9cw9a8uZq39bWOXU8w65OS3Hg_;
 N_LIB_PRIVATE TNimTypeV2 NTIv2__7Z7PZKTqVCVOFJjFvxKRVw_;
+N_LIB_PRIVATE TNimTypeV2 NTIv2__OBBkbGhNOt9cHifDCwS8abQ_;
+N_LIB_PRIVATE TNimTypeV2 NTIv2__TzECOsCoz9bfiDm1gHM72Ow_;
 extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
 static NIM_CONST NU32 TM__TzI3paKQY09cLjc9cmCvur3A_3[4] = {3701606400, 1285336064, 2473841408, 79486976};
 N_LIB_PRIVATE TNimTypeV2 NTIv2__vwS84JxaXEdhT7EMvMN7kQ_ = {.destructor = (void*)rttiDestroy__systemZexceptions_u56, .size = sizeof(tyObject_RangeDefect__vwS84JxaXEdhT7EMvMN7kQ), .align = (NI16) NIM_ALIGNOF(tyObject_RangeDefect__vwS84JxaXEdhT7EMvMN7kQ), .depth = 3, .display = TM__TzI3paKQY09cLjc9cmCvur3A_3, .traceImpl = (void*)eqtrace___system_u4734, .flags = 0};
@@ -230,9 +246,13 @@ N_LIB_PRIVATE TNimTypeV2 NTIv2__YXu8hulgCfgmRUEAmcLYZg_ = {.destructor = (void*)
 static NIM_CONST NU32 TM__TzI3paKQY09cLjc9cmCvur3A_12[4] = {3701606400, 1285336064, 2473841408, 4007581184};
 N_LIB_PRIVATE TNimTypeV2 NTIv2__3O7e1klgsc29b9bpWZf9aO14g_ = {.destructor = (void*)rttiDestroy__systemZexceptions_u74, .size = sizeof(tyObject_ObjectConversionDefect__3O7e1klgsc29b9bpWZf9aO14g), .align = (NI16) NIM_ALIGNOF(tyObject_ObjectConversionDefect__3O7e1klgsc29b9bpWZf9aO14g), .depth = 3, .display = TM__TzI3paKQY09cLjc9cmCvur3A_12, .traceImpl = (void*)eqtrace___system_u5026, .flags = 0};
 static NIM_CONST NU32 TM__TzI3paKQY09cLjc9cmCvur3A_13[5] = {3701606400, 1285336064, 3189274368, 3045172992, 259832064};
-N_LIB_PRIVATE TNimTypeV2 NTIv2__9cw9a8uZq39bWOXU8w65OS3Hg_ = {.destructor = (void*)rttiDestroy__systemZexceptions_u76, .size = sizeof(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg), .align = (NI16) NIM_ALIGNOF(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg), .depth = 4, .display = TM__TzI3paKQY09cLjc9cmCvur3A_13, .traceImpl = (void*)eqtrace___OOZthird95partyZnimpngZnim807871_u9940, .flags = 0};
+N_LIB_PRIVATE TNimTypeV2 NTIv2__9cw9a8uZq39bWOXU8w65OS3Hg_ = {.destructor = (void*)rttiDestroy__systemZexceptions_u76, .size = sizeof(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg), .align = (NI16) NIM_ALIGNOF(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg), .depth = 4, .display = TM__TzI3paKQY09cLjc9cmCvur3A_13, .traceImpl = (void*)eqtrace___pureZjson_u3369, .flags = 0};
 static NIM_CONST NU32 TM__TzI3paKQY09cLjc9cmCvur3A_14[4] = {3701606400, 1285336064, 3189274368, 2664391680};
 N_LIB_PRIVATE TNimTypeV2 NTIv2__7Z7PZKTqVCVOFJjFvxKRVw_ = {.destructor = (void*)rttiDestroy__systemZexceptions_u78, .size = sizeof(tyObject_IOError__7Z7PZKTqVCVOFJjFvxKRVw), .align = (NI16) NIM_ALIGNOF(tyObject_IOError__7Z7PZKTqVCVOFJjFvxKRVw), .depth = 3, .display = TM__TzI3paKQY09cLjc9cmCvur3A_14, .traceImpl = (void*)eqtrace___system_u8974, .flags = 0};
+static NIM_CONST NU32 TM__TzI3paKQY09cLjc9cmCvur3A_15[4] = {3701606400, 1285336064, 3189274368, 275016704};
+N_LIB_PRIVATE TNimTypeV2 NTIv2__OBBkbGhNOt9cHifDCwS8abQ_ = {.destructor = (void*)rttiDestroy__systemZexceptions_u80, .size = sizeof(tyObject_ResourceExhaustedError__OBBkbGhNOt9cHifDCwS8abQ), .align = (NI16) NIM_ALIGNOF(tyObject_ResourceExhaustedError__OBBkbGhNOt9cHifDCwS8abQ), .depth = 3, .display = TM__TzI3paKQY09cLjc9cmCvur3A_15, .traceImpl = (void*)eqtrace___stdZtypedthreads_u256, .flags = 0};
+static NIM_CONST NU32 TM__TzI3paKQY09cLjc9cmCvur3A_16[4] = {3701606400, 1285336064, 2473841408, 822229504};
+N_LIB_PRIVATE TNimTypeV2 NTIv2__TzECOsCoz9bfiDm1gHM72Ow_ = {.destructor = (void*)rttiDestroy__systemZexceptions_u82, .size = sizeof(tyObject_DeadThreadDefect__TzECOsCoz9bfiDm1gHM72Ow), .align = (NI16) NIM_ALIGNOF(tyObject_DeadThreadDefect__TzECOsCoz9bfiDm1gHM72Ow), .depth = 3, .display = TM__TzI3paKQY09cLjc9cmCvur3A_16, .traceImpl = (void*)eqtrace___system_u8043, .flags = 0};
 static N_INLINE(NI, minuspercent___system_u813)(NI x_p0, NI y_p1) {
 	NI result;
 	result = ((NI) ((NU)((NU64)(((NU) (x_p0))) - (NU64)(((NU) (y_p1))))));
@@ -601,7 +621,7 @@ N_LIB_PRIVATE N_NIMCALL(void, eqtrace___system_u5026)(tyObject_ObjectConversionD
 	nimTraceRefDyn(&(*dest_p0).Sup.Sup.parent, env_p1);
 	nimTraceRefDyn(&(*dest_p0).Sup.Sup.up, env_p1);
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZnimpngZnim807871_u9928)(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg* dest_p0) {
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___pureZjson_u3357)(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg* dest_p0) {
 	{
 		NIM_BOOL T3_;
 		T3_ = (NIM_BOOL)0;
@@ -626,11 +646,11 @@ LA9_: ;
 N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__systemZexceptions_u76)(void* dest_p0) {
 NIM_BOOL* nimErr_;
 {nimErr_ = nimErrorFlag();
-	eqdestroy___OOZthird95partyZnimpngZnim807871_u9928(((tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg*) (dest_p0)));
+	eqdestroy___pureZjson_u3357(((tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg*) (dest_p0)));
 	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
 	}BeforeRet_: ;
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqtrace___OOZthird95partyZnimpngZnim807871_u9940)(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg* dest_p0, void* env_p1) {
+N_LIB_PRIVATE N_NIMCALL(void, eqtrace___pureZjson_u3369)(tyObject_KeyError__9cw9a8uZq39bWOXU8w65OS3Hg* dest_p0, void* env_p1) {
 	nimTraceRefDyn(&(*dest_p0).Sup.Sup.Sup.parent, env_p1);
 	nimTraceRefDyn(&(*dest_p0).Sup.Sup.Sup.up, env_p1);
 }
@@ -664,6 +684,72 @@ NIM_BOOL* nimErr_;
 	}BeforeRet_: ;
 }
 N_LIB_PRIVATE N_NIMCALL(void, eqtrace___system_u8974)(tyObject_IOError__7Z7PZKTqVCVOFJjFvxKRVw* dest_p0, void* env_p1) {
+	nimTraceRefDyn(&(*dest_p0).Sup.Sup.parent, env_p1);
+	nimTraceRefDyn(&(*dest_p0).Sup.Sup.up, env_p1);
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___stdZtypedthreads_u244)(tyObject_ResourceExhaustedError__OBBkbGhNOt9cHifDCwS8abQ* dest_p0) {
+	{
+		NIM_BOOL T3_;
+		T3_ = (NIM_BOOL)0;
+		T3_ = nimDecRefIsLastCyclicDyn((*dest_p0).Sup.Sup.parent);
+		if (!T3_) goto LA4_;
+		nimDestroyAndDispose((*dest_p0).Sup.Sup.parent);
+	}
+LA4_: ;
+	if ((*dest_p0).Sup.Sup.message.p && !((*dest_p0).Sup.Sup.message.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared((*dest_p0).Sup.Sup.message.p);
+}
+	eqdestroy___stdZassertions_u74((*dest_p0).Sup.Sup.trace);
+	{
+		NIM_BOOL T8_;
+		T8_ = (NIM_BOOL)0;
+		T8_ = nimDecRefIsLastCyclicDyn((*dest_p0).Sup.Sup.up);
+		if (!T8_) goto LA9_;
+		nimDestroyAndDispose((*dest_p0).Sup.Sup.up);
+	}
+LA9_: ;
+}
+N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__systemZexceptions_u80)(void* dest_p0) {
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	eqdestroy___stdZtypedthreads_u244(((tyObject_ResourceExhaustedError__OBBkbGhNOt9cHifDCwS8abQ*) (dest_p0)));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqtrace___stdZtypedthreads_u256)(tyObject_ResourceExhaustedError__OBBkbGhNOt9cHifDCwS8abQ* dest_p0, void* env_p1) {
+	nimTraceRefDyn(&(*dest_p0).Sup.Sup.parent, env_p1);
+	nimTraceRefDyn(&(*dest_p0).Sup.Sup.up, env_p1);
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___system_u8031)(tyObject_DeadThreadDefect__TzECOsCoz9bfiDm1gHM72Ow* dest_p0) {
+	{
+		NIM_BOOL T3_;
+		T3_ = (NIM_BOOL)0;
+		T3_ = nimDecRefIsLastCyclicDyn((*dest_p0).Sup.Sup.parent);
+		if (!T3_) goto LA4_;
+		nimDestroyAndDispose((*dest_p0).Sup.Sup.parent);
+	}
+LA4_: ;
+	if ((*dest_p0).Sup.Sup.message.p && !((*dest_p0).Sup.Sup.message.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared((*dest_p0).Sup.Sup.message.p);
+}
+	eqdestroy___stdZassertions_u74((*dest_p0).Sup.Sup.trace);
+	{
+		NIM_BOOL T8_;
+		T8_ = (NIM_BOOL)0;
+		T8_ = nimDecRefIsLastCyclicDyn((*dest_p0).Sup.Sup.up);
+		if (!T8_) goto LA9_;
+		nimDestroyAndDispose((*dest_p0).Sup.Sup.up);
+	}
+LA9_: ;
+}
+N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__systemZexceptions_u82)(void* dest_p0) {
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	eqdestroy___system_u8031(((tyObject_DeadThreadDefect__TzECOsCoz9bfiDm1gHM72Ow*) (dest_p0)));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqtrace___system_u8043)(tyObject_DeadThreadDefect__TzECOsCoz9bfiDm1gHM72Ow* dest_p0, void* env_p1) {
 	nimTraceRefDyn(&(*dest_p0).Sup.Sup.parent, env_p1);
 	nimTraceRefDyn(&(*dest_p0).Sup.Sup.up, env_p1);
 }

@@ -174,10 +174,10 @@ N_LIB_PRIVATE N_NIMCALL(void, applyPalette__uiZtheme_u913)(tyObject_Palette__bQs
 static N_INLINE(NF32, min__system_u1169)(NF32 x_p0, NF32 y_p1);
 static N_INLINE(NF32, max__system_u1202)(NF32 x_p0, NF32 y_p1);
 static N_INLINE(NI, sc__uiZtheme_u948)(NI v_p0);
-static N_INLINE(void, DrawRectangle__uiZraylib_u293)(NI x_p0, NI y_p1, NI w_p2, NI h_p3, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ c_p4);
+static N_INLINE(void, DrawRectangle__uiZraylib_u298)(NI x_p0, NI y_p1, NI w_p2, NI h_p3, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ c_p4);
 N_CDECL(void, DrawRectangle)(int posX_p0, int posY_p1, int width_p2, int height_p3, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ color_p4);
 N_CDECL(void, DrawRectangleLinesEx)(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw rect_p0, float lineThick_p1, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ color_p2);
-static N_INLINE(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw, rect__uiZraylib_u220)(NF32 x_p0, NF32 y_p1, NF32 w_p2, NF32 h_p3);
+static N_INLINE(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw, rect__uiZraylib_u225)(NF32 x_p0, NF32 y_p1, NF32 w_p2, NF32 h_p3);
 N_LIB_PRIVATE N_NIMCALL(void, nimTestErrorFlag)(void);
 static const struct {
   NI cap; NIM_CHAR data[0+1];
@@ -1308,7 +1308,7 @@ NIM_BOOL* nimErr_;
 	Pad__uiZtheme_u960 = ((((NI)4) >= T11_) ? ((NI)4) : T11_);
 	}BeforeRet_: ;
 }
-static N_INLINE(void, DrawRectangle__uiZraylib_u293)(NI x_p0, NI y_p1, NI w_p2, NI h_p3, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ c_p4) {
+static N_INLINE(void, DrawRectangle__uiZraylib_u298)(NI x_p0, NI y_p1, NI w_p2, NI h_p3, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ c_p4) {
 {	if ((x_p0) < ((int)(-2147483647 -1)) || (x_p0) > ((int)2147483647)){ raiseRangeErrorI(x_p0, ((int)(-2147483647 -1)), ((int)2147483647)); goto BeforeRet_;
 	}
 	if ((y_p1) < ((int)(-2147483647 -1)) || (y_p1) > ((int)2147483647)){ raiseRangeErrorI(y_p1, ((int)(-2147483647 -1)), ((int)2147483647)); goto BeforeRet_;
@@ -1320,7 +1320,7 @@ static N_INLINE(void, DrawRectangle__uiZraylib_u293)(NI x_p0, NI y_p1, NI w_p2, 
 	DrawRectangle(((int) (x_p0)), ((int) (y_p1)), ((int) (w_p2)), ((int) (h_p3)), c_p4);
 	}BeforeRet_: ;
 }
-static N_INLINE(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw, rect__uiZraylib_u220)(NF32 x_p0, NF32 y_p1, NF32 w_p2, NF32 h_p3) {
+static N_INLINE(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw, rect__uiZraylib_u225)(NF32 x_p0, NF32 y_p1, NF32 w_p2, NF32 h_p3) {
 	tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw result;
 	NF32 colontmpD_;
 	NF32 colontmpD__2;
@@ -1361,9 +1361,9 @@ LA3_: ;
 		bg_1 = colontmpD__2;
 	}
 LA1_: ;
-	DrawRectangle__uiZraylib_u293(x_p0, y_p1, w_p2, h_p3, bg_1);
+	DrawRectangle__uiZraylib_u298(x_p0, y_p1, w_p2, h_p3, bg_1);
 	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	T6_ = rect__uiZraylib_u220(((NF32) (x_p0)), ((NF32) (y_p1)), ((NF32) (w_p2)), ((NF32) (h_p3)));
+	T6_ = rect__uiZraylib_u225(((NF32) (x_p0)), ((NF32) (y_p1)), ((NF32) (w_p2)), ((NF32) (h_p3)));
 	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
 	DrawRectangleLinesEx(T6_, 1.0f, Border__uiZtheme_u821);
 	}BeforeRet_: ;

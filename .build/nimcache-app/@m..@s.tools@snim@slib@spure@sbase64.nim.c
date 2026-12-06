@@ -548,19 +548,19 @@ LA4_: ;
 	}
 LA5_: ;
 }
-N_LIB_PRIVATE N_NIMCALL(NimStringV2, encode__gtsZproject_u530)(NU8* s_p0, NI s_p0Len_0, NIM_BOOL safe_p1) {
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, encode__gtsZsheet_u4136)(NU8* s_p0, NI s_p0Len_0, NIM_BOOL safe_p1) {
 	NimStringV2 result;
 {	result.len = 0; result.p = NIM_NIL;
 	{
 		NI TM__2L6xrRPz7CWDB3T1R9cDN5A_2;
 		NI TM__2L6xrRPz7CWDB3T1R9cDN5A_3;
-		NI paddingX60gensym18__1;
-		NI inputEndsX60gensym18__1;
+		NI paddingX60gensym106__1;
+		NI inputEndsX60gensym106__1;
 		NI TM__2L6xrRPz7CWDB3T1R9cDN5A_4;
-		NI inputIndexX60gensym18__1;
-		NI outputIndexX60gensym18__1;
-		NU32 nX60gensym18__1;
-		NU32 bX60gensym18__1;
+		NI inputIndexX60gensym106__1;
+		NI outputIndexX60gensym106__1;
+		NU32 nX60gensym106__1;
+		NU32 bX60gensym106__1;
 		if (!safe_p1) goto LA3_;
 		if (nimAddInt((NI)((s_p0Len_0) / (((NI)3))), s_p0Len_0, &TM__2L6xrRPz7CWDB3T1R9cDN5A_2)) { raiseOverflow(); goto BeforeRet_;
 		};
@@ -569,14 +569,14 @@ N_LIB_PRIVATE N_NIMCALL(NimStringV2, encode__gtsZproject_u530)(NU8* s_p0, NI s_p
 		if (((NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_3)) < ((NI)0) || ((NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_3)) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI((NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_3), ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
 		}
 		setLengthStrV2((&result), ((NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_3)));
-		paddingX60gensym18__1 = (NI)((s_p0Len_0) % (((NI)3)));
-		if (nimSubInt(s_p0Len_0, paddingX60gensym18__1, &TM__2L6xrRPz7CWDB3T1R9cDN5A_4)) { raiseOverflow(); goto BeforeRet_;
+		paddingX60gensym106__1 = (NI)((s_p0Len_0) % (((NI)3)));
+		if (nimSubInt(s_p0Len_0, paddingX60gensym106__1, &TM__2L6xrRPz7CWDB3T1R9cDN5A_4)) { raiseOverflow(); goto BeforeRet_;
 		};
-		inputEndsX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_4);
-		inputIndexX60gensym18__1 = ((NI)0);
-		outputIndexX60gensym18__1 = ((NI)0);
-		nX60gensym18__1 = (NU32)0;
-		bX60gensym18__1 = (NU32)0;
+		inputEndsX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_4);
+		inputIndexX60gensym106__1 = ((NI)0);
+		outputIndexX60gensym106__1 = ((NI)0);
+		nX60gensym106__1 = (NU32)0;
+		bX60gensym106__1 = (NU32)0;
 		{
 			while (1) {
 				NI TM__2L6xrRPz7CWDB3T1R9cDN5A_5;
@@ -586,64 +586,64 @@ N_LIB_PRIVATE N_NIMCALL(NimStringV2, encode__gtsZproject_u530)(NU8* s_p0, NI s_p
 				NI TM__2L6xrRPz7CWDB3T1R9cDN5A_9;
 				NI TM__2L6xrRPz7CWDB3T1R9cDN5A_10;
 				NI TM__2L6xrRPz7CWDB3T1R9cDN5A_11;
-				if (!!((inputIndexX60gensym18__1 == inputEndsX60gensym18__1))) goto LA6;
-				if (inputIndexX60gensym18__1 < 0 || inputIndexX60gensym18__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym18__1,s_p0Len_0-1); goto BeforeRet_;
+				if (!!((inputIndexX60gensym106__1 == inputEndsX60gensym106__1))) goto LA6;
+				if (inputIndexX60gensym106__1 < 0 || inputIndexX60gensym106__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym106__1,s_p0Len_0-1); goto BeforeRet_;
 				}
-				bX60gensym18__1 = ((NU32) (s_p0[inputIndexX60gensym18__1]));
-				nX60gensym18__1 = (NU32)((NU64)(bX60gensym18__1) << (NU64)(((NI)16)));
-				if (nimAddInt(inputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_5)) { raiseOverflow(); goto BeforeRet_;
+				bX60gensym106__1 = ((NU32) (s_p0[inputIndexX60gensym106__1]));
+				nX60gensym106__1 = (NU32)((NU64)(bX60gensym106__1) << (NU64)(((NI)16)));
+				if (nimAddInt(inputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_5)) { raiseOverflow(); goto BeforeRet_;
 				};
-				inputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_5);
-				if (inputIndexX60gensym18__1 < 0 || inputIndexX60gensym18__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym18__1,s_p0Len_0-1); goto BeforeRet_;
+				inputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_5);
+				if (inputIndexX60gensym106__1 < 0 || inputIndexX60gensym106__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym106__1,s_p0Len_0-1); goto BeforeRet_;
 				}
-				bX60gensym18__1 = ((NU32) (s_p0[inputIndexX60gensym18__1]));
-				nX60gensym18__1 = (NU32)(nX60gensym18__1 | (NU32)((NU64)(bX60gensym18__1) << (NU64)(((NI)8))));
-				if (nimAddInt(inputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_6)) { raiseOverflow(); goto BeforeRet_;
+				bX60gensym106__1 = ((NU32) (s_p0[inputIndexX60gensym106__1]));
+				nX60gensym106__1 = (NU32)(nX60gensym106__1 | (NU32)((NU64)(bX60gensym106__1) << (NU64)(((NI)8))));
+				if (nimAddInt(inputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_6)) { raiseOverflow(); goto BeforeRet_;
 				};
-				inputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_6);
-				if (inputIndexX60gensym18__1 < 0 || inputIndexX60gensym18__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym18__1,s_p0Len_0-1); goto BeforeRet_;
+				inputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_6);
+				if (inputIndexX60gensym106__1 < 0 || inputIndexX60gensym106__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym106__1,s_p0Len_0-1); goto BeforeRet_;
 				}
-				bX60gensym18__1 = ((NU32) (s_p0[inputIndexX60gensym18__1]));
-				nX60gensym18__1 = (NU32)(nX60gensym18__1 | (NU32)((NU64)(bX60gensym18__1) << (NU64)(((NI)0))));
-				if (nimAddInt(inputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_7)) { raiseOverflow(); goto BeforeRet_;
+				bX60gensym106__1 = ((NU32) (s_p0[inputIndexX60gensym106__1]));
+				nX60gensym106__1 = (NU32)(nX60gensym106__1 | (NU32)((NU64)(bX60gensym106__1) << (NU64)(((NI)0))));
+				if (nimAddInt(inputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_7)) { raiseOverflow(); goto BeforeRet_;
 				};
-				inputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_7);
-				if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+				inputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_7);
+				if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 				}
 				nimPrepareStrMutationV2((&result));
-				if ((NU)((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
+				if ((NU)((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
 				}
-				result.p->data[outputIndexX60gensym18__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
-				if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_8)) { raiseOverflow(); goto BeforeRet_;
+				result.p->data[outputIndexX60gensym106__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
+				if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_8)) { raiseOverflow(); goto BeforeRet_;
 				};
-				outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_8);
-				if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+				outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_8);
+				if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 				}
 				nimPrepareStrMutationV2((&result));
-				if ((NU)((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
+				if ((NU)((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
 				}
-				result.p->data[outputIndexX60gensym18__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
-				if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_9)) { raiseOverflow(); goto BeforeRet_;
+				result.p->data[outputIndexX60gensym106__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
+				if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_9)) { raiseOverflow(); goto BeforeRet_;
 				};
-				outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_9);
-				if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+				outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_9);
+				if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 				}
 				nimPrepareStrMutationV2((&result));
-				if ((NU)((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)6))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)6))) & ((NU32)63)), 63); goto BeforeRet_;
+				if ((NU)((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)6))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)6))) & ((NU32)63)), 63); goto BeforeRet_;
 				}
-				result.p->data[outputIndexX60gensym18__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)6))) & ((NU32)63)))- 0];
-				if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_10)) { raiseOverflow(); goto BeforeRet_;
+				result.p->data[outputIndexX60gensym106__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)6))) & ((NU32)63)))- 0];
+				if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_10)) { raiseOverflow(); goto BeforeRet_;
 				};
-				outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_10);
-				if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+				outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_10);
+				if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 				}
 				nimPrepareStrMutationV2((&result));
-				if ((NU)((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)0))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)0))) & ((NU32)63)), 63); goto BeforeRet_;
+				if ((NU)((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)0))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)0))) & ((NU32)63)), 63); goto BeforeRet_;
 				}
-				result.p->data[outputIndexX60gensym18__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)0))) & ((NU32)63)))- 0];
-				if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_11)) { raiseOverflow(); goto BeforeRet_;
+				result.p->data[outputIndexX60gensym106__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)0))) & ((NU32)63)))- 0];
+				if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_11)) { raiseOverflow(); goto BeforeRet_;
 				};
-				outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_11);
+				outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_11);
 			} LA6: ;
 		}
 		{
@@ -652,46 +652,46 @@ N_LIB_PRIVATE N_NIMCALL(NimStringV2, encode__gtsZproject_u530)(NU8* s_p0, NI s_p
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_14;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_15;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_16;
-			if (!(paddingX60gensym18__1 == ((NI)1))) goto LA9_;
-			if (inputIndexX60gensym18__1 < 0 || inputIndexX60gensym18__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym18__1,s_p0Len_0-1); goto BeforeRet_;
+			if (!(paddingX60gensym106__1 == ((NI)1))) goto LA9_;
+			if (inputIndexX60gensym106__1 < 0 || inputIndexX60gensym106__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym106__1,s_p0Len_0-1); goto BeforeRet_;
 			}
-			bX60gensym18__1 = ((NU32) (s_p0[inputIndexX60gensym18__1]));
-			nX60gensym18__1 = (NU32)((NU64)(bX60gensym18__1) << (NU64)(((NI)16)));
-			if (nimAddInt(inputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_12)) { raiseOverflow(); goto BeforeRet_;
+			bX60gensym106__1 = ((NU32) (s_p0[inputIndexX60gensym106__1]));
+			nX60gensym106__1 = (NU32)((NU64)(bX60gensym106__1) << (NU64)(((NI)16)));
+			if (nimAddInt(inputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_12)) { raiseOverflow(); goto BeforeRet_;
 			};
-			inputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_12);
-			if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+			inputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_12);
+			if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			if ((NU)((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
+			if ((NU)((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
 			}
-			result.p->data[outputIndexX60gensym18__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
-			if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_13)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym106__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
+			if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_13)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_13);
-			if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+			outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_13);
+			if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			if ((NU)((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
+			if ((NU)((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
 			}
-			result.p->data[outputIndexX60gensym18__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
-			if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_14)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym106__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
+			if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_14)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_14);
-			if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
-			}
-			nimPrepareStrMutationV2((&result));
-			result.p->data[outputIndexX60gensym18__1] = 61;
-			if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_15)) { raiseOverflow(); goto BeforeRet_;
-			};
-			outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_15);
-			if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+			outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_14);
+			if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			result.p->data[outputIndexX60gensym18__1] = 61;
-			if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_16)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym106__1] = 61;
+			if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_15)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_16);
+			outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_15);
+			if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
+			}
+			nimPrepareStrMutationV2((&result));
+			result.p->data[outputIndexX60gensym106__1] = 61;
+			if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_16)) { raiseOverflow(); goto BeforeRet_;
+			};
+			outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_16);
 		}
 		goto LA7_;
 LA9_: ;
@@ -702,75 +702,75 @@ LA9_: ;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_20;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_21;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_22;
-			if (!(paddingX60gensym18__1 == ((NI)2))) goto LA12_;
-			if (inputIndexX60gensym18__1 < 0 || inputIndexX60gensym18__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym18__1,s_p0Len_0-1); goto BeforeRet_;
+			if (!(paddingX60gensym106__1 == ((NI)2))) goto LA12_;
+			if (inputIndexX60gensym106__1 < 0 || inputIndexX60gensym106__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym106__1,s_p0Len_0-1); goto BeforeRet_;
 			}
-			bX60gensym18__1 = ((NU32) (s_p0[inputIndexX60gensym18__1]));
-			nX60gensym18__1 = (NU32)((NU64)(bX60gensym18__1) << (NU64)(((NI)16)));
-			if (nimAddInt(inputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_17)) { raiseOverflow(); goto BeforeRet_;
+			bX60gensym106__1 = ((NU32) (s_p0[inputIndexX60gensym106__1]));
+			nX60gensym106__1 = (NU32)((NU64)(bX60gensym106__1) << (NU64)(((NI)16)));
+			if (nimAddInt(inputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_17)) { raiseOverflow(); goto BeforeRet_;
 			};
-			inputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_17);
-			if (inputIndexX60gensym18__1 < 0 || inputIndexX60gensym18__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym18__1,s_p0Len_0-1); goto BeforeRet_;
+			inputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_17);
+			if (inputIndexX60gensym106__1 < 0 || inputIndexX60gensym106__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym106__1,s_p0Len_0-1); goto BeforeRet_;
 			}
-			bX60gensym18__1 = ((NU32) (s_p0[inputIndexX60gensym18__1]));
-			nX60gensym18__1 = (NU32)(nX60gensym18__1 | (NU32)((NU64)(bX60gensym18__1) << (NU64)(((NI)8))));
-			if (nimAddInt(inputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_18)) { raiseOverflow(); goto BeforeRet_;
+			bX60gensym106__1 = ((NU32) (s_p0[inputIndexX60gensym106__1]));
+			nX60gensym106__1 = (NU32)(nX60gensym106__1 | (NU32)((NU64)(bX60gensym106__1) << (NU64)(((NI)8))));
+			if (nimAddInt(inputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_18)) { raiseOverflow(); goto BeforeRet_;
 			};
-			inputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_18);
-			if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+			inputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_18);
+			if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			if ((NU)((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
+			if ((NU)((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
 			}
-			result.p->data[outputIndexX60gensym18__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
-			if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_19)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym106__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
+			if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_19)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_19);
-			if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+			outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_19);
+			if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			if ((NU)((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
+			if ((NU)((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
 			}
-			result.p->data[outputIndexX60gensym18__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
-			if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_20)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym106__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
+			if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_20)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_20);
-			if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+			outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_20);
+			if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			if ((NU)((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)6))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)6))) & ((NU32)63)), 63); goto BeforeRet_;
+			if ((NU)((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)6))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)6))) & ((NU32)63)), 63); goto BeforeRet_;
 			}
-			result.p->data[outputIndexX60gensym18__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym18__1) >> (NU64)(((NI)6))) & ((NU32)63)))- 0];
-			if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_21)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym106__1] = cb64safe__pureZbase64_u5[((NU32)((NU32)((NU32)(nX60gensym106__1) >> (NU64)(((NI)6))) & ((NU32)63)))- 0];
+			if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_21)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_21);
-			if (outputIndexX60gensym18__1 < 0 || outputIndexX60gensym18__1 >= result.len){ raiseIndexError2(outputIndexX60gensym18__1,result.len-1); goto BeforeRet_;
+			outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_21);
+			if (outputIndexX60gensym106__1 < 0 || outputIndexX60gensym106__1 >= result.len){ raiseIndexError2(outputIndexX60gensym106__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			result.p->data[outputIndexX60gensym18__1] = 61;
-			if (nimAddInt(outputIndexX60gensym18__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_22)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym106__1] = 61;
+			if (nimAddInt(outputIndexX60gensym106__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_22)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym18__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_22);
+			outputIndexX60gensym106__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_22);
 		}
 		goto LA7_;
 LA12_: ;
 LA7_: ;
-		if ((outputIndexX60gensym18__1) < ((NI)0) || (outputIndexX60gensym18__1) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI(outputIndexX60gensym18__1, ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
+		if ((outputIndexX60gensym106__1) < ((NI)0) || (outputIndexX60gensym106__1) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI(outputIndexX60gensym106__1, ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
 		}
-		setLengthStrV2((&result), (outputIndexX60gensym18__1));
+		setLengthStrV2((&result), (outputIndexX60gensym106__1));
 	}
 	goto LA1_;
 LA3_: ;
 	{
 		NI TM__2L6xrRPz7CWDB3T1R9cDN5A_23;
 		NI TM__2L6xrRPz7CWDB3T1R9cDN5A_24;
-		NI paddingX60gensym51__1;
-		NI inputEndsX60gensym51__1;
+		NI paddingX60gensym139__1;
+		NI inputEndsX60gensym139__1;
 		NI TM__2L6xrRPz7CWDB3T1R9cDN5A_25;
-		NI inputIndexX60gensym51__1;
-		NI outputIndexX60gensym51__1;
-		NU32 nX60gensym51__1;
-		NU32 bX60gensym51__1;
+		NI inputIndexX60gensym139__1;
+		NI outputIndexX60gensym139__1;
+		NU32 nX60gensym139__1;
+		NU32 bX60gensym139__1;
 		if (nimAddInt((NI)((s_p0Len_0) / (((NI)3))), s_p0Len_0, &TM__2L6xrRPz7CWDB3T1R9cDN5A_23)) { raiseOverflow(); goto BeforeRet_;
 		};
 		if (nimAddInt((NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_23), ((NI)6), &TM__2L6xrRPz7CWDB3T1R9cDN5A_24)) { raiseOverflow(); goto BeforeRet_;
@@ -778,14 +778,14 @@ LA3_: ;
 		if (((NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_24)) < ((NI)0) || ((NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_24)) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI((NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_24), ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
 		}
 		setLengthStrV2((&result), ((NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_24)));
-		paddingX60gensym51__1 = (NI)((s_p0Len_0) % (((NI)3)));
-		if (nimSubInt(s_p0Len_0, paddingX60gensym51__1, &TM__2L6xrRPz7CWDB3T1R9cDN5A_25)) { raiseOverflow(); goto BeforeRet_;
+		paddingX60gensym139__1 = (NI)((s_p0Len_0) % (((NI)3)));
+		if (nimSubInt(s_p0Len_0, paddingX60gensym139__1, &TM__2L6xrRPz7CWDB3T1R9cDN5A_25)) { raiseOverflow(); goto BeforeRet_;
 		};
-		inputEndsX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_25);
-		inputIndexX60gensym51__1 = ((NI)0);
-		outputIndexX60gensym51__1 = ((NI)0);
-		nX60gensym51__1 = (NU32)0;
-		bX60gensym51__1 = (NU32)0;
+		inputEndsX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_25);
+		inputIndexX60gensym139__1 = ((NI)0);
+		outputIndexX60gensym139__1 = ((NI)0);
+		nX60gensym139__1 = (NU32)0;
+		bX60gensym139__1 = (NU32)0;
 		{
 			while (1) {
 				NI TM__2L6xrRPz7CWDB3T1R9cDN5A_26;
@@ -795,64 +795,64 @@ LA3_: ;
 				NI TM__2L6xrRPz7CWDB3T1R9cDN5A_30;
 				NI TM__2L6xrRPz7CWDB3T1R9cDN5A_31;
 				NI TM__2L6xrRPz7CWDB3T1R9cDN5A_32;
-				if (!!((inputIndexX60gensym51__1 == inputEndsX60gensym51__1))) goto LA16;
-				if (inputIndexX60gensym51__1 < 0 || inputIndexX60gensym51__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym51__1,s_p0Len_0-1); goto BeforeRet_;
+				if (!!((inputIndexX60gensym139__1 == inputEndsX60gensym139__1))) goto LA16;
+				if (inputIndexX60gensym139__1 < 0 || inputIndexX60gensym139__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym139__1,s_p0Len_0-1); goto BeforeRet_;
 				}
-				bX60gensym51__1 = ((NU32) (s_p0[inputIndexX60gensym51__1]));
-				nX60gensym51__1 = (NU32)((NU64)(bX60gensym51__1) << (NU64)(((NI)16)));
-				if (nimAddInt(inputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_26)) { raiseOverflow(); goto BeforeRet_;
+				bX60gensym139__1 = ((NU32) (s_p0[inputIndexX60gensym139__1]));
+				nX60gensym139__1 = (NU32)((NU64)(bX60gensym139__1) << (NU64)(((NI)16)));
+				if (nimAddInt(inputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_26)) { raiseOverflow(); goto BeforeRet_;
 				};
-				inputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_26);
-				if (inputIndexX60gensym51__1 < 0 || inputIndexX60gensym51__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym51__1,s_p0Len_0-1); goto BeforeRet_;
+				inputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_26);
+				if (inputIndexX60gensym139__1 < 0 || inputIndexX60gensym139__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym139__1,s_p0Len_0-1); goto BeforeRet_;
 				}
-				bX60gensym51__1 = ((NU32) (s_p0[inputIndexX60gensym51__1]));
-				nX60gensym51__1 = (NU32)(nX60gensym51__1 | (NU32)((NU64)(bX60gensym51__1) << (NU64)(((NI)8))));
-				if (nimAddInt(inputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_27)) { raiseOverflow(); goto BeforeRet_;
+				bX60gensym139__1 = ((NU32) (s_p0[inputIndexX60gensym139__1]));
+				nX60gensym139__1 = (NU32)(nX60gensym139__1 | (NU32)((NU64)(bX60gensym139__1) << (NU64)(((NI)8))));
+				if (nimAddInt(inputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_27)) { raiseOverflow(); goto BeforeRet_;
 				};
-				inputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_27);
-				if (inputIndexX60gensym51__1 < 0 || inputIndexX60gensym51__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym51__1,s_p0Len_0-1); goto BeforeRet_;
+				inputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_27);
+				if (inputIndexX60gensym139__1 < 0 || inputIndexX60gensym139__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym139__1,s_p0Len_0-1); goto BeforeRet_;
 				}
-				bX60gensym51__1 = ((NU32) (s_p0[inputIndexX60gensym51__1]));
-				nX60gensym51__1 = (NU32)(nX60gensym51__1 | (NU32)((NU64)(bX60gensym51__1) << (NU64)(((NI)0))));
-				if (nimAddInt(inputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_28)) { raiseOverflow(); goto BeforeRet_;
+				bX60gensym139__1 = ((NU32) (s_p0[inputIndexX60gensym139__1]));
+				nX60gensym139__1 = (NU32)(nX60gensym139__1 | (NU32)((NU64)(bX60gensym139__1) << (NU64)(((NI)0))));
+				if (nimAddInt(inputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_28)) { raiseOverflow(); goto BeforeRet_;
 				};
-				inputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_28);
-				if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+				inputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_28);
+				if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 				}
 				nimPrepareStrMutationV2((&result));
-				if ((NU)((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
+				if ((NU)((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
 				}
-				result.p->data[outputIndexX60gensym51__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
-				if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_29)) { raiseOverflow(); goto BeforeRet_;
+				result.p->data[outputIndexX60gensym139__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
+				if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_29)) { raiseOverflow(); goto BeforeRet_;
 				};
-				outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_29);
-				if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+				outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_29);
+				if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 				}
 				nimPrepareStrMutationV2((&result));
-				if ((NU)((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
+				if ((NU)((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
 				}
-				result.p->data[outputIndexX60gensym51__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
-				if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_30)) { raiseOverflow(); goto BeforeRet_;
+				result.p->data[outputIndexX60gensym139__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
+				if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_30)) { raiseOverflow(); goto BeforeRet_;
 				};
-				outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_30);
-				if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+				outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_30);
+				if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 				}
 				nimPrepareStrMutationV2((&result));
-				if ((NU)((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)6))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)6))) & ((NU32)63)), 63); goto BeforeRet_;
+				if ((NU)((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)6))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)6))) & ((NU32)63)), 63); goto BeforeRet_;
 				}
-				result.p->data[outputIndexX60gensym51__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)6))) & ((NU32)63)))- 0];
-				if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_31)) { raiseOverflow(); goto BeforeRet_;
+				result.p->data[outputIndexX60gensym139__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)6))) & ((NU32)63)))- 0];
+				if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_31)) { raiseOverflow(); goto BeforeRet_;
 				};
-				outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_31);
-				if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+				outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_31);
+				if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 				}
 				nimPrepareStrMutationV2((&result));
-				if ((NU)((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)0))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)0))) & ((NU32)63)), 63); goto BeforeRet_;
+				if ((NU)((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)0))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)0))) & ((NU32)63)), 63); goto BeforeRet_;
 				}
-				result.p->data[outputIndexX60gensym51__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)0))) & ((NU32)63)))- 0];
-				if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_32)) { raiseOverflow(); goto BeforeRet_;
+				result.p->data[outputIndexX60gensym139__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)0))) & ((NU32)63)))- 0];
+				if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_32)) { raiseOverflow(); goto BeforeRet_;
 				};
-				outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_32);
+				outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_32);
 			} LA16: ;
 		}
 		{
@@ -861,46 +861,46 @@ LA3_: ;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_35;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_36;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_37;
-			if (!(paddingX60gensym51__1 == ((NI)1))) goto LA19_;
-			if (inputIndexX60gensym51__1 < 0 || inputIndexX60gensym51__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym51__1,s_p0Len_0-1); goto BeforeRet_;
+			if (!(paddingX60gensym139__1 == ((NI)1))) goto LA19_;
+			if (inputIndexX60gensym139__1 < 0 || inputIndexX60gensym139__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym139__1,s_p0Len_0-1); goto BeforeRet_;
 			}
-			bX60gensym51__1 = ((NU32) (s_p0[inputIndexX60gensym51__1]));
-			nX60gensym51__1 = (NU32)((NU64)(bX60gensym51__1) << (NU64)(((NI)16)));
-			if (nimAddInt(inputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_33)) { raiseOverflow(); goto BeforeRet_;
+			bX60gensym139__1 = ((NU32) (s_p0[inputIndexX60gensym139__1]));
+			nX60gensym139__1 = (NU32)((NU64)(bX60gensym139__1) << (NU64)(((NI)16)));
+			if (nimAddInt(inputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_33)) { raiseOverflow(); goto BeforeRet_;
 			};
-			inputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_33);
-			if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+			inputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_33);
+			if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			if ((NU)((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
+			if ((NU)((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
 			}
-			result.p->data[outputIndexX60gensym51__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
-			if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_34)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym139__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
+			if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_34)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_34);
-			if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+			outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_34);
+			if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			if ((NU)((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
+			if ((NU)((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
 			}
-			result.p->data[outputIndexX60gensym51__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
-			if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_35)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym139__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
+			if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_35)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_35);
-			if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
-			}
-			nimPrepareStrMutationV2((&result));
-			result.p->data[outputIndexX60gensym51__1] = 61;
-			if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_36)) { raiseOverflow(); goto BeforeRet_;
-			};
-			outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_36);
-			if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+			outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_35);
+			if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			result.p->data[outputIndexX60gensym51__1] = 61;
-			if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_37)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym139__1] = 61;
+			if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_36)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_37);
+			outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_36);
+			if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
+			}
+			nimPrepareStrMutationV2((&result));
+			result.p->data[outputIndexX60gensym139__1] = 61;
+			if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_37)) { raiseOverflow(); goto BeforeRet_;
+			};
+			outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_37);
 		}
 		goto LA17_;
 LA19_: ;
@@ -911,62 +911,62 @@ LA19_: ;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_41;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_42;
 			NI TM__2L6xrRPz7CWDB3T1R9cDN5A_43;
-			if (!(paddingX60gensym51__1 == ((NI)2))) goto LA22_;
-			if (inputIndexX60gensym51__1 < 0 || inputIndexX60gensym51__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym51__1,s_p0Len_0-1); goto BeforeRet_;
+			if (!(paddingX60gensym139__1 == ((NI)2))) goto LA22_;
+			if (inputIndexX60gensym139__1 < 0 || inputIndexX60gensym139__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym139__1,s_p0Len_0-1); goto BeforeRet_;
 			}
-			bX60gensym51__1 = ((NU32) (s_p0[inputIndexX60gensym51__1]));
-			nX60gensym51__1 = (NU32)((NU64)(bX60gensym51__1) << (NU64)(((NI)16)));
-			if (nimAddInt(inputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_38)) { raiseOverflow(); goto BeforeRet_;
+			bX60gensym139__1 = ((NU32) (s_p0[inputIndexX60gensym139__1]));
+			nX60gensym139__1 = (NU32)((NU64)(bX60gensym139__1) << (NU64)(((NI)16)));
+			if (nimAddInt(inputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_38)) { raiseOverflow(); goto BeforeRet_;
 			};
-			inputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_38);
-			if (inputIndexX60gensym51__1 < 0 || inputIndexX60gensym51__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym51__1,s_p0Len_0-1); goto BeforeRet_;
+			inputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_38);
+			if (inputIndexX60gensym139__1 < 0 || inputIndexX60gensym139__1 >= s_p0Len_0){ raiseIndexError2(inputIndexX60gensym139__1,s_p0Len_0-1); goto BeforeRet_;
 			}
-			bX60gensym51__1 = ((NU32) (s_p0[inputIndexX60gensym51__1]));
-			nX60gensym51__1 = (NU32)(nX60gensym51__1 | (NU32)((NU64)(bX60gensym51__1) << (NU64)(((NI)8))));
-			if (nimAddInt(inputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_39)) { raiseOverflow(); goto BeforeRet_;
+			bX60gensym139__1 = ((NU32) (s_p0[inputIndexX60gensym139__1]));
+			nX60gensym139__1 = (NU32)(nX60gensym139__1 | (NU32)((NU64)(bX60gensym139__1) << (NU64)(((NI)8))));
+			if (nimAddInt(inputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_39)) { raiseOverflow(); goto BeforeRet_;
 			};
-			inputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_39);
-			if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+			inputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_39);
+			if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			if ((NU)((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
+			if ((NU)((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)18))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)18))) & ((NU32)63)), 63); goto BeforeRet_;
 			}
-			result.p->data[outputIndexX60gensym51__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
-			if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_40)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym139__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)18))) & ((NU32)63)))- 0];
+			if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_40)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_40);
-			if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+			outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_40);
+			if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			if ((NU)((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
+			if ((NU)((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)12))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)12))) & ((NU32)63)), 63); goto BeforeRet_;
 			}
-			result.p->data[outputIndexX60gensym51__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
-			if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_41)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym139__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)12))) & ((NU32)63)))- 0];
+			if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_41)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_41);
-			if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+			outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_41);
+			if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			if ((NU)((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)6))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)6))) & ((NU32)63)), 63); goto BeforeRet_;
+			if ((NU)((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)6))) & ((NU32)63))) > (NU)(63)){ raiseIndexError2((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)6))) & ((NU32)63)), 63); goto BeforeRet_;
 			}
-			result.p->data[outputIndexX60gensym51__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym51__1) >> (NU64)(((NI)6))) & ((NU32)63)))- 0];
-			if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_42)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym139__1] = cb64__pureZbase64_u4[((NU32)((NU32)((NU32)(nX60gensym139__1) >> (NU64)(((NI)6))) & ((NU32)63)))- 0];
+			if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_42)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_42);
-			if (outputIndexX60gensym51__1 < 0 || outputIndexX60gensym51__1 >= result.len){ raiseIndexError2(outputIndexX60gensym51__1,result.len-1); goto BeforeRet_;
+			outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_42);
+			if (outputIndexX60gensym139__1 < 0 || outputIndexX60gensym139__1 >= result.len){ raiseIndexError2(outputIndexX60gensym139__1,result.len-1); goto BeforeRet_;
 			}
 			nimPrepareStrMutationV2((&result));
-			result.p->data[outputIndexX60gensym51__1] = 61;
-			if (nimAddInt(outputIndexX60gensym51__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_43)) { raiseOverflow(); goto BeforeRet_;
+			result.p->data[outputIndexX60gensym139__1] = 61;
+			if (nimAddInt(outputIndexX60gensym139__1, ((NI)1), &TM__2L6xrRPz7CWDB3T1R9cDN5A_43)) { raiseOverflow(); goto BeforeRet_;
 			};
-			outputIndexX60gensym51__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_43);
+			outputIndexX60gensym139__1 = (NI)(TM__2L6xrRPz7CWDB3T1R9cDN5A_43);
 		}
 		goto LA17_;
 LA22_: ;
 LA17_: ;
-		if ((outputIndexX60gensym51__1) < ((NI)0) || (outputIndexX60gensym51__1) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI(outputIndexX60gensym51__1, ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
+		if ((outputIndexX60gensym139__1) < ((NI)0) || (outputIndexX60gensym139__1) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI(outputIndexX60gensym139__1, ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
 		}
-		setLengthStrV2((&result), (outputIndexX60gensym51__1));
+		setLengthStrV2((&result), (outputIndexX60gensym139__1));
 	}
 LA1_: ;
 	}BeforeRet_: ;

@@ -114,9 +114,9 @@ N_LIB_PRIVATE N_NOCONV(void, deallocShared)(void* p_p0);
 static N_INLINE(NIM_BOOL*, nimErrorFlag)(void);
 static N_INLINE(NIM_BOOL, isMagenta__gtsZcolor_u100)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ c_p0);
 N_LIB_PRIVATE N_NOINLINE(void, raiseIndexError2)(NI i_p0, NI n_p1);
-N_LIB_PRIVATE N_NIMCALL(tySequence__hZKRJWzbhQoARX48AAni3Q, newSeq__gtsZcolor_u554)(NI len_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZcolor_u202)(tySequence__hZKRJWzbhQoARX48AAni3Q* dest_p0, tySequence__hZKRJWzbhQoARX48AAni3Q src_p1);
 N_LIB_PRIVATE N_NIMCALL(void, failedAssertImpl__stdZassertions_u234)(NimStringV2 msg_p0);
+N_LIB_PRIVATE N_NIMCALL(tySequence__hZKRJWzbhQoARX48AAni3Q, newSeq__gtsZcolor_u553)(NI len_p0);
 static N_INLINE(tyTuple__47w2DboNEPf69aPgubZdd7Q, gbaToRgb8__gtsZcolor_u33)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ c_p0);
 N_LIB_PRIVATE N_NIMCALL(NimStringV2, nsuToLowerAsciiStr)(NimStringV2 s_p0);
 static const struct {
@@ -125,8 +125,8 @@ static const struct {
 static const NimStringV2 TM__OXnk69cMdfDktxPOq9a7l9aYQ_3 = {2, (NimStrPayload*)&TM__OXnk69cMdfDktxPOq9a7l9aYQ_2};
 static const struct {
   NI cap; NIM_CHAR data[90+1];
-} TM__OXnk69cMdfDktxPOq9a7l9aYQ_8 = { 90 | NIM_STRLIT_FLAG, "iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it" };
-static const NimStringV2 TM__OXnk69cMdfDktxPOq9a7l9aYQ_9 = {90, (NimStrPayload*)&TM__OXnk69cMdfDktxPOq9a7l9aYQ_8};
+} TM__OXnk69cMdfDktxPOq9a7l9aYQ_7 = { 90 | NIM_STRLIT_FLAG, "iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it" };
+static const NimStringV2 TM__OXnk69cMdfDktxPOq9a7l9aYQ_8 = {90, (NimStrPayload*)&TM__OXnk69cMdfDktxPOq9a7l9aYQ_7};
 static const struct {
   NI cap; NIM_CHAR data[1+1];
 } TM__OXnk69cMdfDktxPOq9a7l9aYQ_10 = { 1 | NIM_STRLIT_FLAG, "#" };
@@ -257,54 +257,6 @@ LA7_: ;
 	}BeforeRet_: ;
 	return result;
 }
-N_LIB_PRIVATE N_NIMCALL(tySequence__hZKRJWzbhQoARX48AAni3Q, normalizePalette16__gtsZcolor_u534)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ* raw_p0, NI raw_p0Len_0, tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ* fallback_p1, NI fallback_p1Len_0) {
-	tySequence__hZKRJWzbhQoARX48AAni3Q result;
-{	result = newSeq__gtsZcolor_u554(((NI)16));
-	{
-		NI i_1;
-		NI i_2;
-		i_1 = (NI)0;
-		i_2 = ((NI)0);
-		{
-			while (1) {
-				NI TM__OXnk69cMdfDktxPOq9a7l9aYQ_7;
-				if (!(i_2 < ((NI)16))) goto LA3;
-				i_1 = i_2;
-				{
-					if (!(i_1 < raw_p0Len_0)) goto LA6_;
-					if (i_1 < 0 || i_1 >= result.len){ raiseIndexError2(i_1,result.len-1); goto BeforeRet_;
-					}
-					if (i_1 < 0 || i_1 >= raw_p0Len_0){ raiseIndexError2(i_1,raw_p0Len_0-1); goto BeforeRet_;
-					}
-					result.p->data[i_1] = raw_p0[i_1];
-				}
-				goto LA4_;
-LA6_: ;
-				{
-					if (!(i_1 < fallback_p1Len_0)) goto LA9_;
-					if (i_1 < 0 || i_1 >= result.len){ raiseIndexError2(i_1,result.len-1); goto BeforeRet_;
-					}
-					if (i_1 < 0 || i_1 >= fallback_p1Len_0){ raiseIndexError2(i_1,fallback_p1Len_0-1); goto BeforeRet_;
-					}
-					result.p->data[i_1] = fallback_p1[i_1];
-				}
-				goto LA4_;
-LA9_: ;
-				{
-					if (i_1 < 0 || i_1 >= result.len){ raiseIndexError2(i_1,result.len-1); goto BeforeRet_;
-					}
-					result.p->data[i_1] = TransparentColor__gtsZcolor_u3;
-				}
-LA4_: ;
-				if (nimAddInt(i_2, ((NI)1), &TM__OXnk69cMdfDktxPOq9a7l9aYQ_7)) { raiseOverflow(); goto BeforeRet_;
-				};
-				i_2 = (NI)(TM__OXnk69cMdfDktxPOq9a7l9aYQ_7);
-			} LA3: ;
-		}
-	}
-	}BeforeRet_: ;
-	return result;
-}
 N_LIB_PRIVATE N_NIMCALL(tySequence__hZKRJWzbhQoARX48AAni3Q, effectivePalette__gtsZcolor_u126)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* sheet_p0, tyObject_Block__szmN84Xcy089aHfGa8Na4hg* blk_p1) {
 	tySequence__hZKRJWzbhQoARX48AAni3Q result;
 NIM_BOOL* nimErr_;
@@ -346,7 +298,7 @@ LA14_: ;
 						NI T18_;
 						T18_ = (*sheet_p0).groups.len;
 						if (!!((T18_ == L_1))) goto LA19_;
-						failedAssertImpl__stdZassertions_u234(TM__OXnk69cMdfDktxPOq9a7l9aYQ_9);
+						failedAssertImpl__stdZassertions_u234(TM__OXnk69cMdfDktxPOq9a7l9aYQ_8);
 						if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
 					}
 LA19_: ;
@@ -356,6 +308,54 @@ LA19_: ;
 	}
 LA6_: ;
 	eqcopy___gtsZcolor_u202((&result), (*sheet_p0).palette);
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(tySequence__hZKRJWzbhQoARX48AAni3Q, normalizePalette16__gtsZcolor_u533)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ* raw_p0, NI raw_p0Len_0, tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ* fallback_p1, NI fallback_p1Len_0) {
+	tySequence__hZKRJWzbhQoARX48AAni3Q result;
+{	result = newSeq__gtsZcolor_u553(((NI)16));
+	{
+		NI i_1;
+		NI i_2;
+		i_1 = (NI)0;
+		i_2 = ((NI)0);
+		{
+			while (1) {
+				NI TM__OXnk69cMdfDktxPOq9a7l9aYQ_9;
+				if (!(i_2 < ((NI)16))) goto LA3;
+				i_1 = i_2;
+				{
+					if (!(i_1 < raw_p0Len_0)) goto LA6_;
+					if (i_1 < 0 || i_1 >= result.len){ raiseIndexError2(i_1,result.len-1); goto BeforeRet_;
+					}
+					if (i_1 < 0 || i_1 >= raw_p0Len_0){ raiseIndexError2(i_1,raw_p0Len_0-1); goto BeforeRet_;
+					}
+					result.p->data[i_1] = raw_p0[i_1];
+				}
+				goto LA4_;
+LA6_: ;
+				{
+					if (!(i_1 < fallback_p1Len_0)) goto LA9_;
+					if (i_1 < 0 || i_1 >= result.len){ raiseIndexError2(i_1,result.len-1); goto BeforeRet_;
+					}
+					if (i_1 < 0 || i_1 >= fallback_p1Len_0){ raiseIndexError2(i_1,fallback_p1Len_0-1); goto BeforeRet_;
+					}
+					result.p->data[i_1] = fallback_p1[i_1];
+				}
+				goto LA4_;
+LA9_: ;
+				{
+					if (i_1 < 0 || i_1 >= result.len){ raiseIndexError2(i_1,result.len-1); goto BeforeRet_;
+					}
+					result.p->data[i_1] = TransparentColor__gtsZcolor_u3;
+				}
+LA4_: ;
+				if (nimAddInt(i_2, ((NI)1), &TM__OXnk69cMdfDktxPOq9a7l9aYQ_9)) { raiseOverflow(); goto BeforeRet_;
+				};
+				i_2 = (NI)(TM__OXnk69cMdfDktxPOq9a7l9aYQ_9);
+			} LA3: ;
+		}
+	}
 	}BeforeRet_: ;
 	return result;
 }

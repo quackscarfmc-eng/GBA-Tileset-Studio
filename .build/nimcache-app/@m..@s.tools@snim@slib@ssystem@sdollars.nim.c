@@ -22,6 +22,8 @@
 typedef struct NimStrPayload NimStrPayload;
 typedef struct NimStringV2 NimStringV2;
 typedef struct tyTuple__UV3llMMYFckfui8YMBuUZA tyTuple__UV3llMMYFckfui8YMBuUZA;
+typedef struct tyTuple__9cKWzQZOUg6WIJG8J679bNyg tyTuple__9cKWzQZOUg6WIJG8J679bNyg;
+typedef struct tyObject_HSlice__MzcKCke18s5jc2e8fOMhiQ tyObject_HSlice__MzcKCke18s5jc2e8fOMhiQ;
 struct NimStrPayload {
 	NI cap;
 	NIM_CHAR data[SEQ_DECL_SIZE];
@@ -34,6 +36,14 @@ struct tyTuple__UV3llMMYFckfui8YMBuUZA {
 	NimStringV2 Field0;
 	NimStringV2 Field1;
 };
+struct tyObject_HSlice__MzcKCke18s5jc2e8fOMhiQ {
+	NI a;
+	NI b;
+};
+struct tyTuple__9cKWzQZOUg6WIJG8J679bNyg {
+	tyObject_HSlice__MzcKCke18s5jc2e8fOMhiQ Field0;
+	NI Field1;
+};
 N_LIB_PRIVATE N_NIMCALL(void, addInt__stdZprivateZdigitsutils_u187)(NimStringV2* result_p0, NI64 x_p1);
 static N_INLINE(void, addInt__stdZprivateZdigitsutils_u204)(NimStringV2* result_p0, NI x_p1);
 static N_INLINE(void, appendString)(NimStringV2* dest_p0, NimStringV2 src_p1);
@@ -43,6 +53,11 @@ N_LIB_PRIVATE N_NOINLINE(void, raiseRangeErrorI)(NI64 i_p0, NI64 a_p1, NI64 b_p2
 N_LIB_PRIVATE N_NOINLINE(void, raiseOverflow)(void);
 N_LIB_PRIVATE N_NIMCALL(void, prepareAdd)(NimStringV2* s_p0, NI addLen_p1);
 N_LIB_PRIVATE N_NIMCALL(void, addQuoted__stdZprivateZoscommon_u119)(NimStringV2* s_p0, NimStringV2 x_p1);
+N_LIB_PRIVATE N_NIMCALL(void, addQuoted__pureZstrutils_u1403)(NimStringV2* s_p0, tyObject_HSlice__MzcKCke18s5jc2e8fOMhiQ x_p1);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, dollar___systemZdollars_u14)(NI xX60gensym0__p0);
+N_LIB_PRIVATE N_NOCONV(void, deallocShared)(void* p_p0);
+static N_INLINE(NIM_BOOL*, nimErrorFlag)(void);
+N_LIB_PRIVATE N_NIMCALL(void, addQuoted__pureZstrutils_u1424)(NimStringV2* s_p0, NI x_p1);
 static const struct {
   NI cap; NIM_CHAR data[0+1];
 } TM__n49a9aYp5BrbXv9a6OCpJYm0g_2 = { 0 | NIM_STRLIT_FLAG, "" };
@@ -66,6 +81,28 @@ static const struct {
   NI cap; NIM_CHAR data[1+1];
 } TM__n49a9aYp5BrbXv9a6OCpJYm0g_14 = { 1 | NIM_STRLIT_FLAG, ")" };
 static const NimStringV2 TM__n49a9aYp5BrbXv9a6OCpJYm0g_15 = {1, (NimStrPayload*)&TM__n49a9aYp5BrbXv9a6OCpJYm0g_14};
+static const NimStringV2 TM__n49a9aYp5BrbXv9a6OCpJYm0g_16 = {1, (NimStrPayload*)&TM__n49a9aYp5BrbXv9a6OCpJYm0g_6};
+static const NimStringV2 TM__n49a9aYp5BrbXv9a6OCpJYm0g_17 = {2, (NimStrPayload*)&TM__n49a9aYp5BrbXv9a6OCpJYm0g_8};
+static const struct {
+  NI cap; NIM_CHAR data[5+1];
+} TM__n49a9aYp5BrbXv9a6OCpJYm0g_18 = { 5 | NIM_STRLIT_FLAG, "slice" };
+static const NimStringV2 TM__n49a9aYp5BrbXv9a6OCpJYm0g_19 = {5, (NimStrPayload*)&TM__n49a9aYp5BrbXv9a6OCpJYm0g_18};
+static const struct {
+  NI cap; NIM_CHAR data[2+1];
+} TM__n49a9aYp5BrbXv9a6OCpJYm0g_20 = { 2 | NIM_STRLIT_FLAG, ": " };
+static const NimStringV2 TM__n49a9aYp5BrbXv9a6OCpJYm0g_21 = {2, (NimStrPayload*)&TM__n49a9aYp5BrbXv9a6OCpJYm0g_20};
+static const struct {
+  NI cap; NIM_CHAR data[4+1];
+} TM__n49a9aYp5BrbXv9a6OCpJYm0g_22 = { 4 | NIM_STRLIT_FLAG, " .. " };
+static const NimStringV2 TM__n49a9aYp5BrbXv9a6OCpJYm0g_23 = {4, (NimStrPayload*)&TM__n49a9aYp5BrbXv9a6OCpJYm0g_22};
+static const NimStringV2 TM__n49a9aYp5BrbXv9a6OCpJYm0g_24 = {2, (NimStrPayload*)&TM__n49a9aYp5BrbXv9a6OCpJYm0g_8};
+static const struct {
+  NI cap; NIM_CHAR data[3+1];
+} TM__n49a9aYp5BrbXv9a6OCpJYm0g_25 = { 3 | NIM_STRLIT_FLAG, "len" };
+static const NimStringV2 TM__n49a9aYp5BrbXv9a6OCpJYm0g_26 = {3, (NimStrPayload*)&TM__n49a9aYp5BrbXv9a6OCpJYm0g_25};
+static const NimStringV2 TM__n49a9aYp5BrbXv9a6OCpJYm0g_27 = {2, (NimStrPayload*)&TM__n49a9aYp5BrbXv9a6OCpJYm0g_20};
+static const NimStringV2 TM__n49a9aYp5BrbXv9a6OCpJYm0g_28 = {1, (NimStrPayload*)&TM__n49a9aYp5BrbXv9a6OCpJYm0g_14};
+extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
 static N_INLINE(void, addInt__stdZprivateZdigitsutils_u204)(NimStringV2* result_p0, NI x_p1) {
 	addInt__stdZprivateZdigitsutils_u187(result_p0, ((NI64) (x_p1)));
 }
@@ -147,5 +184,72 @@ appendString((&result), TM__n49a9aYp5BrbXv9a6OCpJYm0g_13);
 LA19_: ;
 	prepareAdd((&result), 1);
 appendString((&result), TM__n49a9aYp5BrbXv9a6OCpJYm0g_15);
+	return result;
+}
+static N_INLINE(NIM_BOOL*, nimErrorFlag)(void) {
+	NIM_BOOL* result;
+	result = (&nimInErrorMode__system_u4447);
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, dollar___pureZstrutils_u1411)(tyObject_HSlice__MzcKCke18s5jc2e8fOMhiQ x_p0) {
+	NimStringV2 result;
+	NimStringV2 colontmpD_;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result.len = 0; result.p = NIM_NIL;
+	colontmpD_.len = 0; colontmpD_.p = NIM_NIL;
+	result = dollar___systemZdollars_u14(x_p0.a);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	prepareAdd((&result), 4);
+appendString((&result), TM__n49a9aYp5BrbXv9a6OCpJYm0g_23);
+	colontmpD_ = dollar___systemZdollars_u14(x_p0.b);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	prepareAdd((&result), colontmpD_.len + 0);
+appendString((&result), colontmpD_);
+	if (colontmpD_.p && !(colontmpD_.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD_.p);
+}
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, dollar___pureZstrutils_u1370)(tyTuple__9cKWzQZOUg6WIJG8J679bNyg x_p0) {
+	NimStringV2 result;
+	NI countX60gensym134__1;
+	result = TM__n49a9aYp5BrbXv9a6OCpJYm0g_16;
+	countX60gensym134__1 = ((NI)0);
+	{
+		if (!NIM_TRUE) goto LA3_;
+		{
+			if (!(((NI)0) < countX60gensym134__1)) goto LA7_;
+			prepareAdd((&result), 2);
+appendString((&result), TM__n49a9aYp5BrbXv9a6OCpJYm0g_17);
+		}
+LA7_: ;
+		prepareAdd((&result), 5);
+appendString((&result), TM__n49a9aYp5BrbXv9a6OCpJYm0g_19);
+		prepareAdd((&result), 2);
+appendString((&result), TM__n49a9aYp5BrbXv9a6OCpJYm0g_21);
+		countX60gensym134__1 += ((NI)1);
+		addQuoted__pureZstrutils_u1403((&result), x_p0.Field0);
+	}
+LA3_: ;
+	{
+		if (!NIM_TRUE) goto LA11_;
+		{
+			if (!(((NI)0) < countX60gensym134__1)) goto LA15_;
+			prepareAdd((&result), 2);
+appendString((&result), TM__n49a9aYp5BrbXv9a6OCpJYm0g_24);
+		}
+LA15_: ;
+		prepareAdd((&result), 3);
+appendString((&result), TM__n49a9aYp5BrbXv9a6OCpJYm0g_26);
+		prepareAdd((&result), 2);
+appendString((&result), TM__n49a9aYp5BrbXv9a6OCpJYm0g_27);
+		countX60gensym134__1 += ((NI)1);
+		addQuoted__pureZstrutils_u1424((&result), x_p0.Field1);
+	}
+LA11_: ;
+	prepareAdd((&result), 1);
+appendString((&result), TM__n49a9aYp5BrbXv9a6OCpJYm0g_28);
 	return result;
 }

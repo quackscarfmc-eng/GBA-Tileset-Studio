@@ -9,6 +9,9 @@
 #include <sys/types.h>
 #include <errno.h>
 #include <string.h>
+#include <dirent.h>
+#include <time.h>
+#include <unistd.h>
 #undef LANGUAGE_C
 #undef MIPSEB
 #undef MIPSEL
@@ -31,6 +34,7 @@ typedef struct RootObj RootObj;
 typedef struct TNimTypeV2 TNimTypeV2;
 typedef struct tySequence__HUTew5FI3Xa3hNtshtkN2A tySequence__HUTew5FI3Xa3hNtshtkN2A;
 typedef struct tySequence__HUTew5FI3Xa3hNtshtkN2A_Content tySequence__HUTew5FI3Xa3hNtshtkN2A_Content;
+typedef struct tyTuple__6JeXE9bEyqixLz1Ii9cprzag tyTuple__6JeXE9bEyqixLz1Ii9cprzag;
 typedef struct tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ;
 struct NimStrPayload {
 	NI cap;
@@ -71,6 +75,12 @@ struct tyObject_CatchableError__k74YdwHUYwwwa6x5ByqReg {
 struct tyObject_IOError__7Z7PZKTqVCVOFJjFvxKRVw {
 	tyObject_CatchableError__k74YdwHUYwwwa6x5ByqReg Sup;
 };
+typedef NU8 tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA;
+typedef char tyArray__cj0FC7pGgXNrcEFkPgxCWw[256];
+struct tyTuple__6JeXE9bEyqixLz1Ii9cprzag {
+	tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA Field0;
+	NIM_BOOL Field1;
+};
 struct tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ {
 	NCSTRING procname;
 	NI line;
@@ -101,6 +111,19 @@ static N_INLINE(void, eqdestroy___system_u281)(NimStringV2 x_p0);
 N_LIB_PRIVATE N_NOCONV(void, deallocShared)(void* p_p0);
 N_LIB_PRIVATE N_NOINLINE(void, raiseIndexError2)(NI i_p0, NI n_p1);
 N_LIB_PRIVATE N_NIMCALL(NimStringV2, substr__system_u8888)(NimStringV2 s_p0, NI first_p1, NI last_p2);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, cstrToNimstr)(NCSTRING str_p0);
+static N_INLINE(NIM_BOOL, eqStrings)(NimStringV2 a_p0, NimStringV2 b_p1);
+static N_INLINE(NIM_BOOL, equalMem__system_u1739)(void* a_p0, void* b_p1, NI size_p2);
+static N_INLINE(int, nimCmpMem)(void* a_p0, void* b_p1, NI size_p2);
+static N_INLINE(void, nimZeroMem)(void* p_p0, NI size_p1);
+static N_INLINE(void, nimSetMem__systemZmemory_u7)(void* a_p0, int v_p1, NI size_p2);
+static N_INLINE(NimStringV2, slash___stdZprivateZospaths2_u88)(NimStringV2 head_p0, NimStringV2 tail_p1);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, nosjoinPath)(NimStringV2 head_p0, NimStringV2 tail_p1);
+N_LIB_PRIVATE N_NIMCALL(tyTuple__6JeXE9bEyqixLz1Ii9cprzag, getSymlinkFileKind__stdZprivateZoscommon_u17)(NimStringV2 path_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___system_u2705)(NimStringV2* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, nosremoveFile)(NimStringV2 file_p0);
+N_LIB_PRIVATE N_NIMCALL(void, nosremoveDir)(NimStringV2 dir_p0, NIM_BOOL checkDir_p1);
+N_LIB_PRIVATE N_NIMCALL(void, rawRemoveDir__stdZprivateZosdirs_u448)(NimStringV2 dir_p0);
 extern TNimTypeV2 NTIv2__7Z7PZKTqVCVOFJjFvxKRVw_;
 static const struct {
   NI cap; NIM_CHAR data[18+1];
@@ -110,6 +133,14 @@ static const struct {
   NI cap; NIM_CHAR data[1+1];
 } TM__UhMx4BhJKblm8VrPrbmAGA_5 = { 1 | NIM_STRLIT_FLAG, "\'" };
 static const NimStringV2 TM__UhMx4BhJKblm8VrPrbmAGA_6 = {1, (NimStrPayload*)&TM__UhMx4BhJKblm8VrPrbmAGA_5};
+static const struct {
+  NI cap; NIM_CHAR data[1+1];
+} TM__UhMx4BhJKblm8VrPrbmAGA_10 = { 1 | NIM_STRLIT_FLAG, "." };
+static const NimStringV2 TM__UhMx4BhJKblm8VrPrbmAGA_11 = {1, (NimStrPayload*)&TM__UhMx4BhJKblm8VrPrbmAGA_10};
+static const struct {
+  NI cap; NIM_CHAR data[2+1];
+} TM__UhMx4BhJKblm8VrPrbmAGA_12 = { 2 | NIM_STRLIT_FLAG, ".." };
+static const NimStringV2 TM__UhMx4BhJKblm8VrPrbmAGA_13 = {2, (NimStrPayload*)&TM__UhMx4BhJKblm8VrPrbmAGA_12};
 extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
 static N_INLINE(NCSTRING, nimToCStringConv)(NimStringV2 s_p0) {
 	NCSTRING result;
@@ -404,5 +435,360 @@ LA7_: ;
 		}
 		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
 	}
+	}BeforeRet_: ;
+}
+static N_INLINE(int, nimCmpMem)(void* a_p0, void* b_p1, NI size_p2) {
+	int result;
+	result = memcmp(a_p0, b_p1, ((size_t) (size_p2)));
+	return result;
+}
+static N_INLINE(NIM_BOOL, equalMem__system_u1739)(void* a_p0, void* b_p1, NI size_p2) {
+	NIM_BOOL result;
+	int T1_;
+	T1_ = (int)0;
+	T1_ = nimCmpMem(a_p0, b_p1, size_p2);
+	result = (T1_ == ((NI32)0));
+	return result;
+}
+static N_INLINE(NIM_BOOL, eqStrings)(NimStringV2 a_p0, NimStringV2 b_p1) {
+	NIM_BOOL result;
+	NI alen_1;
+	NI blen_1;
+{	result = NIM_FALSE;
+	alen_1 = a_p0.len;
+	blen_1 = b_p1.len;
+	{
+		if (!(alen_1 == blen_1)) goto LA3_;
+		{
+			if (!(alen_1 == ((NI)0))) goto LA7_;
+			result = NIM_TRUE;
+			goto BeforeRet_;
+		}
+LA7_: ;
+		result = equalMem__system_u1739(((void*) ((&a_p0.p->data[((NI)0)]))), ((void*) ((&b_p1.p->data[((NI)0)]))), (alen_1));
+		goto BeforeRet_;
+	}
+LA3_: ;
+	}BeforeRet_: ;
+	return result;
+}
+static N_INLINE(void, nimSetMem__systemZmemory_u7)(void* a_p0, int v_p1, NI size_p2) {
+	void* T1_;
+	T1_ = (void*)0;
+	T1_ = memset(a_p0, v_p1, ((size_t) (size_p2)));
+}
+static N_INLINE(void, nimZeroMem)(void* p_p0, NI size_p1) {
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	nimSetMem__systemZmemory_u7(p_p0, ((int)0), size_p1);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+}
+static N_INLINE(NimStringV2, slash___stdZprivateZospaths2_u88)(NimStringV2 head_p0, NimStringV2 tail_p1) {
+	NimStringV2 result;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result.len = 0; result.p = NIM_NIL;
+	result = nosjoinPath(head_p0, tail_p1);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(void, rawRemoveDir__stdZprivateZosdirs_u448)(NimStringV2 dir_p0) {
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	{
+		NIM_BOOL T3_;
+		int T4_;
+		NI32 T8_;
+		T3_ = (NIM_BOOL)0;
+		T4_ = (int)0;
+		T4_ = rmdir(nimToCStringConv(dir_p0));
+		T3_ = !((T4_ == ((NI32)0)));
+		if (!(T3_)) goto LA5_;
+		T3_ = !((errno == ((int)2)));
+LA5_: ;
+		if (!T3_) goto LA6_;
+		T8_ = (NI32)0;
+		T8_ = osLastError__stdZoserrors_u122();
+		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+		raiseOSError__stdZoserrors_u119(T8_, dir_p0);
+		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}
+LA6_: ;
+	}BeforeRet_: ;
+}
+N_LIB_PRIVATE N_NIMCALL(void, nosremoveDir)(NimStringV2 dir_p0, NIM_BOOL checkDir_p1) {
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	{
+		NimStringV2 path_1;
+		tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA kind_1;
+		DIR* d_1;
+		path_1.len = 0; path_1.p = NIM_NIL;
+		kind_1 = (tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)0;
+		d_1 = opendir(nimToCStringConv(dir_p0));
+		{
+			if (!(d_1 == ((DIR*) NIM_NIL))) goto LA5_;
+			{
+				NI32 T11_;
+				if (!checkDir_p1) goto LA9_;
+				T11_ = (NI32)0;
+				T11_ = osLastError__stdZoserrors_u122();
+				if (NIM_UNLIKELY(*nimErr_)) goto LA2_;
+				raiseOSError__stdZoserrors_u119(T11_, dir_p0);
+				if (NIM_UNLIKELY(*nimErr_)) goto LA2_;
+			}
+LA9_: ;
+		}
+		goto LA3_;
+LA5_: ;
+		{
+			{
+				while (1) {
+					{
+						NimStringV2 y_1;
+						struct dirent* x_1;
+						y_1.len = 0; y_1.p = NIM_NIL;
+						x_1 = readdir(d_1);
+						{
+							if (!(x_1 == ((struct dirent*) NIM_NIL))) goto LA20_;
+							if (y_1.p && !(y_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(y_1.p);
+}
+							goto LA14;
+						}
+LA20_: ;
+						y_1 = cstrToNimstr(((NCSTRING) ((*x_1).d_name)));
+						{
+							NIM_BOOL T24_;
+							NimStringV2 path_2;
+							struct stat s_1;
+							tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA k_1;
+							T24_ = (NIM_BOOL)0;
+							T24_ = !(eqStrings(y_1, TM__UhMx4BhJKblm8VrPrbmAGA_11));
+							if (!(T24_)) goto LA25_;
+							T24_ = !(eqStrings(y_1, TM__UhMx4BhJKblm8VrPrbmAGA_13));
+LA25_: ;
+							if (!T24_) goto LA26_;
+							path_2.len = 0; path_2.p = NIM_NIL;
+							nimZeroMem((void*)(&s_1), sizeof(struct stat));
+							path_2 = slash___stdZprivateZospaths2_u88(dir_p0, y_1);
+							if (NIM_UNLIKELY(*nimErr_)) goto LA28_;
+							{
+								if (!NIM_TRUE) goto LA31_;
+								eqcopy___system_u2708((&y_1), path_2);
+							}
+LA31_: ;
+							k_1 = ((tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)0);
+							switch ((*x_1).d_type) {
+							case ((NI8)4):
+							{
+								k_1 = ((tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)2);
+							}
+							break;
+							case ((NI8)10):
+							{
+								NIM_BOOL isSpecialX60gensym19__1;
+								tyTuple__6JeXE9bEyqixLz1Ii9cprzag tmpTupleAsgn;
+								isSpecialX60gensym19__1 = (NIM_BOOL)0;
+								tmpTupleAsgn = getSymlinkFileKind__stdZprivateZoscommon_u17(path_2);
+								if (NIM_UNLIKELY(*nimErr_)) goto LA28_;
+								k_1 = tmpTupleAsgn.Field0;
+								isSpecialX60gensym19__1 = tmpTupleAsgn.Field1;
+								{
+									NIM_BOOL T37_;
+									T37_ = (NIM_BOOL)0;
+									T37_ = NIM_FALSE;
+									if (!(T37_)) goto LA38_;
+									T37_ = isSpecialX60gensym19__1;
+LA38_: ;
+									if (!T37_) goto LA39_;
+									if (path_2.p && !(path_2.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(path_2.p);
+}
+									if (y_1.p && !(y_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(y_1.p);
+}
+									goto LA16;
+								}
+LA39_: ;
+							}
+							break;
+							case ((NI8)0):
+							{
+								{
+									int T44_;
+									T44_ = (int)0;
+									T44_ = lstat(nimToCStringConv(path_2), (&s_1));
+									if (!(T44_ < ((NI32)0))) goto LA45_;
+									if (path_2.p && !(path_2.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(path_2.p);
+}
+									if (y_1.p && !(y_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(y_1.p);
+}
+									goto LA16;
+								}
+								goto LA42_;
+LA45_: ;
+								{
+									NIM_BOOL T48_;
+									T48_ = (NIM_BOOL)0;
+									T48_ = S_ISDIR(s_1.st_mode);
+									if (!T48_) goto LA49_;
+									k_1 = ((tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)2);
+								}
+								goto LA42_;
+LA49_: ;
+								{
+									NIM_BOOL T52_;
+									NIM_BOOL isSpecialX60gensym21__1;
+									tyTuple__6JeXE9bEyqixLz1Ii9cprzag tmpTupleAsgn_2;
+									T52_ = (NIM_BOOL)0;
+									T52_ = S_ISLNK(s_1.st_mode);
+									if (!T52_) goto LA53_;
+									isSpecialX60gensym21__1 = (NIM_BOOL)0;
+									tmpTupleAsgn_2 = getSymlinkFileKind__stdZprivateZoscommon_u17(path_2);
+									if (NIM_UNLIKELY(*nimErr_)) goto LA28_;
+									k_1 = tmpTupleAsgn_2.Field0;
+									isSpecialX60gensym21__1 = tmpTupleAsgn_2.Field1;
+									{
+										NIM_BOOL T57_;
+										T57_ = (NIM_BOOL)0;
+										T57_ = NIM_FALSE;
+										if (!(T57_)) goto LA58_;
+										T57_ = isSpecialX60gensym21__1;
+LA58_: ;
+										if (!T57_) goto LA59_;
+										if (path_2.p && !(path_2.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(path_2.p);
+}
+										if (y_1.p && !(y_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(y_1.p);
+}
+										goto LA16;
+									}
+LA59_: ;
+								}
+								goto LA42_;
+LA53_: ;
+								{
+									NIM_BOOL T62_;
+									NIM_BOOL T64_;
+									T62_ = (NIM_BOOL)0;
+									T62_ = NIM_FALSE;
+									if (!(T62_)) goto LA63_;
+									T64_ = (NIM_BOOL)0;
+									T64_ = S_ISREG(s_1.st_mode);
+									T62_ = !(T64_);
+LA63_: ;
+									if (!T62_) goto LA65_;
+									if (path_2.p && !(path_2.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(path_2.p);
+}
+									if (y_1.p && !(y_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(y_1.p);
+}
+									goto LA16;
+								}
+								goto LA42_;
+LA65_: ;
+LA42_: ;
+							}
+							break;
+							default:
+							{
+								{
+									NIM_BOOL T70_;
+									T70_ = (NIM_BOOL)0;
+									T70_ = NIM_FALSE;
+									if (!(T70_)) goto LA71_;
+									T70_ = !(((*x_1).d_type == ((NI8)8)));
+LA71_: ;
+									if (!T70_) goto LA72_;
+									if (path_2.p && !(path_2.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(path_2.p);
+}
+									if (y_1.p && !(y_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(y_1.p);
+}
+									goto LA16;
+								}
+								goto LA68_;
+LA72_: ;
+								{
+								}
+LA68_: ;
+							}
+							break;
+							}
+							kind_1 = k_1;
+							eqsink___system_u2714((&path_1), y_1);
+							eqwasMoved___system_u2705((&y_1));
+							switch (kind_1) {
+							case ((tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)0):
+							case ((tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)1):
+							case ((tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)3):
+							{
+								nosremoveFile(path_1);
+								if (NIM_UNLIKELY(*nimErr_)) goto LA28_;
+							}
+							break;
+							case ((tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)2):
+							{
+								nosremoveDir(path_1, NIM_TRUE);
+								if (NIM_UNLIKELY(*nimErr_)) goto LA28_;
+							}
+							break;
+							default: __builtin_unreachable();
+							}
+							{
+								LA28_:;
+							}
+							{
+								if (path_2.p && !(path_2.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(path_2.p);
+}
+							}
+							if (NIM_UNLIKELY(*nimErr_)) goto LA17_;
+						}
+LA26_: ;
+						{
+							LA17_:;
+						}
+						{
+							if (y_1.p && !(y_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(y_1.p);
+}
+						}
+						if (NIM_UNLIKELY(*nimErr_)) goto LA13_;
+					} LA16: ;
+				}
+			} LA14: ;
+			{
+				LA13_:;
+			}
+			{
+				int T83_;
+				T83_ = (int)0;
+				T83_ = closedir(d_1);
+				(void)(T83_);
+			}
+			if (NIM_UNLIKELY(*nimErr_)) goto LA2_;
+		}
+LA3_: ;
+		{
+			LA2_:;
+		}
+		{
+			if (path_1.p && !(path_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(path_1.p);
+}
+		}
+		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}
+	rawRemoveDir__stdZprivateZosdirs_u448(dir_p0);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
 	}BeforeRet_: ;
 }

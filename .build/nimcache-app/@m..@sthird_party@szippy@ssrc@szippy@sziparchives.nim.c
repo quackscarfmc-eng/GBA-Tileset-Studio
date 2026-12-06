@@ -315,6 +315,7 @@ static N_INLINE(NI, minuspercent___system_u813)(NI x_p0, NI y_p1);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZzippyZsrcZzippyZziparchives_u3031)(tyObject_ZipArchiveReadercolonObjectType___7pLMAi3JcNJmHKmJpzJyJw* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZzippyZsrcZzippyZziparchives_u430)(tySequence__KHzygr8KXyhCbHuUU1V4rg dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, nimRawDispose)(void* p_p0, NI alignment_p1);
+static N_INLINE(void, nimIncRef)(void* p_p0);
 extern TNimTypeV2 NTIv2__NH4GSa9cZImhQGEBO5JNPxA_;
 static const struct {
   NI cap; NIM_CHAR data[65+1];
@@ -2916,4 +2917,36 @@ N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___OOZthird95partyZzippyZsrcZzippyZziparc
 		nimRawDispose(dest_p0, ((NI)8));
 	}
 LA4_: ;
+}
+static N_INLINE(void, nimIncRef)(void* p_p0) {
+	NI T1_;
+	NI TM__CTv8CrPdvxc5oHH1QdseHQ_161;
+{	T1_ = (NI)0;
+	T1_ = minuspercent___system_u813(((NI) (ptrdiff_t) (p_p0)), ((NI)16));
+	if (nimAddInt((*((tyObject_RefHeader__W3i19aDOoTFS9cC4o2LT3a6A*) (T1_))).rc, ((NI)16), &TM__CTv8CrPdvxc5oHH1QdseHQ_161)) { raiseOverflow(); goto BeforeRet_;
+	};
+	(*((tyObject_RefHeader__W3i19aDOoTFS9cC4o2LT3a6A*) (T1_))).rc = (NI)(TM__CTv8CrPdvxc5oHH1QdseHQ_161);
+	}BeforeRet_: ;
+}
+N_LIB_PRIVATE N_NIMCALL(tyObject_ZipArchiveReadercolonObjectType___7pLMAi3JcNJmHKmJpzJyJw*, eqdup___OOZthird95partyZzippyZsrcZzippyZziparchives_u3064)(tyObject_ZipArchiveReadercolonObjectType___7pLMAi3JcNJmHKmJpzJyJw* src_p0) {
+	tyObject_ZipArchiveReadercolonObjectType___7pLMAi3JcNJmHKmJpzJyJw* result;
+	result = src_p0;
+	{
+		if (!src_p0) goto LA3_;
+		nimIncRef(src_p0);
+	}
+LA3_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqsink___OOZthird95partyZzippyZsrcZzippyZziparchives_u3067)(tyObject_ZipArchiveReadercolonObjectType___7pLMAi3JcNJmHKmJpzJyJw** dest_p0, tyObject_ZipArchiveReadercolonObjectType___7pLMAi3JcNJmHKmJpzJyJw* src_p1) {
+	{
+		NIM_BOOL T3_;
+		T3_ = (NIM_BOOL)0;
+		T3_ = nimDecRefIsLast((*dest_p0));
+		if (!T3_) goto LA4_;
+		eqdestroy___OOZthird95partyZzippyZsrcZzippyZziparchives_u3031((*dest_p0));
+		nimRawDispose((*dest_p0), ((NI)8));
+	}
+LA4_: ;
+	(*dest_p0) = src_p1;
 }

@@ -40,15 +40,7 @@ proc drawHeader(app: App, L: Layout) =
   rowWrap(sc(108))
   if button(app.ctx, "import", x, rowY, sc(108), sc(21), "Import...", accent = true):
     let path = openTilesheetDialog(app.lastFrameDir)
-    if path.len > 0:
-      app.pendingImportPath = path
-      app.pendingRemoveEmpty = false
-      app.importMode = imIndex     # classic single-palette import (default)
-      app.importSelC0 = -1        # clear any prefab selection
-      app.importPrefabName = ""
-      app.loadImportPreview()
-      app.modal = mkImportOpts
-      app.modalTitle = if path.toLowerAscii().endsWith(".zip"): "Import Porymap ZIP" else: "Import PNG"
+    if path.len > 0: app.beginImportFromPath(path)
   app.ctx.tooltip("import", "Import a PNG tilesheet or a Porymap ZIP (drag & drop works too)")
   x += sc(116)
   rowWrap(sc(74))

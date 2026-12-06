@@ -1,3 +1,41 @@
+# v2.4.0
+
+Import parity for the starting screen and the sub-tileset builder's
+original-layout grid (all 408 self-test checks still pass):
+
+* **The starting screen's Import now offers the same options as any
+  in-project import.** The empty-state hero button previously opened a
+  stripped-down modal: it skipped the preview decode and the state reset,
+  so a new project created from the starting screen got no image preview,
+  no source-grid / smart-indexer choice, no tile-size selection, no
+  indexing modes and no prefab capture. All import entry points (header
+  button, empty-state hero, drag & drop, smoke-test startup) now route
+  through one shared `beginImportFromPath` that always opens the full
+  dialog with a clean state: preview viewport, SOURCE GRID (smart
+  indexer / native 16 / fixed sizes / custom 4–128 px), the indexing
+  modes with the colour-quality warning, the GBA-limits prompt and prefab
+  capture. It also fixes two latent inconsistencies: drag & drop did not
+  reset the previous import's indexing mode / prefab selection, and a
+  stale prefab-selection rectangle could survive into the next dialog
+  (on a fresh start the default state even pre-drew a phantom 1×1
+  selection on cell 0).
+
+* **The sub-tileset builder keeps the large tileset's original layout.**
+  The builder's source grid re-flowed the sheet's metatiles to fill the
+  panel width (a fixed 30 px cell with an arbitrary blocks-per-row), so
+  the grid you selected on did not match the sheet's real arrangement —
+  the metatile you clicked could sit somewhere else in the actual sheet.
+  It now draws the sheet exactly like the sheet view and the import
+  dialog's prefab-capture grid: `sheet.columns` metatiles per row, each
+  cell at its true sheet position (the texture lookup is a 1:1 mapping),
+  with a cell size that fits the original column count (readable
+  minimum, capped) and a horizontal scrollbar plus wheel-tilt scrolling
+  for sheets wider than the panel. Hit-testing is inverted from the same
+  layout with floor division, so clicks, drag-paint and the budget
+  counters all agree with what you see. The engine was already correct
+  (the source sheet is never modified); this fixes the display and
+  selection layer on top of it.
+
 # v2.3.0
 
 Demo project removed and the import dialog's grid made fully consistent

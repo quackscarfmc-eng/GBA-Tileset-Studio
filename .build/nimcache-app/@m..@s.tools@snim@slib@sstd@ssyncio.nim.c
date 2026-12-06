@@ -112,7 +112,6 @@ N_LIB_PRIVATE N_NOINLINE(void, raiseIndexError2)(NI i_p0, NI n_p1);
 static N_INLINE(void, nimPrepareStrMutationV2)(NimStringV2* s_p0);
 N_LIB_PRIVATE N_NIMCALL(void, nimPrepareStrMutationImpl__system_u2459)(NimStringV2* s_p0);
 static N_INLINE(NIM_BOOL, eqeq___system_u8853)(NCSTRING x_p0, NCSTRING y_p1);
-N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, setInheritable__stdZsyncio_u285)(int f_p0, NIM_BOOL inheritable_p1);
 N_LIB_PRIVATE N_NIMCALL(NimStringV2, readAll__stdZsyncio_u380)(FILE* file_p0);
 N_LIB_PRIVATE N_NIMCALL(NI64, rawFileSize__stdZsyncio_u363)(FILE* file_p0);
 N_LIB_PRIVATE N_NIMCALL(NimStringV2, readAllFile__stdZsyncio_u371)(FILE* file_p0, NI64 len_p1);
@@ -121,6 +120,7 @@ N_LIB_PRIVATE N_NIMCALL(NI, readBuffer__stdZsyncio_u165)(FILE* f_p0, void* buffe
 N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, endOfFile__stdZsyncio_u367)(FILE* f_p0);
 N_LIB_PRIVATE N_NIMCALL(NimStringV2, readAllBuffer__stdZsyncio_u358)(FILE* file_p0);
 N_LIB_PRIVATE N_NIMCALL(void, prepareAdd)(NimStringV2* s_p0, NI addLen_p1);
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, setInheritable__stdZsyncio_u285)(int f_p0, NIM_BOOL inheritable_p1);
 static const struct {
   NI cap; NIM_CHAR data[7+1];
 } TM__xNF6mvRQ4Pd1hTNM9cEHXwQ_2 = { 7 | NIM_STRLIT_FLAG, "errno: " };
@@ -747,53 +747,6 @@ N_LIB_PRIVATE N_NIMCALL(void, flushFile__stdZsyncio_u277)(FILE* f_p0) {
 	T1_ = fflush(f_p0);
 	(void)(T1_);
 }
-N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, setInheritable__stdZsyncio_u285)(int f_p0, NIM_BOOL inheritable_p1) {
-	NIM_BOOL result;
-	int colontmpD_;
-	int colontmpD__2;
-	int T1_;
-	int T7_;
-	colontmpD_ = (int)0;
-	colontmpD__2 = (int)0;
-	T1_ = (int)0;
-	{
-		if (!inheritable_p1) goto LA4_;
-		colontmpD_ = FIONCLEX;
-		T1_ = colontmpD_;
-	}
-	goto LA2_;
-LA4_: ;
-	{
-		colontmpD__2 = FIOCLEX;
-		T1_ = colontmpD__2;
-	}
-LA2_: ;
-	T7_ = (int)0;
-	T7_ = ioctl(f_p0, T1_);
-	result = !((T7_ == ((NI32)-1)));
-	return result;
-}
-N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, open__stdZsyncio_u477)(FILE** f_p0, int filehandle_p1, tyEnum_FileMode__5ZSRoU6xn50iQN4uhcYrjw mode_p2) {
-	NIM_BOOL result;
-	int oshandle_1;
-NIM_BOOL* nimErr_;
-{nimErr_ = nimErrorFlag();
-	oshandle_1 = filehandle_p1;
-	{
-		NIM_BOOL T3_;
-		T3_ = (NIM_BOOL)0;
-		T3_ = setInheritable__stdZsyncio_u285(oshandle_1, NIM_FALSE);
-		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-		if (!!(T3_)) goto LA4_;
-		result = NIM_FALSE;
-		goto BeforeRet_;
-	}
-LA4_: ;
-	(*f_p0) = fdopen(filehandle_p1, RawFormatOpen__stdZsyncio_u401[(mode_p2)- 0]);
-	result = !(((*f_p0) == ((FILE*) NIM_NIL)));
-	}BeforeRet_: ;
-	return result;
-}
 N_LIB_PRIVATE N_NIMCALL(NI64, rawFileSize__stdZsyncio_u363)(FILE* file_p0) {
 	NI64 result;
 	NI64 oldPos_1;
@@ -991,6 +944,53 @@ appendString((&T11_), filename_p0);
 goto BeforeRet_;
 	}
 LA1_: ;
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, setInheritable__stdZsyncio_u285)(int f_p0, NIM_BOOL inheritable_p1) {
+	NIM_BOOL result;
+	int colontmpD_;
+	int colontmpD__2;
+	int T1_;
+	int T7_;
+	colontmpD_ = (int)0;
+	colontmpD__2 = (int)0;
+	T1_ = (int)0;
+	{
+		if (!inheritable_p1) goto LA4_;
+		colontmpD_ = FIONCLEX;
+		T1_ = colontmpD_;
+	}
+	goto LA2_;
+LA4_: ;
+	{
+		colontmpD__2 = FIOCLEX;
+		T1_ = colontmpD__2;
+	}
+LA2_: ;
+	T7_ = (int)0;
+	T7_ = ioctl(f_p0, T1_);
+	result = !((T7_ == ((NI32)-1)));
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, open__stdZsyncio_u477)(FILE** f_p0, int filehandle_p1, tyEnum_FileMode__5ZSRoU6xn50iQN4uhcYrjw mode_p2) {
+	NIM_BOOL result;
+	int oshandle_1;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	oshandle_1 = filehandle_p1;
+	{
+		NIM_BOOL T3_;
+		T3_ = (NIM_BOOL)0;
+		T3_ = setInheritable__stdZsyncio_u285(oshandle_1, NIM_FALSE);
+		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+		if (!!(T3_)) goto LA4_;
+		result = NIM_FALSE;
+		goto BeforeRet_;
+	}
+LA4_: ;
+	(*f_p0) = fdopen(filehandle_p1, RawFormatOpen__stdZsyncio_u401[(mode_p2)- 0]);
+	result = !(((*f_p0) == ((FILE*) NIM_NIL)));
 	}BeforeRet_: ;
 	return result;
 }

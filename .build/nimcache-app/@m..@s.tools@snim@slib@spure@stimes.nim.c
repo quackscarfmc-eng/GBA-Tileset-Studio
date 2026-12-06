@@ -42,6 +42,7 @@ typedef struct tyTuple__1v9bKyksXWMsm0vNwmZ4EuQ tyTuple__1v9bKyksXWMsm0vNwmZ4EuQ
 typedef struct tyObject_Duration__6h1RsPOajvGwIt9cNOZnQXA tyObject_Duration__6h1RsPOajvGwIt9cNOZnQXA;
 typedef struct tyTuple__zTHtF6NRSfF8LP887uNtgQ tyTuple__zTHtF6NRSfF8LP887uNtgQ;
 typedef struct tyTuple__pfrdooyxJsC6cg34ebuBag tyTuple__pfrdooyxJsC6cg34ebuBag;
+typedef struct tyTuple__47w2DboNEPf69aPgubZdd7Q tyTuple__47w2DboNEPf69aPgubZdd7Q;
 struct TNimTypeV2 {
 	void* destructor;
 	NI size;
@@ -167,6 +168,11 @@ struct tyTuple__pfrdooyxJsC6cg34ebuBag {
 };
 typedef N_CLOSURE_PTR(void, TM__6NbDwwj5FY059b1gz2AsAZQ_222) (tyObject_Time__Kz9cMBHUDA2PqiCsFb5r88w time_p0, tyObject_ZonedTime__p7eO3VL62wa7Aq0Uy3b0ag* Result, void* ClE_0);
 typedef N_CLOSURE_PTR(void, TM__6NbDwwj5FY059b1gz2AsAZQ_228) (tyObject_Time__Kz9cMBHUDA2PqiCsFb5r88w adjTime_p0, tyObject_ZonedTime__p7eO3VL62wa7Aq0Uy3b0ag* Result, void* ClE_0);
+struct tyTuple__47w2DboNEPf69aPgubZdd7Q {
+	NI Field0;
+	NI Field1;
+	NI Field2;
+};
 struct tySequence__6H5Oh5UUvVCLiakt9aTwtUQ_Content { NI cap; NU8 data[SEQ_DECL_SIZE]; };
 N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__pureZtimes_u5446)(void* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___pureZtimes_u1718)(tyObject_DateTime__NH4GSa9cZImhQGEBO5JNPxA* dest_p0);
@@ -254,6 +260,9 @@ N_LIB_PRIVATE N_NIMCALL(NI64, clamp__pureZtimes_u1929)(NI64 x_p0, NI64 a_p1, NI6
 N_LIB_PRIVATE N_NIMCALL(NI64, toAdjUnix__pureZtimes_u1897)(struct tm tm_p0);
 N_LIB_PRIVATE N_NIMCALL(void, localZonedTimeFromAdjTime__pureZtimes_u2005)(tyObject_Time__Kz9cMBHUDA2PqiCsFb5r88w adjTime_p0, tyObject_ZonedTime__p7eO3VL62wa7Aq0Uy3b0ag* Result);
 N_LIB_PRIVATE N_NIMCALL(tyObject_Time__Kz9cMBHUDA2PqiCsFb5r88w, getTime__pureZtimes_u1268)(void);
+static N_INLINE(NF, slash___system_u1693)(NI x_p0, NI y_p1);
+static N_INLINE(NF, toFloat__system_u1681)(NI i_p0);
+static N_INLINE(NF, toBiggestFloat__system_u1684)(NI64 i_p0);
 N_LIB_PRIVATE TNimTypeV2 NTIv2__NH4GSa9cZImhQGEBO5JNPxA_;
 N_LIB_PRIVATE TNimTypeV2 NTIv2__r2y1YhxV9bSi05p2Goz9afKA_;
 static const struct {
@@ -490,6 +499,17 @@ static const struct {
   NI cap; NIM_CHAR data[5+1];
 } TM__6NbDwwj5FY059b1gz2AsAZQ_211 = { 5 | NIM_STRLIT_FLAG, "LOCAL" };
 static const NimStringV2 TM__6NbDwwj5FY059b1gz2AsAZQ_212 = {5, (NimStrPayload*)&TM__6NbDwwj5FY059b1gz2AsAZQ_211};
+static const struct {
+  NI cap; NU8 data[6];
+} TM__6NbDwwj5FY059b1gz2AsAZQ_229 = {6 | NIM_STRLIT_FLAG, {((NU8)24),
+((NU8)13),
+((NU8)1),
+((NU8)9),
+((NU8)11),
+((NU8)17)}};
+static const struct {
+  NI cap; NIM_CHAR data[14+1];
+} TM__6NbDwwj5FY059b1gz2AsAZQ_230 = { 14 | NIM_STRLIT_FLAG, "yyyyMMddHHmmss" };
 N_LIB_PRIVATE NIM_CONST tyArray__Tefy3WFDdmf51NTHI6Umlg unitWeights__pureZtimes_u111 = {IL64(1),
 IL64(1000),
 IL64(1000000),
@@ -499,7 +519,7 @@ IL64(3600000000000),
 IL64(86400000000000),
 IL64(604800000000000)}
 ;
-N_LIB_PRIVATE NIM_CONST tyObject_TimeFormat__M5sn1T00rXBS9bYHxpibDcg f2__gtsZproject_u96 = {{28, (tySequence__6H5Oh5UUvVCLiakt9aTwtUQ_Content*)&TM__6NbDwwj5FY059b1gz2AsAZQ_71}, {30, (NimStrPayload*)&TM__6NbDwwj5FY059b1gz2AsAZQ_72}}
+N_LIB_PRIVATE NIM_CONST tyObject_TimeFormat__M5sn1T00rXBS9bYHxpibDcg f2__gtsZsubtilesets_u47 = {{28, (tySequence__6H5Oh5UUvVCLiakt9aTwtUQ_Content*)&TM__6NbDwwj5FY059b1gz2AsAZQ_71}, {30, (NimStrPayload*)&TM__6NbDwwj5FY059b1gz2AsAZQ_72}}
 ;
 N_LIB_PRIVATE NIM_CONST tyObject_DateTimeLocale__LMdvVkDkcjyXqUzBc4yXvQ DefaultLocale__pureZtimes_u2278 = {{{3, (NimStrPayload*)&TM__6NbDwwj5FY059b1gz2AsAZQ_73},
 {3, (NimStrPayload*)&TM__6NbDwwj5FY059b1gz2AsAZQ_74},
@@ -566,6 +586,8 @@ N_LIB_PRIVATE NIM_CONST tyArray__rp7clUTZHUECNqhA1TQJeQ daysUntilMonth__pureZtim
 ((NI)273),
 ((NI)304),
 ((NI)334)}
+;
+N_LIB_PRIVATE NIM_CONST tyObject_TimeFormat__M5sn1T00rXBS9bYHxpibDcg f2__gtsZsubtilesets_u36 = {{6, (tySequence__6H5Oh5UUvVCLiakt9aTwtUQ_Content*)&TM__6NbDwwj5FY059b1gz2AsAZQ_229}, {14, (NimStrPayload*)&TM__6NbDwwj5FY059b1gz2AsAZQ_230}}
 ;
 N_LIB_PRIVATE NIM_THREADVAR tyObject_TimezonecolonObjectType___r2y1YhxV9bSi05p2Goz9afKA* utcInstance__pureZtimes_u2031;
 N_LIB_PRIVATE NIM_THREADVAR tyObject_TimezonecolonObjectType___r2y1YhxV9bSi05p2Goz9afKA* localInstance__pureZtimes_u2032;
@@ -2052,12 +2074,12 @@ LA3_: ;
 	}BeforeRet_: ;
 	return result;
 }
-N_LIB_PRIVATE N_NIMCALL(NimStringV2, format__gtsZproject_u91)(tyObject_DateTime__NH4GSa9cZImhQGEBO5JNPxA* dt_p0) {
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, format__gtsZsubtilesets_u42)(tyObject_DateTime__NH4GSa9cZImhQGEBO5JNPxA* dt_p0) {
 	NimStringV2 result;
 NIM_BOOL* nimErr_;
 {nimErr_ = nimErrorFlag();
 	result.len = 0; result.p = NIM_NIL;
-	result = format__pureZtimes_u4507(dt_p0, (&f2__gtsZproject_u96), (&DefaultLocale__pureZtimes_u2278));
+	result = format__pureZtimes_u4507(dt_p0, (&f2__gtsZsubtilesets_u47), (&DefaultLocale__pureZtimes_u2278));
 	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
 	}BeforeRet_: ;
 	return result;
@@ -3407,4 +3429,72 @@ NIM_BOOL* nimErr_;
 	local__pureZtimes_u2071(T1_, Result);
 	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
 	}BeforeRet_: ;
+}
+static N_INLINE(NF, toFloat__system_u1681)(NI i_p0) {
+	NF result;
+	result = ((NF) (i_p0));
+	return result;
+}
+static N_INLINE(NF, slash___system_u1693)(NI x_p0, NI y_p1) {
+	NF result;
+	NF T1_;
+	NF T2_;
+	T1_ = (NF)0;
+	T1_ = toFloat__system_u1681(x_p0);
+	T2_ = (NF)0;
+	T2_ = toFloat__system_u1681(y_p1);
+	result = ((NF)(T1_) / (NF)(T2_));
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NF, toUnixFloat__pureZtimes_u1225)(tyObject_Time__Kz9cMBHUDA2PqiCsFb5r88w t_p0) {
+	NF result;
+	NI T1_;
+	NF T2_;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result = (NF)0;
+	T1_ = (NI)0;
+	T1_ = convert__pureZtimes_u582(((tyEnum_TimeUnit__So02MzVj9avjkKWTgOUnYWw)3), ((tyEnum_TimeUnit__So02MzVj9avjkKWTgOUnYWw)0), ((NI)1));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	T2_ = (NF)0;
+	T2_ = slash___system_u1693(t_p0.nanosecond, T1_);
+	result = ((NF)(((NF) (t_p0.seconds))) + (NF)(T2_));
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, format__gtsZsubtilesets_u31)(tyObject_DateTime__NH4GSa9cZImhQGEBO5JNPxA* dt_p0) {
+	NimStringV2 result;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result.len = 0; result.p = NIM_NIL;
+	result = format__pureZtimes_u4507(dt_p0, (&f2__gtsZsubtilesets_u36), (&DefaultLocale__pureZtimes_u2278));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___pureZtimes_u4994)(tyTuple__47w2DboNEPf69aPgubZdd7Q* dest_p0) {
+	(*dest_p0).Field0 = 0;
+	(*dest_p0).Field1 = 0;
+	(*dest_p0).Field2 = 0;
+}
+static N_INLINE(NF, toBiggestFloat__system_u1684)(NI64 i_p0) {
+	NF result;
+	result = ((NF) (i_p0));
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NF, epochTime__pureZtimes_u5302)(void) {
+	NF result;
+	struct timespec ts_1;
+	int T1_;
+	NF T2_;
+	NF T3_;
+	T1_ = (int)0;
+	T1_ = clock_gettime(((int)0), (&ts_1));
+	(void)(T1_);
+	T2_ = (NF)0;
+	T2_ = toBiggestFloat__system_u1684(((NI64) (ts_1.tv_sec)));
+	T3_ = (NF)0;
+	T3_ = toBiggestFloat__system_u1684(((NI64) (ts_1.tv_nsec)));
+	result = ((NF)(T2_) + (NF)(((NF)(T3_) / (NF)(1000000000.0))));
+	return result;
 }

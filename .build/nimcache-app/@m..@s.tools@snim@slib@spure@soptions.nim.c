@@ -254,7 +254,7 @@ N_LIB_PRIVATE N_NIMCALL(void, eqtrace___pureZtimes_u4316)(tyObject_UnpackDefect_
 	nimTraceRefDyn(&(*dest_p0).Sup.Sup.parent, env_p1);
 	nimTraceRefDyn(&(*dest_p0).Sup.Sup.up, env_p1);
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___uiZapp_u2249)(tyObject_Option__HYqktThO9bCRFkw71th9c2Kw* dest_p0) {
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___uiZapp_u7545)(tyObject_Option__HYqktThO9bCRFkw71th9c2Kw* dest_p0) {
 	if ((*dest_p0).val.label.p && !((*dest_p0).val.label.p->cap & NIM_STRLIT_FLAG)) {
  deallocShared((*dest_p0).val.label.p);
 }

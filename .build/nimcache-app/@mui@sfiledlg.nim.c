@@ -29,6 +29,7 @@ struct NimStringV2 {
 	NimStrPayload* p;
 };
 typedef NimStringV2 tyArray__nHXaesL0DJZHyVS07ARPRA[1];
+typedef NimStringV2 tyArray__Re75IspeoxXy2oCZHwcRrA[2];
 N_LIB_PRIVATE N_NIMCALL(NCSTRING*, allocCStringArray__system_u3960)(NimStringV2* a_p0, NI a_p0Len_0);
 N_CDECL(NCSTRING, tinyfd_saveFileDialog)(NCSTRING aTitle_p0, NCSTRING aDefaultPathAndFile_p1, int aNumOfFilterPatterns_p2, NCSTRING* aFilterPatterns_p3, NCSTRING aSingleFilterDescription_p4);
 static N_INLINE(NCSTRING, nimToCStringConv)(NimStringV2 s_p0);
@@ -46,17 +47,29 @@ static const NimStringV2 TM__g4mB4Fgwi6uG4wJ9cFOpbIA_5 = {0, (NimStrPayload*)&TM
 static const struct {
   NI cap; NIM_CHAR data[5+1];
 } TM__g4mB4Fgwi6uG4wJ9cFOpbIA_7 = { 5 | NIM_STRLIT_FLAG, "*.png" };
-static const NimStringV2 TM__g4mB4Fgwi6uG4wJ9cFOpbIA_8 = {0, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_4};
-static const NimStringV2 TM__g4mB4Fgwi6uG4wJ9cFOpbIA_9 = {0, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_4};
 static const struct {
   NI cap; NIM_CHAR data[5+1];
-} TM__g4mB4Fgwi6uG4wJ9cFOpbIA_11 = { 5 | NIM_STRLIT_FLAG, "*.zip" };
-static const NimStringV2 TM__g4mB4Fgwi6uG4wJ9cFOpbIA_12 = {0, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_4};
+} TM__g4mB4Fgwi6uG4wJ9cFOpbIA_8 = { 5 | NIM_STRLIT_FLAG, "*.zip" };
+static const NimStringV2 TM__g4mB4Fgwi6uG4wJ9cFOpbIA_9 = {0, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_4};
+static const NimStringV2 TM__g4mB4Fgwi6uG4wJ9cFOpbIA_10 = {0, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_4};
+static const struct {
+  NI cap; NIM_CHAR data[5+1];
+} TM__g4mB4Fgwi6uG4wJ9cFOpbIA_12 = { 5 | NIM_STRLIT_FLAG, "*.pal" };
+static const struct {
+  NI cap; NIM_CHAR data[5+1];
+} TM__g4mB4Fgwi6uG4wJ9cFOpbIA_13 = { 5 | NIM_STRLIT_FLAG, "*.gpl" };
+static const NimStringV2 TM__g4mB4Fgwi6uG4wJ9cFOpbIA_14 = {0, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_4};
+static const NimStringV2 TM__g4mB4Fgwi6uG4wJ9cFOpbIA_15 = {0, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_4};
+static const NimStringV2 TM__g4mB4Fgwi6uG4wJ9cFOpbIA_17 = {0, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_4};
 static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__g4mB4Fgwi6uG4wJ9cFOpbIA_2 = {{13, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_3}}
 ;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__g4mB4Fgwi6uG4wJ9cFOpbIA_6 = {{5, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_7}}
+static NIM_CONST tyArray__Re75IspeoxXy2oCZHwcRrA TM__g4mB4Fgwi6uG4wJ9cFOpbIA_6 = {{5, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_7},
+{5, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_8}}
 ;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__g4mB4Fgwi6uG4wJ9cFOpbIA_10 = {{5, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_11}}
+static NIM_CONST tyArray__Re75IspeoxXy2oCZHwcRrA TM__g4mB4Fgwi6uG4wJ9cFOpbIA_11 = {{5, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_12},
+{5, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_13}}
+;
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__g4mB4Fgwi6uG4wJ9cFOpbIA_16 = {{5, (NimStrPayload*)&TM__g4mB4Fgwi6uG4wJ9cFOpbIA_8}}
 ;
 extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
 static N_INLINE(NCSTRING, nimToCStringConv)(NimStringV2 s_p0) {
@@ -78,7 +91,7 @@ static N_INLINE(NIM_BOOL*, nimErrorFlag)(void) {
 	result = (&nimInErrorMode__system_u4447);
 	return result;
 }
-N_LIB_PRIVATE N_NIMCALL(NimStringV2, saveProjectDialog__uiZfiledlg_u35)(NimStringV2 defaultPath_p0) {
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, saveProjectDialog__uiZfiledlg_u39)(NimStringV2 defaultPath_p0) {
 	NimStringV2 result;
 	NCSTRING* patterns_1;
 	NimStringV2 T2_;
@@ -111,7 +124,7 @@ LA4_: ;
 	}BeforeRet_: ;
 	return result;
 }
-N_LIB_PRIVATE N_NIMCALL(NimStringV2, openPngDialog__uiZfiledlg_u25)(NimStringV2 defaultPath_p0) {
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, openTilesheetDialog__uiZfiledlg_u29)(NimStringV2 defaultPath_p0) {
 	NimStringV2 result;
 	NCSTRING* patterns_1;
 	NimStringV2 T2_;
@@ -120,42 +133,9 @@ N_LIB_PRIVATE N_NIMCALL(NimStringV2, openPngDialog__uiZfiledlg_u25)(NimStringV2 
 NIM_BOOL* nimErr_;
 {nimErr_ = nimErrorFlag();
 	result.len = 0; result.p = NIM_NIL;
-	patterns_1 = allocCStringArray__system_u3960(TM__g4mB4Fgwi6uG4wJ9cFOpbIA_6, 1);
+	patterns_1 = allocCStringArray__system_u3960(TM__g4mB4Fgwi6uG4wJ9cFOpbIA_6, 2);
 	T2_.len = 0; T2_.p = NIM_NIL;
-	res_1 = tinyfd_openFileDialog("Import PNG tilesheet", nimToCStringConv(defaultPath_p0), ((int)1), patterns_1, "PNG image", ((int)0));
-	T3_.len = 0; T3_.p = NIM_NIL;
-	{
-		if (!!((res_1 == 0))) goto LA6_;
-		result = cstrToNimstr(res_1);
-	}
-	goto LA4_;
-LA6_: ;
-	{
-		result = TM__g4mB4Fgwi6uG4wJ9cFOpbIA_8;
-	}
-LA4_: ;
-	{
-		LA1_:;
-	}
-	{
-		deallocCStringArray__system_u4014(patterns_1);
-	}
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	}BeforeRet_: ;
-	return result;
-}
-N_LIB_PRIVATE N_NIMCALL(NimStringV2, openProjectDialog__uiZfiledlg_u30)(NimStringV2 defaultPath_p0) {
-	NimStringV2 result;
-	NCSTRING* patterns_1;
-	NimStringV2 T2_;
-	NCSTRING res_1;
-	NimStringV2 T3_;
-NIM_BOOL* nimErr_;
-{nimErr_ = nimErrorFlag();
-	result.len = 0; result.p = NIM_NIL;
-	patterns_1 = allocCStringArray__system_u3960(TM__g4mB4Fgwi6uG4wJ9cFOpbIA_2, 1);
-	T2_.len = 0; T2_.p = NIM_NIL;
-	res_1 = tinyfd_openFileDialog("Open .tilesetproj project", nimToCStringConv(defaultPath_p0), ((int)1), patterns_1, "GBA Tileset Studio project", ((int)0));
+	res_1 = tinyfd_openFileDialog("Import tilesheet (PNG or Porymap ZIP)", nimToCStringConv(defaultPath_p0), ((int)2), patterns_1, "PNG image or Porymap tileset ZIP", ((int)0));
 	T3_.len = 0; T3_.p = NIM_NIL;
 	{
 		if (!!((res_1 == 0))) goto LA6_;
@@ -177,7 +157,7 @@ LA4_: ;
 	}BeforeRet_: ;
 	return result;
 }
-N_LIB_PRIVATE N_NIMCALL(NimStringV2, saveZipDialog__uiZfiledlg_u40)(NimStringV2 defaultPath_p0) {
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, openProjectDialog__uiZfiledlg_u34)(NimStringV2 defaultPath_p0) {
 	NimStringV2 result;
 	NCSTRING* patterns_1;
 	NimStringV2 T2_;
@@ -186,7 +166,106 @@ N_LIB_PRIVATE N_NIMCALL(NimStringV2, saveZipDialog__uiZfiledlg_u40)(NimStringV2 
 NIM_BOOL* nimErr_;
 {nimErr_ = nimErrorFlag();
 	result.len = 0; result.p = NIM_NIL;
-	patterns_1 = allocCStringArray__system_u3960(TM__g4mB4Fgwi6uG4wJ9cFOpbIA_10, 1);
+	patterns_1 = allocCStringArray__system_u3960(TM__g4mB4Fgwi6uG4wJ9cFOpbIA_2, 1);
+	T2_.len = 0; T2_.p = NIM_NIL;
+	res_1 = tinyfd_openFileDialog("Open .tilesetproj project", nimToCStringConv(defaultPath_p0), ((int)1), patterns_1, "GBA Tileset Studio project", ((int)0));
+	T3_.len = 0; T3_.p = NIM_NIL;
+	{
+		if (!!((res_1 == 0))) goto LA6_;
+		result = cstrToNimstr(res_1);
+	}
+	goto LA4_;
+LA6_: ;
+	{
+		result = TM__g4mB4Fgwi6uG4wJ9cFOpbIA_10;
+	}
+LA4_: ;
+	{
+		LA1_:;
+	}
+	{
+		deallocCStringArray__system_u4014(patterns_1);
+	}
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, openPaletteDialog__uiZfiledlg_u49)(NimStringV2 defaultPath_p0) {
+	NimStringV2 result;
+	NCSTRING* patterns_1;
+	NimStringV2 T2_;
+	NCSTRING res_1;
+	NimStringV2 T3_;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result.len = 0; result.p = NIM_NIL;
+	patterns_1 = allocCStringArray__system_u3960(TM__g4mB4Fgwi6uG4wJ9cFOpbIA_11, 2);
+	T2_.len = 0; T2_.p = NIM_NIL;
+	res_1 = tinyfd_openFileDialog("Import palette", nimToCStringConv(defaultPath_p0), ((int)2), patterns_1, "JASC-PAL or GIMP palette", ((int)0));
+	T3_.len = 0; T3_.p = NIM_NIL;
+	{
+		if (!!((res_1 == 0))) goto LA6_;
+		result = cstrToNimstr(res_1);
+	}
+	goto LA4_;
+LA6_: ;
+	{
+		result = TM__g4mB4Fgwi6uG4wJ9cFOpbIA_14;
+	}
+LA4_: ;
+	{
+		LA1_:;
+	}
+	{
+		deallocCStringArray__system_u4014(patterns_1);
+	}
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, savePaletteDialog__uiZfiledlg_u54)(NimStringV2 defaultPath_p0) {
+	NimStringV2 result;
+	NCSTRING* patterns_1;
+	NimStringV2 T2_;
+	NCSTRING res_1;
+	NimStringV2 T3_;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result.len = 0; result.p = NIM_NIL;
+	patterns_1 = allocCStringArray__system_u3960(TM__g4mB4Fgwi6uG4wJ9cFOpbIA_11, 2);
+	T2_.len = 0; T2_.p = NIM_NIL;
+	res_1 = tinyfd_saveFileDialog("Export palette", nimToCStringConv(defaultPath_p0), ((int)2), patterns_1, "JASC-PAL or GIMP palette");
+	T3_.len = 0; T3_.p = NIM_NIL;
+	{
+		if (!!((res_1 == 0))) goto LA6_;
+		result = cstrToNimstr(res_1);
+	}
+	goto LA4_;
+LA6_: ;
+	{
+		result = TM__g4mB4Fgwi6uG4wJ9cFOpbIA_15;
+	}
+LA4_: ;
+	{
+		LA1_:;
+	}
+	{
+		deallocCStringArray__system_u4014(patterns_1);
+	}
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, saveZipDialog__uiZfiledlg_u44)(NimStringV2 defaultPath_p0) {
+	NimStringV2 result;
+	NCSTRING* patterns_1;
+	NimStringV2 T2_;
+	NCSTRING res_1;
+	NimStringV2 T3_;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result.len = 0; result.p = NIM_NIL;
+	patterns_1 = allocCStringArray__system_u3960(TM__g4mB4Fgwi6uG4wJ9cFOpbIA_16, 1);
 	T2_.len = 0; T2_.p = NIM_NIL;
 	res_1 = tinyfd_saveFileDialog("Export Porymap ZIP", nimToCStringConv(defaultPath_p0), ((int)1), patterns_1, "Porymap tileset ZIP");
 	T3_.len = 0; T3_.p = NIM_NIL;
@@ -197,7 +276,7 @@ NIM_BOOL* nimErr_;
 	goto LA4_;
 LA6_: ;
 	{
-		result = TM__g4mB4Fgwi6uG4wJ9cFOpbIA_12;
+		result = TM__g4mB4Fgwi6uG4wJ9cFOpbIA_17;
 	}
 LA4_: ;
 	{

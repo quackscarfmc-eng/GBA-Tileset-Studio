@@ -12,7 +12,7 @@ import gts/[image]
 
 # Single source of truth for the version string (main.nim re-exports it;
 # header + settings page read it).
-const AppVersion* = "2.3.0"
+const AppVersion* = "2.4.0"
 
 # group chip colours (mirrors the web app's GROUP_CHIP_COLORS)
 const GroupChipColors = [
@@ -160,7 +160,8 @@ type
     subHiColorSlots: seq[int]      # slots whose palette exceeds 15 opaque
     subDragCell: int               # drag-paint origin cell (-1 = none)
     subDragTarget: bool            # state the drag paints in
-    subScroll: int                 # builder grid scroll
+    subScroll: int                 # builder grid scroll (vertical)
+    subScrollX: int                # builder grid scroll (horizontal, wide sheets)
     subListScroll: int             # sub-tileset list scroll
     subNameBuf: string             # new-sub name field
     subRenameIdx: int              # inline rename (-1 = none)
@@ -693,6 +694,28 @@ proc loadImportPreview*(app: App) =
   except CatchableError as e:
     app.importPreviewErr = e.msg
 
+proc beginImportFromPath*(app: App, path: string, title: string = "") =
+  ## THE one import entry point: every way into the import dialog (header
+  ## button, empty-state hero, drag & drop, smoke-test startup) routes
+  ## through here, so the dialog ALWAYS opens with the same clean state and
+  ## the same full option set — preview viewport, source-grid choice (smart
+  ## indexer / native / custom tile size), indexing mode, GBA-limits prompt
+  ## and prefab capture. The empty-state hero used to skip the preview
+  ## decode and the state reset, so a project created from the starting
+  ## screen got a stripped-down modal with no grid options at all.
+  app.pendingImportPath = path
+  app.pendingRemoveEmpty = false
+  app.importMode = imIndex        # classic single-palette default
+  app.importSelC0 = -1            # clear any stale prefab selection
+  app.importSelecting = false
+  app.importPrefabName = ""
+  app.importStampIds = @[]        # one-shot stamps never survive a reopen
+  app.loadImportPreview()         # decode + smart grid + colour analysis
+  app.modal = mkImportOpts
+  app.modalTitle = if title.len > 0: title
+                   elif path.toLowerAscii().endsWith(".zip"): "Import Porymap ZIP"
+                   else: "Import PNG"
+
 proc buildImportPreviewTexture(app: App) =
   ## Upload the decoded preview pixels (main thread only).
   if app.importPreviewData.len == 0: return
@@ -1139,6 +1162,7 @@ proc openSubTilesetBuilder*(app: App) =
   app.subPalettes = 0
   app.subDragCell = -1
   app.subScroll = 0
+  app.subScrollX = 0
   app.subListScroll = 0
   app.subRenameIdx = -1
   if app.subNameBuf.len == 0:
@@ -1737,16 +1761,9 @@ proc handleDroppedFiles(app: App) =
     if files.count > 0 and not files.paths.isNil:
       let path = $cast[cstring](cast[ptr UncheckedArray[cstring]](files.paths)[0])
       if path.toLowerAscii().endsWith(".png"):
-        app.pendingImportPath = path
-        app.pendingRemoveEmpty = false
-        app.loadImportPreview()
-        app.modal = mkImportOpts
-        app.modalTitle = "Import PNG (dropped)"
+        app.beginImportFromPath(path, "Import PNG (dropped)")
       elif path.toLowerAscii().endsWith(".zip"):
-        app.pendingImportPath = path
-        app.pendingRemoveEmpty = false
-        app.modal = mkImportOpts
-        app.modalTitle = "Import Porymap ZIP (dropped)"
+        app.beginImportFromPath(path, "Import Porymap ZIP (dropped)")
       elif path.toLowerAscii().endsWith(".tilesetproj"):
         app.doOpenProject(path)
       else:
@@ -1833,11 +1850,7 @@ proc frame(app: App) =
     let bx = L.W div 2 - sc(115)
     if button(app.ctx, "hero-import", bx, L.H div 2 - sc(20), sc(120), sc(34), "Import...", accent = true):
       let path = openTilesheetDialog("")
-      if path.len > 0:
-        app.pendingImportPath = path
-        app.pendingRemoveEmpty = false
-        app.modal = mkImportOpts
-        app.modalTitle = "Import PNG"
+      if path.len > 0: app.beginImportFromPath(path)
     if button(app.ctx, "hero-open", bx + sc(130), L.H div 2 - sc(20), sc(100), sc(34), "Open..."):
       let path = openProjectDialog("")
       if path.len > 0: app.doOpenProject(path)
@@ -2001,12 +2014,7 @@ proc runUi*() =
   if gStartInSettings:
     app.view = mvSettings
   if gImportFileOnStart.len > 0:
-    app.pendingImportPath = gImportFileOnStart
-    app.pendingRemoveEmpty = false
-    app.loadImportPreview()
-    app.modal = mkImportOpts
-    app.modalTitle = if gImportFileOnStart.toLowerAscii().endsWith(".zip"):
-        "Import Porymap ZIP" else: "Import PNG"
+    app.beginImportFromPath(gImportFileOnStart)
   # offer autosave restore (skipped in smoke mode)
   if gScreenshotPath.len == 0 and fileExists(autosavePath()):
     try:

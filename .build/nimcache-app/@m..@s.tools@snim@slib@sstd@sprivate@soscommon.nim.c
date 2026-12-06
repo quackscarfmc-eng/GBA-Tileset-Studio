@@ -24,6 +24,7 @@
 #undef unix
 typedef struct NimStrPayload NimStrPayload;
 typedef struct NimStringV2 NimStringV2;
+typedef struct tyTuple__6JeXE9bEyqixLz1Ii9cprzag tyTuple__6JeXE9bEyqixLz1Ii9cprzag;
 struct NimStrPayload {
 	NI cap;
 	NIM_CHAR data[SEQ_DECL_SIZE];
@@ -32,10 +33,20 @@ struct NimStringV2 {
 	NI len;
 	NimStrPayload* p;
 };
+typedef NU8 tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA;
+struct tyTuple__6JeXE9bEyqixLz1Ii9cprzag {
+	tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA Field0;
+	NIM_BOOL Field1;
+};
 static N_INLINE(void, nimZeroMem)(void* p_p0, NI size_p1);
 static N_INLINE(void, nimSetMem__systemZmemory_u7)(void* a_p0, int v_p1, NI size_p2);
 static N_INLINE(NIM_BOOL*, nimErrorFlag)(void);
 static N_INLINE(NCSTRING, nimToCStringConv)(NimStringV2 s_p0);
+N_LIB_PRIVATE N_NIMCALL(void, failedAssertImpl__stdZassertions_u234)(NimStringV2 msg_p0);
+static const struct {
+  NI cap; NIM_CHAR data[34+1];
+} TM__ZrvRRRmaDcxlFjSFGlhGzQ_2 = { 34 | NIM_STRLIT_FLAG, "oscommon.nim(76, 13) `path != \"\"` " };
+static const NimStringV2 TM__ZrvRRRmaDcxlFjSFGlhGzQ_3 = {34, (NimStrPayload*)&TM__ZrvRRRmaDcxlFjSFGlhGzQ_2};
 extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
 static N_INLINE(void, nimSetMem__systemZmemory_u7)(void* a_p0, int v_p1, NI size_p2) {
 	void* T1_;
@@ -68,6 +79,22 @@ LA3_: ;
 LA1_: ;
 	return result;
 }
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, nosdirExists)(NimStringV2 dir_p0) {
+	NIM_BOOL result;
+	struct stat res_1;
+	NIM_BOOL T1_;
+	int T2_;
+	nimZeroMem((void*)(&res_1), sizeof(struct stat));
+	T1_ = (NIM_BOOL)0;
+	T2_ = (int)0;
+	T2_ = stat(nimToCStringConv(dir_p0), (&res_1));
+	T1_ = (((NI32)0) <= T2_);
+	if (!(T1_)) goto LA3_;
+	T1_ = S_ISDIR(res_1.st_mode);
+LA3_: ;
+	result = T1_;
+	return result;
+}
 N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, nosfileExists)(NimStringV2 filename_p0) {
 	NIM_BOOL result;
 	struct stat res_1;
@@ -86,6 +113,64 @@ LA3_: ;
 	}BeforeRet_: ;
 	return result;
 }
+N_LIB_PRIVATE N_NIMCALL(tyTuple__6JeXE9bEyqixLz1Ii9cprzag, getSymlinkFileKind__stdZprivateZoscommon_u17)(NimStringV2 path_p0) {
+	tyTuple__6JeXE9bEyqixLz1Ii9cprzag result;
+	struct stat s_1;
+	tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA colontmp_;
+	NIM_BOOL colontmp__2;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	nimZeroMem((void*)(&result), sizeof(tyTuple__6JeXE9bEyqixLz1Ii9cprzag));
+	nimZeroMem((void*)(&s_1), sizeof(struct stat));
+	{
+		if (!!(!((path_p0.len == 0)))) goto LA3_;
+		failedAssertImpl__stdZassertions_u234(TM__ZrvRRRmaDcxlFjSFGlhGzQ_3);
+		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}
+LA3_: ;
+	colontmp_ = ((tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)1);
+	colontmp__2 = NIM_FALSE;
+	result.Field0 = colontmp_;
+	result.Field1 = colontmp__2;
+	{
+		int T7_;
+		T7_ = (int)0;
+		T7_ = stat(nimToCStringConv(path_p0), (&s_1));
+		if (!(T7_ == ((NI32)0))) goto LA8_;
+		{
+			NIM_BOOL T12_;
+			tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA colontmp__3;
+			NIM_BOOL colontmp__4;
+			T12_ = (NIM_BOOL)0;
+			T12_ = S_ISDIR(s_1.st_mode);
+			if (!T12_) goto LA13_;
+			colontmp__3 = ((tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)3);
+			colontmp__4 = NIM_FALSE;
+			result.Field0 = colontmp__3;
+			result.Field1 = colontmp__4;
+		}
+		goto LA10_;
+LA13_: ;
+		{
+			NIM_BOOL T16_;
+			tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA colontmp__5;
+			NIM_BOOL colontmp__6;
+			T16_ = (NIM_BOOL)0;
+			T16_ = S_ISREG(s_1.st_mode);
+			if (!!(T16_)) goto LA17_;
+			colontmp__5 = ((tyEnum_PathComponent__kei4Vo2g0P9cIcmsVcbEFWA)1);
+			colontmp__6 = NIM_TRUE;
+			result.Field0 = colontmp__5;
+			result.Field1 = colontmp__6;
+		}
+		goto LA10_;
+LA17_: ;
+LA10_: ;
+	}
+LA8_: ;
+	}BeforeRet_: ;
+	return result;
+}
 N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, nossymlinkExists)(NimStringV2 link_p0) {
 	NIM_BOOL result;
 	struct stat res_1;
@@ -98,22 +183,6 @@ N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, nossymlinkExists)(NimStringV2 link_p0) {
 	T1_ = (((NI32)0) <= T2_);
 	if (!(T1_)) goto LA3_;
 	T1_ = S_ISLNK(res_1.st_mode);
-LA3_: ;
-	result = T1_;
-	return result;
-}
-N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, nosdirExists)(NimStringV2 dir_p0) {
-	NIM_BOOL result;
-	struct stat res_1;
-	NIM_BOOL T1_;
-	int T2_;
-	nimZeroMem((void*)(&res_1), sizeof(struct stat));
-	T1_ = (NIM_BOOL)0;
-	T2_ = (int)0;
-	T2_ = stat(nimToCStringConv(dir_p0), (&res_1));
-	T1_ = (((NI32)0) <= T2_);
-	if (!(T1_)) goto LA3_;
-	T1_ = S_ISDIR(res_1.st_mode);
 LA3_: ;
 	result = T1_;
 	return result;

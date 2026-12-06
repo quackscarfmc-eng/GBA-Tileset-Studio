@@ -42,7 +42,7 @@ static N_INLINE(void, nimCopyMem)(void* dest_p0, void* source_p1, NI size_p2);
 N_LIB_PRIVATE N_NOINLINE(void, raiseRangeErrorI)(NI64 i_p0, NI64 a_p1, NI64 b_p2);
 N_LIB_PRIVATE N_NOINLINE(void, raiseOverflow)(void);
 N_LIB_PRIVATE N_NIMCALL(void, prepareAdd)(NimStringV2* s_p0, NI addLen_p1);
-N_LIB_PRIVATE N_NIMCALL(void, addQuoted__OOZthird95partyZnimpngZnim807871_u9884)(NimStringV2* s_p0, NIM_CHAR x_p1);
+N_LIB_PRIVATE N_NIMCALL(void, addQuoted__OOZthird95partyZnimpngZnim807871_u9888)(NimStringV2* s_p0, NIM_CHAR x_p1);
 static const struct {
   NI cap; NIM_CHAR data[1+1];
 } TM__US7tUPSVHwyWbwv9cB5DrpQ_2 = { 1 | NIM_STRLIT_FLAG, "(" };
@@ -104,7 +104,7 @@ static N_INLINE(void, appendString)(NimStringV2* dest_p0, NimStringV2 src_p1) {
 LA3_: ;
 	}BeforeRet_: ;
 }
-N_LIB_PRIVATE N_NIMCALL(NimStringV2, dollar___OOZthird95partyZnimpngZnim807871_u9858)(tyObject_RGBA8__s9crLTWzW13ePCAAGGONVGg x_p0) {
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, dollar___OOZthird95partyZnimpngZnim807871_u9862)(tyObject_RGBA8__s9crLTWzW13ePCAAGGONVGg x_p0) {
 	NimStringV2 result;
 	NI countX60gensym303__1;
 	result = TM__US7tUPSVHwyWbwv9cB5DrpQ_3;
@@ -122,7 +122,7 @@ appendString((&result), TM__US7tUPSVHwyWbwv9cB5DrpQ_8);
 		prepareAdd((&result), 2);
 appendString((&result), TM__US7tUPSVHwyWbwv9cB5DrpQ_10);
 		countX60gensym303__1 += ((NI)1);
-		addQuoted__OOZthird95partyZnimpngZnim807871_u9884((&result), x_p0.r);
+		addQuoted__OOZthird95partyZnimpngZnim807871_u9888((&result), x_p0.r);
 	}
 LA3_: ;
 	{
@@ -138,7 +138,7 @@ appendString((&result), TM__US7tUPSVHwyWbwv9cB5DrpQ_13);
 		prepareAdd((&result), 2);
 appendString((&result), TM__US7tUPSVHwyWbwv9cB5DrpQ_14);
 		countX60gensym303__1 += ((NI)1);
-		addQuoted__OOZthird95partyZnimpngZnim807871_u9884((&result), x_p0.g);
+		addQuoted__OOZthird95partyZnimpngZnim807871_u9888((&result), x_p0.g);
 	}
 LA11_: ;
 	{
@@ -154,7 +154,7 @@ appendString((&result), TM__US7tUPSVHwyWbwv9cB5DrpQ_17);
 		prepareAdd((&result), 2);
 appendString((&result), TM__US7tUPSVHwyWbwv9cB5DrpQ_18);
 		countX60gensym303__1 += ((NI)1);
-		addQuoted__OOZthird95partyZnimpngZnim807871_u9884((&result), x_p0.b);
+		addQuoted__OOZthird95partyZnimpngZnim807871_u9888((&result), x_p0.b);
 	}
 LA19_: ;
 	{
@@ -170,7 +170,7 @@ appendString((&result), TM__US7tUPSVHwyWbwv9cB5DrpQ_21);
 		prepareAdd((&result), 2);
 appendString((&result), TM__US7tUPSVHwyWbwv9cB5DrpQ_22);
 		countX60gensym303__1 += ((NI)1);
-		addQuoted__OOZthird95partyZnimpngZnim807871_u9884((&result), x_p0.a);
+		addQuoted__OOZthird95partyZnimpngZnim807871_u9888((&result), x_p0.a);
 	}
 LA27_: ;
 	prepareAdd((&result), 1);

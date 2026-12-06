@@ -36,6 +36,9 @@ typedef struct tySequence__tOA79bxiscTK1JAqoS4gfYg tySequence__tOA79bxiscTK1JAqo
 typedef struct tySequence__tOA79bxiscTK1JAqoS4gfYg_Content tySequence__tOA79bxiscTK1JAqoS4gfYg_Content;
 typedef struct tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA;
 typedef struct tyObject_NimRawSeq__DvuzKbb5bGaYxn9a3nh9a9a9aw tyObject_NimRawSeq__DvuzKbb5bGaYxn9a3nh9a9a9aw;
+typedef struct TNimType TNimType;
+typedef struct TNimNode TNimNode;
+typedef struct TNimTypeV2 TNimTypeV2;
 struct tySequence__hZKRJWzbhQoARX48AAni3Q {
   NI len; tySequence__hZKRJWzbhQoARX48AAni3Q_Content* p;
 };
@@ -98,6 +101,42 @@ struct tyObject_NimRawSeq__DvuzKbb5bGaYxn9a3nh9a9a9aw {
 	void* p;
 };
 typedef NU8 tySet_tyChar__nmiMWKVIe46vacnhAFrQvw[32];
+typedef NU8 tyEnum_TNimKind__Ik9cWhWRwFU2tSsQTaYMaGQ;
+typedef NU8 tySet_tyEnum_TNimTypeFlag__w9bDHiCkl23roiIHpMGvWgQ;
+typedef N_NIMCALL_PTR(void, tyProc__ojoeKfW4VYIm36I9cpDTQIg) (void* p_p0, NI op_p1);
+typedef N_NIMCALL_PTR(void*, tyProc__WSm2xU5ARYv9aAR4l0z9c9auQ) (void* p_p0);
+struct TNimType {
+	NI size;
+	NI align;
+	tyEnum_TNimKind__Ik9cWhWRwFU2tSsQTaYMaGQ kind;
+	tySet_tyEnum_TNimTypeFlag__w9bDHiCkl23roiIHpMGvWgQ flags;
+	TNimType* base;
+	TNimNode* node;
+	void* finalizer;
+	tyProc__ojoeKfW4VYIm36I9cpDTQIg marker;
+	tyProc__WSm2xU5ARYv9aAR4l0z9c9auQ deepcopy;
+	void* typeInfoV2;
+};
+typedef NU8 tyEnum_TNimNodeKind__TvuFvWdqKuY8qIbOFSZJ9bQ;
+struct TNimNode {
+	tyEnum_TNimNodeKind__TvuFvWdqKuY8qIbOFSZJ9bQ kind;
+	NI offset;
+	TNimType* typ;
+	NCSTRING name;
+	NI len;
+	TNimNode** sons;
+};
+struct TNimTypeV2 {
+	void* destructor;
+	NI size;
+	NI16 align;
+	NI16 depth;
+	NU32* display;
+	void* traceImpl;
+	void* typeInfoV1;
+	NI flags;
+	void* vTable[SEQ_DECL_SIZE];
+};
 typedef NU8 tyEnum_ToolKind__Pt9bgJQBokDN0ep89avzBSNQ;
 typedef NU8 tyEnum_BlockLayerKind__r9apoxxQjY9baRXXhcTdLeNQ;
 struct tySequence__hZKRJWzbhQoARX48AAni3Q_Content { NI cap; tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ data[SEQ_DECL_SIZE]; };
@@ -125,7 +164,7 @@ static N_INLINE(NI, ceilDiv__gtsZtypes_u60)(NI a_p0, NI b_p1);
 N_LIB_PRIVATE N_NOINLINE(void, raiseDivByZero)(void);
 static N_INLINE(NIM_BOOL, nimDivInt)(NI a_p0, NI b_p1, NI* res_p2);
 N_LIB_PRIVATE N_NIMCALL(void, setLen__gtsZcolor_u219)(tySequence__hZKRJWzbhQoARX48AAni3Q* s_p0, NI newlen_p1);
-N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZsheet_u178)(tySequence__YxAWuN8wdEQdvH5jY6Wr8g dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZsheet_u261)(tySequence__YxAWuN8wdEQdvH5jY6Wr8g dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZcolor_u178)(tySequence__tOA79bxiscTK1JAqoS4gfYg dest_p0);
 static N_INLINE(NIM_BOOL, sameSeqPayload)(void* x_p0, void* y_p1);
 N_LIB_PRIVATE N_NIMCALL(NimStringV2, nsuToLowerAsciiStr)(NimStringV2 s_p0);
@@ -139,19 +178,25 @@ N_LIB_PRIVATE N_NIMCALL(void, eqsink___system_u2714)(NimStringV2* dest_p0, NimSt
 static N_INLINE(void, eqdestroy___system_u281)(NimStringV2 x_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___system_u2705)(NimStringV2* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(NimStringV2, eqdup___system_u2711)(NimStringV2 src_p0);
+N_LIB_PRIVATE N_NIMCALL(tySequence__6H5Oh5UUvVCLiakt9aTwtUQ, eqdup___pureZtimes_u2637)(tySequence__6H5Oh5UUvVCLiakt9aTwtUQ src_p0);
 N_LIB_PRIVATE N_NIMCALL(tySequence__hZKRJWzbhQoARX48AAni3Q, eqdup___gtsZcolor_u205)(tySequence__hZKRJWzbhQoARX48AAni3Q src_p0);
 N_LIB_PRIVATE N_NIMCALL(tySequence__qwqHTkRvwhrRyENtudHQ7g, eqdup___gtsZcolor_u309)(tySequence__qwqHTkRvwhrRyENtudHQ7g src_p0);
 N_LIB_PRIVATE N_NIMCALL(void, setLen__gtsZcolor_u323)(tySequence__qwqHTkRvwhrRyENtudHQ7g* s_p0, NI newlen_p1);
 N_LIB_PRIVATE N_NIMCALL(void, eqcopy___system_u2708)(NimStringV2* dest_p0, NimStringV2 src_p1);
 N_LIB_PRIVATE N_NIMCALL(void, eqcopy___pureZtimes_u2634)(tySequence__6H5Oh5UUvVCLiakt9aTwtUQ* dest_p0, tySequence__6H5Oh5UUvVCLiakt9aTwtUQ src_p1);
 N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZcolor_u202)(tySequence__hZKRJWzbhQoARX48AAni3Q* dest_p0, tySequence__hZKRJWzbhQoARX48AAni3Q src_p1);
-N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZsheet_u181)(tySequence__YxAWuN8wdEQdvH5jY6Wr8g* dest_p0, tySequence__YxAWuN8wdEQdvH5jY6Wr8g src_p1);
+N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZsheet_u264)(tySequence__YxAWuN8wdEQdvH5jY6Wr8g* dest_p0, tySequence__YxAWuN8wdEQdvH5jY6Wr8g src_p1);
 N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZcolor_u181)(tySequence__tOA79bxiscTK1JAqoS4gfYg* dest_p0, tySequence__tOA79bxiscTK1JAqoS4gfYg src_p1);
-N_LIB_PRIVATE N_NIMCALL(void, setLen__gtsZcolor_u407)(tySequence__tOA79bxiscTK1JAqoS4gfYg* s_p0, NI newlen_p1);
+N_LIB_PRIVATE N_NIMCALL(void, setLen__gtsZcolor_u406)(tySequence__tOA79bxiscTK1JAqoS4gfYg* s_p0, NI newlen_p1);
 N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZcolor_u306)(tySequence__qwqHTkRvwhrRyENtudHQ7g* dest_p0, tySequence__qwqHTkRvwhrRyENtudHQ7g src_p1);
-N_LIB_PRIVATE N_NIMCALL(tySequence__6H5Oh5UUvVCLiakt9aTwtUQ, eqdup___pureZtimes_u2637)(tySequence__6H5Oh5UUvVCLiakt9aTwtUQ src_p0);
-N_LIB_PRIVATE N_NIMCALL(tySequence__YxAWuN8wdEQdvH5jY6Wr8g, eqdup___gtsZsheet_u184)(tySequence__YxAWuN8wdEQdvH5jY6Wr8g src_p0);
+N_LIB_PRIVATE N_NIMCALL(tySequence__YxAWuN8wdEQdvH5jY6Wr8g, eqdup___gtsZsheet_u267)(tySequence__YxAWuN8wdEQdvH5jY6Wr8g src_p0);
 N_LIB_PRIVATE N_NIMCALL(tySequence__tOA79bxiscTK1JAqoS4gfYg, eqdup___gtsZcolor_u184)(tySequence__tOA79bxiscTK1JAqoS4gfYg src_p0);
+N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__gtsZtypes_u216)(void* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZtypes_u86)(tyObject_Block__szmN84Xcy089aHfGa8Na4hg* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__gtsZtypes_u218)(void* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZcolor_u450)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__gtsZtypes_u220)(void* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZsheet_u5882)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* dest_p0);
 static const struct {
   NI cap; NIM_CHAR data[6+1];
 } TM__9bqCbCFyEgqo8UmSZ27haSg_2 = { 6 | NIM_STRLIT_FLAG, "BLOCK_" };
@@ -180,26 +225,43 @@ static const struct {
   NI cap; NIM_CHAR data[14+1];
 } TM__9bqCbCFyEgqo8UmSZ27haSg_15 = { 14 | NIM_STRLIT_FLAG, "custom_tileset" };
 static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_16 = {14, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_15};
+N_LIB_PRIVATE TNimType NTItilesheet__bziuSgjJME9aF3xegKjmBkQ_;
+extern TNimType NTIstring__77mFvmsOLKik79ci2hXkHEg_;
+extern TNimType NTIint__rR5Bzr1D5krxoo1NcNyeMA_;
+N_LIB_PRIVATE TNimType NTIgbacolor__0tebAZ5AFbd404Xeque0GQ_;
+N_LIB_PRIVATE TNimTypeV2 NTIv2__0tebAZ5AFbd404Xeque0GQ_;
+N_LIB_PRIVATE TNimType NTIseqLgbacolorT__hZKRJWzbhQoARX48AAni3Q_;
+N_LIB_PRIVATE TNimType NTIblock__szmN84Xcy089aHfGa8Na4hg_;
+extern TNimType NTIbool__VaVACK0bpYmqIQ0mKcHfQQ_;
+extern TNimType NTIuint56__k3HXouOuhqAKq0dx450lXQ_;
+N_LIB_PRIVATE TNimType NTIseqLuint56T__6H5Oh5UUvVCLiakt9aTwtUQ_;
+N_LIB_PRIVATE TNimTypeV2 NTIv2__szmN84Xcy089aHfGa8Na4hg_;
+N_LIB_PRIVATE TNimType NTIseqLblockT__YxAWuN8wdEQdvH5jY6Wr8g_;
+N_LIB_PRIVATE TNimType NTIcolorgroup__iTkcBOgqHL7wSh5p7dI9c9aA_;
+N_LIB_PRIVATE TNimType NTIseqLintT__qwqHTkRvwhrRyENtudHQ7g_;
+N_LIB_PRIVATE TNimTypeV2 NTIv2__iTkcBOgqHL7wSh5p7dI9c9aA_;
+N_LIB_PRIVATE TNimType NTIseqLcolorgroupT__tOA79bxiscTK1JAqoS4gfYg_;
+N_LIB_PRIVATE TNimTypeV2 NTIv2__bziuSgjJME9aF3xegKjmBkQ_;
 static const struct {
   NI cap; NIM_CHAR data[6+1];
-} TM__9bqCbCFyEgqo8UmSZ27haSg_17 = { 6 | NIM_STRLIT_FLAG, "pencil" };
-static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_18 = {6, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_17};
+} TM__9bqCbCFyEgqo8UmSZ27haSg_25 = { 6 | NIM_STRLIT_FLAG, "pencil" };
+static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_26 = {6, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_25};
 static const struct {
   NI cap; NIM_CHAR data[6+1];
-} TM__9bqCbCFyEgqo8UmSZ27haSg_19 = { 6 | NIM_STRLIT_FLAG, "eraser" };
-static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_20 = {6, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_19};
+} TM__9bqCbCFyEgqo8UmSZ27haSg_27 = { 6 | NIM_STRLIT_FLAG, "eraser" };
+static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_28 = {6, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_27};
 static const struct {
   NI cap; NIM_CHAR data[6+1];
-} TM__9bqCbCFyEgqo8UmSZ27haSg_21 = { 6 | NIM_STRLIT_FLAG, "picker" };
-static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_22 = {6, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_21};
+} TM__9bqCbCFyEgqo8UmSZ27haSg_29 = { 6 | NIM_STRLIT_FLAG, "picker" };
+static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_30 = {6, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_29};
 static const struct {
   NI cap; NIM_CHAR data[4+1];
-} TM__9bqCbCFyEgqo8UmSZ27haSg_23 = { 4 | NIM_STRLIT_FLAG, "fill" };
-static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_24 = {4, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_23};
+} TM__9bqCbCFyEgqo8UmSZ27haSg_31 = { 4 | NIM_STRLIT_FLAG, "fill" };
+static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_32 = {4, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_31};
 static const struct {
   NI cap; NIM_CHAR data[0+1];
-} TM__9bqCbCFyEgqo8UmSZ27haSg_25 = { 0 | NIM_STRLIT_FLAG, "" };
-static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_26 = {0, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_25};
+} TM__9bqCbCFyEgqo8UmSZ27haSg_33 = { 0 | NIM_STRLIT_FLAG, "" };
+static const NimStringV2 TM__9bqCbCFyEgqo8UmSZ27haSg_34 = {0, (NimStrPayload*)&TM__9bqCbCFyEgqo8UmSZ27haSg_33};
 N_LIB_PRIVATE NIM_CONST tyArray__ngz59blFOmcwYt6D8t9aPnzw QuadOffsets__gtsZtypes_u59 = {{((NI)0),
 ((NI)0)}
 ,
@@ -214,6 +276,14 @@ N_LIB_PRIVATE NIM_CONST tyArray__ngz59blFOmcwYt6D8t9aPnzw QuadOffsets__gtsZtypes
 }
 ;
 extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
+static NIM_CONST NU32 TM__9bqCbCFyEgqo8UmSZ27haSg_19[1] = {3617259776};
+N_LIB_PRIVATE TNimTypeV2 NTIv2__0tebAZ5AFbd404Xeque0GQ_ = {.destructor = (void*)NIM_NIL, .size = sizeof(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ), .align = (NI16) NIM_ALIGNOF(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ), .depth = 0, .display = TM__9bqCbCFyEgqo8UmSZ27haSg_19, .traceImpl = (void*)NIM_NIL, .flags = 1};
+static NIM_CONST NU32 TM__9bqCbCFyEgqo8UmSZ27haSg_21[1] = {965604096};
+N_LIB_PRIVATE TNimTypeV2 NTIv2__szmN84Xcy089aHfGa8Na4hg_ = {.destructor = (void*)rttiDestroy__gtsZtypes_u216, .size = sizeof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg), .align = (NI16) NIM_ALIGNOF(tyObject_Block__szmN84Xcy089aHfGa8Na4hg), .depth = 0, .display = TM__9bqCbCFyEgqo8UmSZ27haSg_21, .traceImpl = (void*)NIM_NIL, .flags = 1};
+static NIM_CONST NU32 TM__9bqCbCFyEgqo8UmSZ27haSg_23[1] = {958137344};
+N_LIB_PRIVATE TNimTypeV2 NTIv2__iTkcBOgqHL7wSh5p7dI9c9aA_ = {.destructor = (void*)rttiDestroy__gtsZtypes_u218, .size = sizeof(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA), .align = (NI16) NIM_ALIGNOF(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA), .depth = 0, .display = TM__9bqCbCFyEgqo8UmSZ27haSg_23, .traceImpl = (void*)NIM_NIL, .flags = 1};
+static NIM_CONST NU32 TM__9bqCbCFyEgqo8UmSZ27haSg_24[1] = {950946304};
+N_LIB_PRIVATE TNimTypeV2 NTIv2__bziuSgjJME9aF3xegKjmBkQ_ = {.destructor = (void*)rttiDestroy__gtsZtypes_u220, .size = sizeof(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ), .align = (NI16) NIM_ALIGNOF(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ), .depth = 0, .display = TM__9bqCbCFyEgqo8UmSZ27haSg_24, .traceImpl = (void*)NIM_NIL, .flags = 1};
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZcolor_u199)(tySequence__hZKRJWzbhQoARX48AAni3Q dest_p0) {
 	if (dest_p0.p && !(dest_p0.p->cap & NIM_STRLIT_FLAG)) {
  alignedDealloc(dest_p0.p, NIM_ALIGNOF(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ));
@@ -456,12 +526,12 @@ N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZcolor_u178)(tySequence__tOA79bxisc
  alignedDealloc(dest_p0.p, NIM_ALIGNOF(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA));
 }
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZdemo_u692)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* dest_p0) {
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZsheet_u5882)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* dest_p0) {
 	if ((*dest_p0).name.p && !((*dest_p0).name.p->cap & NIM_STRLIT_FLAG)) {
  deallocShared((*dest_p0).name.p);
 }
 	eqdestroy___gtsZcolor_u199((*dest_p0).palette);
-	eqdestroy___gtsZsheet_u178((*dest_p0).blocks);
+	eqdestroy___gtsZsheet_u261((*dest_p0).blocks);
 	eqdestroy___gtsZcolor_u178((*dest_p0).groups);
 }
 static N_INLINE(NIM_BOOL, sameSeqPayload)(void* x_p0, void* y_p1) {
@@ -496,25 +566,7 @@ LA4_: ;
 	}
 	}BeforeRet_: ;
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqsink___gtsZcolor_u187)(tySequence__tOA79bxiscTK1JAqoS4gfYg* dest_p0, tySequence__tOA79bxiscTK1JAqoS4gfYg src_p1) {
-	if ((*dest_p0).p != src_p1.p) {	eqdestroy___gtsZcolor_u178((*dest_p0));
-	}
-(*dest_p0).len = src_p1.len; (*dest_p0).p = src_p1.p;
-}
-N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___gtsZcolor_u448)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* dest_p0) {
-	(*dest_p0).id = 0;
-	(*dest_p0).name.len = 0; (*dest_p0).name.p = NIM_NIL;
-	(*dest_p0).palette.len = 0; (*dest_p0).palette.p = NIM_NIL;
-	(*dest_p0).blockIds.len = 0; (*dest_p0).blockIds.p = NIM_NIL;
-}
-N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZcolor_u451)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* dest_p0) {
-	if ((*dest_p0).name.p && !((*dest_p0).name.p->cap & NIM_STRLIT_FLAG)) {
- deallocShared((*dest_p0).name.p);
-}
-	eqdestroy___gtsZcolor_u199((*dest_p0).palette);
-	eqdestroy___gtsZcolor_u303((*dest_p0).blockIds);
-}
-N_LIB_PRIVATE N_NIMCALL(void, eqsink___gtsZdemo_u701)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* dest_p0, tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* src_p1) {
+N_LIB_PRIVATE N_NIMCALL(void, eqsink___gtsZsheet_u5891)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* dest_p0, tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* src_p1) {
 	if ((*dest_p0).name.p != (*src_p1).name.p) {	if ((*dest_p0).name.p && !((*dest_p0).name.p->cap & NIM_STRLIT_FLAG)) {
  deallocShared((*dest_p0).name.p);
 }
@@ -525,20 +577,30 @@ N_LIB_PRIVATE N_NIMCALL(void, eqsink___gtsZdemo_u701)(tyObject_Tilesheet__bziuSg
 	if ((*dest_p0).palette.p != (*src_p1).palette.p) {	eqdestroy___gtsZcolor_u199((*dest_p0).palette);
 	}
 (*dest_p0).palette.len = (*src_p1).palette.len; (*dest_p0).palette.p = (*src_p1).palette.p;
-	if ((*dest_p0).blocks.p != (*src_p1).blocks.p) {	eqdestroy___gtsZsheet_u178((*dest_p0).blocks);
+	if ((*dest_p0).blocks.p != (*src_p1).blocks.p) {	eqdestroy___gtsZsheet_u261((*dest_p0).blocks);
 	}
 (*dest_p0).blocks.len = (*src_p1).blocks.len; (*dest_p0).blocks.p = (*src_p1).blocks.p;
 	if ((*dest_p0).groups.p != (*src_p1).groups.p) {	eqdestroy___gtsZcolor_u178((*dest_p0).groups);
 	}
 (*dest_p0).groups.len = (*src_p1).groups.len; (*dest_p0).groups.p = (*src_p1).groups.p;
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___gtsZdemo_u689)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* dest_p0) {
+N_LIB_PRIVATE N_NIMCALL(void, eqsink___gtsZcolor_u187)(tySequence__tOA79bxiscTK1JAqoS4gfYg* dest_p0, tySequence__tOA79bxiscTK1JAqoS4gfYg src_p1) {
+	if ((*dest_p0).p != src_p1.p) {	eqdestroy___gtsZcolor_u178((*dest_p0));
+	}
+(*dest_p0).len = src_p1.len; (*dest_p0).p = src_p1.p;
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___gtsZcolor_u447)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* dest_p0) {
+	(*dest_p0).id = 0;
 	(*dest_p0).name.len = 0; (*dest_p0).name.p = NIM_NIL;
-	(*dest_p0).columns = 0;
-	(*dest_p0).rows = 0;
 	(*dest_p0).palette.len = 0; (*dest_p0).palette.p = NIM_NIL;
-	(*dest_p0).blocks.len = 0; (*dest_p0).blocks.p = NIM_NIL;
-	(*dest_p0).groups.len = 0; (*dest_p0).groups.p = NIM_NIL;
+	(*dest_p0).blockIds.len = 0; (*dest_p0).blockIds.p = NIM_NIL;
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZcolor_u450)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* dest_p0) {
+	if ((*dest_p0).name.p && !((*dest_p0).name.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared((*dest_p0).name.p);
+}
+	eqdestroy___gtsZcolor_u199((*dest_p0).palette);
+	eqdestroy___gtsZcolor_u303((*dest_p0).blockIds);
 }
 static N_INLINE(void, nimAddCharV1)(NimStringV2* s_p0, NIM_CHAR c_p1) {
 	NI TM__9bqCbCFyEgqo8UmSZ27haSg_11;
@@ -633,6 +695,20 @@ LA15_: ;
 	}BeforeRet_: ;
 	return result;
 }
+N_LIB_PRIVATE N_NIMCALL(void, eqdup___gtsZtypes_u92)(tyObject_Block__szmN84Xcy089aHfGa8Na4hg* src_p0, tyObject_Block__szmN84Xcy089aHfGa8Na4hg* Result) {
+	nimZeroMem((void*)Result, sizeof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg));
+	(*Result).id = (*src_p0).id;
+	(*Result).label = eqdup___system_u2711((*src_p0).label);
+	(*Result).behavior = eqdup___system_u2711((*src_p0).behavior);
+	(*Result).layerType = (*src_p0).layerType;
+	(*Result).encounter = (*src_p0).encounter;
+	(*Result).terrain = (*src_p0).terrain;
+	(*Result).priority = (*src_p0).priority;
+	(*Result).background = (*src_p0).background;
+	(*Result).bottom = eqdup___pureZtimes_u2637((*src_p0).bottom);
+	(*Result).top = eqdup___pureZtimes_u2637((*src_p0).top);
+	(*Result).palette = (*src_p0).palette;
+}
 N_LIB_PRIVATE N_NIMCALL(tySequence__qwqHTkRvwhrRyENtudHQ7g, eqdup___gtsZcolor_u309)(tySequence__qwqHTkRvwhrRyENtudHQ7g src_p0) {
 	tySequence__qwqHTkRvwhrRyENtudHQ7g result;
 	NI T1_;
@@ -652,14 +728,42 @@ N_LIB_PRIVATE N_NIMCALL(tySequence__qwqHTkRvwhrRyENtudHQ7g, eqdup___gtsZcolor_u3
 	}
 	return result;
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqdup___gtsZcolor_u457)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* src_p0, tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* Result) {
+N_LIB_PRIVATE N_NIMCALL(void, eqdup___gtsZcolor_u456)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* src_p0, tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* Result) {
 	nimZeroMem((void*)Result, sizeof(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA));
 	(*Result).id = (*src_p0).id;
 	(*Result).name = eqdup___system_u2711((*src_p0).name);
 	(*Result).palette = eqdup___gtsZcolor_u205((*src_p0).palette);
 	(*Result).blockIds = eqdup___gtsZcolor_u309((*src_p0).blockIds);
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqsink___gtsZcolor_u460)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* dest_p0, tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* src_p1) {
+N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___gtsZcolor_u300)(tySequence__qwqHTkRvwhrRyENtudHQ7g* dest_p0) {
+	(*dest_p0).len = 0; (*dest_p0).p = NIM_NIL;
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZcolor_u306)(tySequence__qwqHTkRvwhrRyENtudHQ7g* dest_p0, tySequence__qwqHTkRvwhrRyENtudHQ7g src_p1) {
+	NI T6_;
+	NI colontmp_;
+{	{
+		NIM_BOOL T3_;
+		T3_ = (NIM_BOOL)0;
+		T3_ = sameSeqPayload(dest_p0, (&src_p1));
+		if (!T3_) goto LA4_;
+		goto BeforeRet_;
+	}
+LA4_: ;
+	T6_ = src_p1.len;
+	setLen__gtsZcolor_u323((&(*dest_p0)), T6_);
+	colontmp_ = ((NI)0);
+	{
+		while (1) {
+			NI T9_;
+			T9_ = (*dest_p0).len;
+			if (!(colontmp_ < T9_)) goto LA8;
+			(*dest_p0).p->data[colontmp_] = src_p1.p->data[colontmp_];
+			colontmp_ += ((NI)1);
+		} LA8: ;
+	}
+	}BeforeRet_: ;
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqsink___gtsZcolor_u459)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* dest_p0, tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* src_p1) {
 	(*dest_p0).id = (*src_p1).id;
 	if ((*dest_p0).name.p != (*src_p1).name.p) {	if ((*dest_p0).name.p && !((*dest_p0).name.p->cap & NIM_STRLIT_FLAG)) {
  deallocShared((*dest_p0).name.p);
@@ -691,31 +795,6 @@ N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___gtsZcolor_u12)(tyObject_GbaColor__0te
 	(*dest_p0).g = 0;
 	(*dest_p0).b = 0;
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZcolor_u306)(tySequence__qwqHTkRvwhrRyENtudHQ7g* dest_p0, tySequence__qwqHTkRvwhrRyENtudHQ7g src_p1) {
-	NI T6_;
-	NI colontmp_;
-{	{
-		NIM_BOOL T3_;
-		T3_ = (NIM_BOOL)0;
-		T3_ = sameSeqPayload(dest_p0, (&src_p1));
-		if (!T3_) goto LA4_;
-		goto BeforeRet_;
-	}
-LA4_: ;
-	T6_ = src_p1.len;
-	setLen__gtsZcolor_u323((&(*dest_p0)), T6_);
-	colontmp_ = ((NI)0);
-	{
-		while (1) {
-			NI T9_;
-			T9_ = (*dest_p0).len;
-			if (!(colontmp_ < T9_)) goto LA8;
-			(*dest_p0).p->data[colontmp_] = src_p1.p->data[colontmp_];
-			colontmp_ += ((NI)1);
-		} LA8: ;
-	}
-	}BeforeRet_: ;
-}
 N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZcolor_u181)(tySequence__tOA79bxiscTK1JAqoS4gfYg* dest_p0, tySequence__tOA79bxiscTK1JAqoS4gfYg src_p1) {
 	NI T6_;
 	NI colontmp_;
@@ -728,7 +807,7 @@ N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZcolor_u181)(tySequence__tOA79bxiscTK1
 	}
 LA4_: ;
 	T6_ = src_p1.len;
-	setLen__gtsZcolor_u407((&(*dest_p0)), T6_);
+	setLen__gtsZcolor_u406((&(*dest_p0)), T6_);
 	colontmp_ = ((NI)0);
 	{
 		while (1) {
@@ -744,29 +823,29 @@ LA4_: ;
 	}
 	}BeforeRet_: ;
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZdemo_u695)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* dest_p0, tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* src_p1) {
+N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZsheet_u5885)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* dest_p0, tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* src_p1) {
 	eqcopy___system_u2708((&(*dest_p0).name), (*src_p1).name);
 	(*dest_p0).columns = (*src_p1).columns;
 	(*dest_p0).rows = (*src_p1).rows;
 	eqcopy___gtsZcolor_u202((&(*dest_p0).palette), (*src_p1).palette);
-	eqcopy___gtsZsheet_u181((&(*dest_p0).blocks), (*src_p1).blocks);
+	eqcopy___gtsZsheet_u264((&(*dest_p0).blocks), (*src_p1).blocks);
 	eqcopy___gtsZcolor_u181((&(*dest_p0).groups), (*src_p1).groups);
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqdup___gtsZtypes_u92)(tyObject_Block__szmN84Xcy089aHfGa8Na4hg* src_p0, tyObject_Block__szmN84Xcy089aHfGa8Na4hg* Result) {
-	nimZeroMem((void*)Result, sizeof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg));
-	(*Result).id = (*src_p0).id;
-	(*Result).label = eqdup___system_u2711((*src_p0).label);
-	(*Result).behavior = eqdup___system_u2711((*src_p0).behavior);
-	(*Result).layerType = (*src_p0).layerType;
-	(*Result).encounter = (*src_p0).encounter;
-	(*Result).terrain = (*src_p0).terrain;
-	(*Result).priority = (*src_p0).priority;
-	(*Result).background = (*src_p0).background;
-	(*Result).bottom = eqdup___pureZtimes_u2637((*src_p0).bottom);
-	(*Result).top = eqdup___pureZtimes_u2637((*src_p0).top);
-	(*Result).palette = (*src_p0).palette;
+N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___gtsZsheet_u5879)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* dest_p0) {
+	(*dest_p0).name.len = 0; (*dest_p0).name.p = NIM_NIL;
+	(*dest_p0).columns = 0;
+	(*dest_p0).rows = 0;
+	(*dest_p0).palette.len = 0; (*dest_p0).palette.p = NIM_NIL;
+	(*dest_p0).blocks.len = 0; (*dest_p0).blocks.p = NIM_NIL;
+	(*dest_p0).groups.len = 0; (*dest_p0).groups.p = NIM_NIL;
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___gtsZcolor_u300)(tySequence__qwqHTkRvwhrRyENtudHQ7g* dest_p0) {
+N_LIB_PRIVATE N_NIMCALL(void, eqcopy___gtsZcolor_u453)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* dest_p0, tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* src_p1) {
+	(*dest_p0).id = (*src_p1).id;
+	eqcopy___system_u2708((&(*dest_p0).name), (*src_p1).name);
+	eqcopy___gtsZcolor_u202((&(*dest_p0).palette), (*src_p1).palette);
+	eqcopy___gtsZcolor_u306((&(*dest_p0).blockIds), (*src_p1).blockIds);
+}
+N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___gtsZcolor_u175)(tySequence__tOA79bxiscTK1JAqoS4gfYg* dest_p0) {
 	(*dest_p0).len = 0; (*dest_p0).p = NIM_NIL;
 }
 N_LIB_PRIVATE N_NIMCALL(tySequence__tOA79bxiscTK1JAqoS4gfYg, eqdup___gtsZcolor_u184)(tySequence__tOA79bxiscTK1JAqoS4gfYg src_p0) {
@@ -775,7 +854,7 @@ N_LIB_PRIVATE N_NIMCALL(tySequence__tOA79bxiscTK1JAqoS4gfYg, eqdup___gtsZcolor_u
 	NI colontmp_;
 	result.len = 0; result.p = NIM_NIL;
 	T1_ = src_p0.len;
-	setLen__gtsZcolor_u407((&result), T1_);
+	setLen__gtsZcolor_u406((&result), T1_);
 	colontmp_ = ((NI)0);
 	{
 		while (1) {
@@ -791,41 +870,50 @@ N_LIB_PRIVATE N_NIMCALL(tySequence__tOA79bxiscTK1JAqoS4gfYg, eqdup___gtsZcolor_u
 	}
 	return result;
 }
-N_LIB_PRIVATE N_NIMCALL(void, eqdup___gtsZdemo_u698)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* src_p0, tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* Result) {
+N_LIB_PRIVATE N_NIMCALL(void, eqdup___gtsZsheet_u5888)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* src_p0, tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* Result) {
 	nimZeroMem((void*)Result, sizeof(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ));
 	(*Result).name = eqdup___system_u2711((*src_p0).name);
 	(*Result).columns = (*src_p0).columns;
 	(*Result).rows = (*src_p0).rows;
 	(*Result).palette = eqdup___gtsZcolor_u205((*src_p0).palette);
-	(*Result).blocks = eqdup___gtsZsheet_u184((*src_p0).blocks);
+	(*Result).blocks = eqdup___gtsZsheet_u267((*src_p0).blocks);
 	(*Result).groups = eqdup___gtsZcolor_u184((*src_p0).groups);
+}
+N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__gtsZtypes_u216)(void* dest_p0) {
+	eqdestroy___gtsZtypes_u86(((tyObject_Block__szmN84Xcy089aHfGa8Na4hg*) (dest_p0)));
+}
+N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__gtsZtypes_u218)(void* dest_p0) {
+	eqdestroy___gtsZcolor_u450(((tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA*) (dest_p0)));
+}
+N_LIB_PRIVATE N_NIMCALL(void, rttiDestroy__gtsZtypes_u220)(void* dest_p0) {
+	eqdestroy___gtsZsheet_u5882(((tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ*) (dest_p0)));
 }
 N_LIB_PRIVATE N_NIMCALL(NimStringV2, dollar___gtsZtypes_u30)(tyEnum_ToolKind__Pt9bgJQBokDN0ep89avzBSNQ e_p0) {
 	NimStringV2 result;
 	switch (e_p0) {
 	case ((tyEnum_ToolKind__Pt9bgJQBokDN0ep89avzBSNQ)0):
 	{
-		result = TM__9bqCbCFyEgqo8UmSZ27haSg_18;
+		result = TM__9bqCbCFyEgqo8UmSZ27haSg_26;
 	}
 	break;
 	case ((tyEnum_ToolKind__Pt9bgJQBokDN0ep89avzBSNQ)1):
 	{
-		result = TM__9bqCbCFyEgqo8UmSZ27haSg_20;
+		result = TM__9bqCbCFyEgqo8UmSZ27haSg_28;
 	}
 	break;
 	case ((tyEnum_ToolKind__Pt9bgJQBokDN0ep89avzBSNQ)2):
 	{
-		result = TM__9bqCbCFyEgqo8UmSZ27haSg_22;
+		result = TM__9bqCbCFyEgqo8UmSZ27haSg_30;
 	}
 	break;
 	case ((tyEnum_ToolKind__Pt9bgJQBokDN0ep89avzBSNQ)3):
 	{
-		result = TM__9bqCbCFyEgqo8UmSZ27haSg_24;
+		result = TM__9bqCbCFyEgqo8UmSZ27haSg_32;
 	}
 	break;
 	default:
 	{
-		result = TM__9bqCbCFyEgqo8UmSZ27haSg_26;
+		result = TM__9bqCbCFyEgqo8UmSZ27haSg_34;
 	}
 	break;
 	}
@@ -844,3 +932,188 @@ LA3_: ;
 	}BeforeRet_: ;
 	return result;
 }
+N_LIB_PRIVATE N_NIMCALL(void, atmgtsatstypesdotnim_DatInit000)(void) {
+static TNimNode* TM__9bqCbCFyEgqo8UmSZ27haSg_17_6[6];
+static TNimNode* TM__9bqCbCFyEgqo8UmSZ27haSg_18_3[3];
+static TNimNode* TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[11];
+static TNimNode* TM__9bqCbCFyEgqo8UmSZ27haSg_22_4[4];
+static TNimNode TM__9bqCbCFyEgqo8UmSZ27haSg_0[28];
+NTItilesheet__bziuSgjJME9aF3xegKjmBkQ_.size = sizeof(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ);
+NTItilesheet__bziuSgjJME9aF3xegKjmBkQ_.align = NIM_ALIGNOF(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ);
+NTItilesheet__bziuSgjJME9aF3xegKjmBkQ_.kind = 18;
+NTItilesheet__bziuSgjJME9aF3xegKjmBkQ_.base = 0;
+NTItilesheet__bziuSgjJME9aF3xegKjmBkQ_.flags = 3;
+TM__9bqCbCFyEgqo8UmSZ27haSg_17_6[0] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[1];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[1].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[1].offset = offsetof(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ, name);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[1].typ = (&NTIstring__77mFvmsOLKik79ci2hXkHEg_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[1].name = "name";
+TM__9bqCbCFyEgqo8UmSZ27haSg_17_6[1] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[2];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[2].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[2].offset = offsetof(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ, columns);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[2].typ = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[2].name = "columns";
+TM__9bqCbCFyEgqo8UmSZ27haSg_17_6[2] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[3];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[3].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[3].offset = offsetof(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ, rows);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[3].typ = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[3].name = "rows";
+TM__9bqCbCFyEgqo8UmSZ27haSg_17_6[3] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[4];
+NTIgbacolor__0tebAZ5AFbd404Xeque0GQ_.size = sizeof(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ);
+NTIgbacolor__0tebAZ5AFbd404Xeque0GQ_.align = NIM_ALIGNOF(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ);
+NTIgbacolor__0tebAZ5AFbd404Xeque0GQ_.kind = 18;
+NTIgbacolor__0tebAZ5AFbd404Xeque0GQ_.base = 0;
+NTIgbacolor__0tebAZ5AFbd404Xeque0GQ_.flags = 3;
+TM__9bqCbCFyEgqo8UmSZ27haSg_18_3[0] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[6];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[6].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[6].offset = offsetof(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ, r);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[6].typ = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[6].name = "r";
+TM__9bqCbCFyEgqo8UmSZ27haSg_18_3[1] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[7];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[7].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[7].offset = offsetof(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ, g);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[7].typ = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[7].name = "g";
+TM__9bqCbCFyEgqo8UmSZ27haSg_18_3[2] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[8];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[8].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[8].offset = offsetof(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ, b);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[8].typ = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[8].name = "b";
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[5].len = 3; TM__9bqCbCFyEgqo8UmSZ27haSg_0[5].kind = 2; TM__9bqCbCFyEgqo8UmSZ27haSg_0[5].sons = &TM__9bqCbCFyEgqo8UmSZ27haSg_18_3[0];
+NTIgbacolor__0tebAZ5AFbd404Xeque0GQ_.node = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[5];
+(&NTIv2__0tebAZ5AFbd404Xeque0GQ_)->typeInfoV1 = (void*)&NTIgbacolor__0tebAZ5AFbd404Xeque0GQ_; NTIgbacolor__0tebAZ5AFbd404Xeque0GQ_.typeInfoV2 = (void*)(&NTIv2__0tebAZ5AFbd404Xeque0GQ_);
+NTIseqLgbacolorT__hZKRJWzbhQoARX48AAni3Q_.size = sizeof(tySequence__hZKRJWzbhQoARX48AAni3Q);
+NTIseqLgbacolorT__hZKRJWzbhQoARX48AAni3Q_.align = NIM_ALIGNOF(tySequence__hZKRJWzbhQoARX48AAni3Q);
+NTIseqLgbacolorT__hZKRJWzbhQoARX48AAni3Q_.kind = 24;
+NTIseqLgbacolorT__hZKRJWzbhQoARX48AAni3Q_.base = (&NTIgbacolor__0tebAZ5AFbd404Xeque0GQ_);
+NTIseqLgbacolorT__hZKRJWzbhQoARX48AAni3Q_.flags = 3;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[4].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[4].offset = offsetof(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ, palette);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[4].typ = (&NTIseqLgbacolorT__hZKRJWzbhQoARX48AAni3Q_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[4].name = "palette";
+TM__9bqCbCFyEgqo8UmSZ27haSg_17_6[4] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[9];
+NTIblock__szmN84Xcy089aHfGa8Na4hg_.size = sizeof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg);
+NTIblock__szmN84Xcy089aHfGa8Na4hg_.align = NIM_ALIGNOF(tyObject_Block__szmN84Xcy089aHfGa8Na4hg);
+NTIblock__szmN84Xcy089aHfGa8Na4hg_.kind = 18;
+NTIblock__szmN84Xcy089aHfGa8Na4hg_.base = 0;
+NTIblock__szmN84Xcy089aHfGa8Na4hg_.flags = 3;
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[0] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[11];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[11].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[11].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, id);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[11].typ = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[11].name = "id";
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[1] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[12];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[12].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[12].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, label);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[12].typ = (&NTIstring__77mFvmsOLKik79ci2hXkHEg_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[12].name = "label";
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[2] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[13];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[13].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[13].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, behavior);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[13].typ = (&NTIstring__77mFvmsOLKik79ci2hXkHEg_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[13].name = "behavior";
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[3] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[14];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[14].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[14].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, layerType);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[14].typ = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[14].name = "layerType";
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[4] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[15];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[15].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[15].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, encounter);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[15].typ = (&NTIbool__VaVACK0bpYmqIQ0mKcHfQQ_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[15].name = "encounter";
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[5] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[16];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[16].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[16].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, terrain);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[16].typ = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[16].name = "terrain";
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[6] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[17];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[17].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[17].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, priority);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[17].typ = (&NTIbool__VaVACK0bpYmqIQ0mKcHfQQ_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[17].name = "priority";
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[7] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[18];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[18].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[18].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, background);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[18].typ = (&NTIbool__VaVACK0bpYmqIQ0mKcHfQQ_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[18].name = "background";
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[8] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[19];
+NTIseqLuint56T__6H5Oh5UUvVCLiakt9aTwtUQ_.size = sizeof(tySequence__6H5Oh5UUvVCLiakt9aTwtUQ);
+NTIseqLuint56T__6H5Oh5UUvVCLiakt9aTwtUQ_.align = NIM_ALIGNOF(tySequence__6H5Oh5UUvVCLiakt9aTwtUQ);
+NTIseqLuint56T__6H5Oh5UUvVCLiakt9aTwtUQ_.kind = 24;
+NTIseqLuint56T__6H5Oh5UUvVCLiakt9aTwtUQ_.base = (&NTIuint56__k3HXouOuhqAKq0dx450lXQ_);
+NTIseqLuint56T__6H5Oh5UUvVCLiakt9aTwtUQ_.flags = 3;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[19].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[19].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, bottom);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[19].typ = (&NTIseqLuint56T__6H5Oh5UUvVCLiakt9aTwtUQ_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[19].name = "bottom";
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[9] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[20];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[20].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[20].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, top);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[20].typ = (&NTIseqLuint56T__6H5Oh5UUvVCLiakt9aTwtUQ_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[20].name = "top";
+TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[10] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[21];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[21].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[21].offset = offsetof(tyObject_Block__szmN84Xcy089aHfGa8Na4hg, palette);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[21].typ = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[21].name = "palette";
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[10].len = 11; TM__9bqCbCFyEgqo8UmSZ27haSg_0[10].kind = 2; TM__9bqCbCFyEgqo8UmSZ27haSg_0[10].sons = &TM__9bqCbCFyEgqo8UmSZ27haSg_20_11[0];
+NTIblock__szmN84Xcy089aHfGa8Na4hg_.node = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[10];
+(&NTIv2__szmN84Xcy089aHfGa8Na4hg_)->typeInfoV1 = (void*)&NTIblock__szmN84Xcy089aHfGa8Na4hg_; NTIblock__szmN84Xcy089aHfGa8Na4hg_.typeInfoV2 = (void*)(&NTIv2__szmN84Xcy089aHfGa8Na4hg_);
+NTIseqLblockT__YxAWuN8wdEQdvH5jY6Wr8g_.size = sizeof(tySequence__YxAWuN8wdEQdvH5jY6Wr8g);
+NTIseqLblockT__YxAWuN8wdEQdvH5jY6Wr8g_.align = NIM_ALIGNOF(tySequence__YxAWuN8wdEQdvH5jY6Wr8g);
+NTIseqLblockT__YxAWuN8wdEQdvH5jY6Wr8g_.kind = 24;
+NTIseqLblockT__YxAWuN8wdEQdvH5jY6Wr8g_.base = (&NTIblock__szmN84Xcy089aHfGa8Na4hg_);
+NTIseqLblockT__YxAWuN8wdEQdvH5jY6Wr8g_.flags = 3;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[9].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[9].offset = offsetof(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ, blocks);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[9].typ = (&NTIseqLblockT__YxAWuN8wdEQdvH5jY6Wr8g_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[9].name = "blocks";
+TM__9bqCbCFyEgqo8UmSZ27haSg_17_6[5] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[22];
+NTIcolorgroup__iTkcBOgqHL7wSh5p7dI9c9aA_.size = sizeof(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA);
+NTIcolorgroup__iTkcBOgqHL7wSh5p7dI9c9aA_.align = NIM_ALIGNOF(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA);
+NTIcolorgroup__iTkcBOgqHL7wSh5p7dI9c9aA_.kind = 18;
+NTIcolorgroup__iTkcBOgqHL7wSh5p7dI9c9aA_.base = 0;
+NTIcolorgroup__iTkcBOgqHL7wSh5p7dI9c9aA_.flags = 3;
+TM__9bqCbCFyEgqo8UmSZ27haSg_22_4[0] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[24];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[24].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[24].offset = offsetof(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA, id);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[24].typ = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[24].name = "id";
+TM__9bqCbCFyEgqo8UmSZ27haSg_22_4[1] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[25];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[25].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[25].offset = offsetof(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA, name);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[25].typ = (&NTIstring__77mFvmsOLKik79ci2hXkHEg_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[25].name = "name";
+TM__9bqCbCFyEgqo8UmSZ27haSg_22_4[2] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[26];
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[26].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[26].offset = offsetof(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA, palette);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[26].typ = (&NTIseqLgbacolorT__hZKRJWzbhQoARX48AAni3Q_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[26].name = "palette";
+TM__9bqCbCFyEgqo8UmSZ27haSg_22_4[3] = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[27];
+NTIseqLintT__qwqHTkRvwhrRyENtudHQ7g_.size = sizeof(tySequence__qwqHTkRvwhrRyENtudHQ7g);
+NTIseqLintT__qwqHTkRvwhrRyENtudHQ7g_.align = NIM_ALIGNOF(tySequence__qwqHTkRvwhrRyENtudHQ7g);
+NTIseqLintT__qwqHTkRvwhrRyENtudHQ7g_.kind = 24;
+NTIseqLintT__qwqHTkRvwhrRyENtudHQ7g_.base = (&NTIint__rR5Bzr1D5krxoo1NcNyeMA_);
+NTIseqLintT__qwqHTkRvwhrRyENtudHQ7g_.flags = 3;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[27].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[27].offset = offsetof(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA, blockIds);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[27].typ = (&NTIseqLintT__qwqHTkRvwhrRyENtudHQ7g_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[27].name = "blockIds";
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[23].len = 4; TM__9bqCbCFyEgqo8UmSZ27haSg_0[23].kind = 2; TM__9bqCbCFyEgqo8UmSZ27haSg_0[23].sons = &TM__9bqCbCFyEgqo8UmSZ27haSg_22_4[0];
+NTIcolorgroup__iTkcBOgqHL7wSh5p7dI9c9aA_.node = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[23];
+(&NTIv2__iTkcBOgqHL7wSh5p7dI9c9aA_)->typeInfoV1 = (void*)&NTIcolorgroup__iTkcBOgqHL7wSh5p7dI9c9aA_; NTIcolorgroup__iTkcBOgqHL7wSh5p7dI9c9aA_.typeInfoV2 = (void*)(&NTIv2__iTkcBOgqHL7wSh5p7dI9c9aA_);
+NTIseqLcolorgroupT__tOA79bxiscTK1JAqoS4gfYg_.size = sizeof(tySequence__tOA79bxiscTK1JAqoS4gfYg);
+NTIseqLcolorgroupT__tOA79bxiscTK1JAqoS4gfYg_.align = NIM_ALIGNOF(tySequence__tOA79bxiscTK1JAqoS4gfYg);
+NTIseqLcolorgroupT__tOA79bxiscTK1JAqoS4gfYg_.kind = 24;
+NTIseqLcolorgroupT__tOA79bxiscTK1JAqoS4gfYg_.base = (&NTIcolorgroup__iTkcBOgqHL7wSh5p7dI9c9aA_);
+NTIseqLcolorgroupT__tOA79bxiscTK1JAqoS4gfYg_.flags = 3;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[22].kind = 1;
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[22].offset = offsetof(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ, groups);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[22].typ = (&NTIseqLcolorgroupT__tOA79bxiscTK1JAqoS4gfYg_);
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[22].name = "groups";
+TM__9bqCbCFyEgqo8UmSZ27haSg_0[0].len = 6; TM__9bqCbCFyEgqo8UmSZ27haSg_0[0].kind = 2; TM__9bqCbCFyEgqo8UmSZ27haSg_0[0].sons = &TM__9bqCbCFyEgqo8UmSZ27haSg_17_6[0];
+NTItilesheet__bziuSgjJME9aF3xegKjmBkQ_.node = &TM__9bqCbCFyEgqo8UmSZ27haSg_0[0];
+(&NTIv2__bziuSgjJME9aF3xegKjmBkQ_)->typeInfoV1 = (void*)&NTItilesheet__bziuSgjJME9aF3xegKjmBkQ_; NTItilesheet__bziuSgjJME9aF3xegKjmBkQ_.typeInfoV2 = (void*)(&NTIv2__bziuSgjJME9aF3xegKjmBkQ_);
+}
+

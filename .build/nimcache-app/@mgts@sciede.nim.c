@@ -5,8 +5,8 @@
 #define NIM_INTBITS 64
 
 #include "nimbase.h"
-#include <string.h>
 #include <math.h>
+#include <string.h>
 #undef LANGUAGE_C
 #undef MIPSEB
 #undef MIPSEL
@@ -21,12 +21,27 @@
 #undef powerpc
 #undef unix
 typedef struct tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ;
-typedef struct tySequence__FzH42P9aa53G4q9bwe0QVvJA tySequence__FzH42P9aa53G4q9bwe0QVvJA;
-typedef struct tySequence__FzH42P9aa53G4q9bwe0QVvJA_Content tySequence__FzH42P9aa53G4q9bwe0QVvJA_Content;
 typedef struct tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA;
 typedef struct tyTuple__47w2DboNEPf69aPgubZdd7Q tyTuple__47w2DboNEPf69aPgubZdd7Q;
+typedef struct tySequence__FzH42P9aa53G4q9bwe0QVvJA tySequence__FzH42P9aa53G4q9bwe0QVvJA;
+typedef struct tySequence__FzH42P9aa53G4q9bwe0QVvJA_Content tySequence__FzH42P9aa53G4q9bwe0QVvJA_Content;
 typedef struct NimStrPayload NimStrPayload;
 typedef struct NimStringV2 NimStringV2;
+struct tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ {
+	NI r;
+	NI g;
+	NI b;
+};
+struct tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA {
+	NF Field0;
+	NF Field1;
+	NF Field2;
+};
+struct tyTuple__47w2DboNEPf69aPgubZdd7Q {
+	NI Field0;
+	NI Field1;
+	NI Field2;
+};
 struct tySequence__FzH42P9aa53G4q9bwe0QVvJA {
   NI len; tySequence__FzH42P9aa53G4q9bwe0QVvJA_Content* p;
 };
@@ -34,22 +49,7 @@ typedef struct {
 N_NIMCALL_PTR(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, ClP_0) (tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ x_p0, void* ClE_0);
 void* ClE_0;
 } tyProc__4df9adpB8hJn3Y4Agkiqu2Q;
-struct tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA {
-	NF Field0;
-	NF Field1;
-	NF Field2;
-};
-struct tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ {
-	NI r;
-	NI g;
-	NI b;
-};
 typedef N_CLOSURE_PTR(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, TM__9cMSx5MmIPPAX9bwz9cTpuK4w_2) (tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ x_p0);
-struct tyTuple__47w2DboNEPf69aPgubZdd7Q {
-	NI Field0;
-	NI Field1;
-	NI Field2;
-};
 typedef N_CLOSURE_PTR(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, TM__9cMSx5MmIPPAX9bwz9cTpuK4w_4) (tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ x_p0, void* ClE_0);
 typedef N_CLOSURE_PTR(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, TM__9cMSx5MmIPPAX9bwz9cTpuK4w_5) (tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ x_p0, void* ClE_0);
 struct NimStrPayload {
@@ -61,25 +61,25 @@ struct NimStringV2 {
 	NimStrPayload* p;
 };
 struct tySequence__FzH42P9aa53G4q9bwe0QVvJA_Content { NI cap; tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA data[SEQ_DECL_SIZE]; };
+N_LIB_PRIVATE N_NIMCALL(NF, ciede2000__gtsZciede_u61)(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA lab1_p0, tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA lab2_p1);
+static N_INLINE(NF, abs__pureZmath_u222)(NF x_p0);
+static N_INLINE(NF, max__system_u1206)(NF x_p0, NF y_p1);
+N_LIB_PRIVATE N_NIMCALL(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, gbaToLab__gtsZciede_u50)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ c_p0);
+static N_INLINE(void, nimZeroMem)(void* p_p0, NI size_p1);
+static N_INLINE(void, nimSetMem__systemZmemory_u7)(void* a_p0, int v_p1, NI size_p2);
+static N_INLINE(NIM_BOOL*, nimErrorFlag)(void);
+static N_INLINE(tyTuple__47w2DboNEPf69aPgubZdd7Q, gbaToRgb8__gtsZcolor_u33)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ c_p0);
+N_LIB_PRIVATE N_NIMCALL(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, rgb8ToLab__gtsZciede_u5)(NI r8_p0, NI g8_p1, NI b8_p2);
+N_LIB_PRIVATE N_NIMCALL(NF, lin__gtsZciede_u13)(NI c_p0);
+N_LIB_PRIVATE N_NIMCALL(NF, f__gtsZciede_u23)(NF t_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZciede_u229)(tySequence__FzH42P9aa53G4q9bwe0QVvJA dest_p0);
 static N_INLINE(tySequence__FzH42P9aa53G4q9bwe0QVvJA, map__gtsZciede_u131)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ* s_p0, NI s_p0Len_0, tyProc__4df9adpB8hJn3Y4Agkiqu2Q op_p1);
 N_LIB_PRIVATE N_NIMCALL(void, newSeq__gtsZciede_u141)(tySequence__FzH42P9aa53G4q9bwe0QVvJA* s_p0, NI len_p1);
 N_LIB_PRIVATE N_NOINLINE(void, raiseRangeErrorI)(NI64 i_p0, NI64 a_p1, NI64 b_p2);
 N_LIB_PRIVATE N_NOINLINE(void, raiseIndexError2)(NI i_p0, NI n_p1);
 N_LIB_PRIVATE N_NOINLINE(void, raiseOverflow)(void);
-static N_INLINE(NIM_BOOL*, nimErrorFlag)(void);
-N_LIB_PRIVATE N_NIMCALL(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, gbaToLab__gtsZciede_u50)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ c_p0);
-static N_INLINE(void, nimZeroMem)(void* p_p0, NI size_p1);
-static N_INLINE(void, nimSetMem__systemZmemory_u7)(void* a_p0, int v_p1, NI size_p2);
-static N_INLINE(tyTuple__47w2DboNEPf69aPgubZdd7Q, gbaToRgb8__gtsZcolor_u33)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ c_p0);
-N_LIB_PRIVATE N_NIMCALL(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, rgb8ToLab__gtsZciede_u5)(NI r8_p0, NI g8_p1, NI b8_p2);
-N_LIB_PRIVATE N_NIMCALL(NF, lin__gtsZciede_u13)(NI c_p0);
-N_LIB_PRIVATE N_NIMCALL(NF, f__gtsZciede_u23)(NF t_p0);
 static N_INLINE(void, pluseq___pureZstrutils_u2605)(NF* x_p0, NF y_p1);
 N_LIB_PRIVATE N_NIMCALL(NF, nearest__gtsZciede_u306)(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA* labs_p0, NI labs_p0Len_0, tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA lab_p1);
-N_LIB_PRIVATE N_NIMCALL(NF, ciede2000__gtsZciede_u61)(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA lab1_p0, tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA lab2_p1);
-static N_INLINE(NF, abs__pureZmath_u222)(NF x_p0);
-static N_INLINE(NF, max__system_u1206)(NF x_p0, NF y_p1);
 N_LIB_PRIVATE N_NIMCALL(void, failedAssertImpl__stdZassertions_u234)(NimStringV2 msg_p0);
 static const struct {
   NI cap; NIM_CHAR data[90+1];
@@ -87,173 +87,6 @@ static const struct {
 static const NimStringV2 TM__9cMSx5MmIPPAX9bwz9cTpuK4w_7 = {90, (NimStrPayload*)&TM__9cMSx5MmIPPAX9bwz9cTpuK4w_6};
 static const NimStringV2 TM__9cMSx5MmIPPAX9bwz9cTpuK4w_8 = {90, (NimStrPayload*)&TM__9cMSx5MmIPPAX9bwz9cTpuK4w_6};
 extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
-static N_INLINE(NIM_BOOL*, nimErrorFlag)(void) {
-	NIM_BOOL* result;
-	result = (&nimInErrorMode__system_u4447);
-	return result;
-}
-static N_INLINE(tySequence__FzH42P9aa53G4q9bwe0QVvJA, map__gtsZciede_u131)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ* s_p0, NI s_p0Len_0, tyProc__4df9adpB8hJn3Y4Agkiqu2Q op_p1) {
-	tySequence__FzH42P9aa53G4q9bwe0QVvJA result;
-NIM_BOOL* nimErr_;
-{nimErr_ = nimErrorFlag();
-	result.len = 0; result.p = NIM_NIL;
-	if ((s_p0Len_0) < ((NI)0) || (s_p0Len_0) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI(s_p0Len_0, ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
-	}
-	newSeq__gtsZciede_u141((&result), (s_p0Len_0));
-	{
-		NI i_1;
-		NI colontmp_;
-		NI i_2;
-		i_1 = (NI)0;
-		colontmp_ = (NI)0;
-		colontmp_ = s_p0Len_0;
-		i_2 = ((NI)0);
-		{
-			while (1) {
-				tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA T4_;
-				NI TM__9cMSx5MmIPPAX9bwz9cTpuK4w_3;
-				if (!(i_2 < colontmp_)) goto LA3;
-				i_1 = i_2;
-				if (i_1 < 0 || i_1 >= result.len){ raiseIndexError2(i_1,result.len-1); goto BeforeRet_;
-				}
-				if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
-				}
-				T4_ = op_p1.ClE_0? op_p1.ClP_0(s_p0[i_1], op_p1.ClE_0):((TM__9cMSx5MmIPPAX9bwz9cTpuK4w_2)(op_p1.ClP_0))(s_p0[i_1]);
-				if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-				result.p->data[i_1] = T4_;
-				if (nimAddInt(i_2, ((NI)1), &TM__9cMSx5MmIPPAX9bwz9cTpuK4w_3)) { raiseOverflow(); goto BeforeRet_;
-				};
-				i_2 = (NI)(TM__9cMSx5MmIPPAX9bwz9cTpuK4w_3);
-			} LA3: ;
-		}
-	}
-	}BeforeRet_: ;
-	return result;
-}
-static N_INLINE(void, nimSetMem__systemZmemory_u7)(void* a_p0, int v_p1, NI size_p2) {
-	void* T1_;
-	T1_ = (void*)0;
-	T1_ = memset(a_p0, v_p1, ((size_t) (size_p2)));
-}
-static N_INLINE(void, nimZeroMem)(void* p_p0, NI size_p1) {
-NIM_BOOL* nimErr_;
-{nimErr_ = nimErrorFlag();
-	nimSetMem__systemZmemory_u7(p_p0, ((int)0), size_p1);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	}BeforeRet_: ;
-}
-static N_INLINE(tyTuple__47w2DboNEPf69aPgubZdd7Q, gbaToRgb8__gtsZcolor_u33)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ c_p0) {
-	tyTuple__47w2DboNEPf69aPgubZdd7Q result;
-	result.Field0 = ((NI) (((NF)(((NF)(((NF)(((NF) (c_p0.r))) / (NF)(31.0))) * (NF)(255.0))) + (NF)(0.5))));
-	result.Field1 = ((NI) (((NF)(((NF)(((NF)(((NF) (c_p0.g))) / (NF)(31.0))) * (NF)(255.0))) + (NF)(0.5))));
-	result.Field2 = ((NI) (((NF)(((NF)(((NF)(((NF) (c_p0.b))) / (NF)(31.0))) * (NF)(255.0))) + (NF)(0.5))));
-	return result;
-}
-N_LIB_PRIVATE N_NIMCALL(NF, lin__gtsZciede_u13)(NI c_p0) {
-	NF result;
-	NF colontmpD_;
-	NF colontmpD__2;
-	NF v_1;
-	colontmpD_ = (NF)0;
-	colontmpD__2 = (NF)0;
-	v_1 = ((NF)(((NF) (c_p0))) / (NF)(255.0));
-	{
-		if (!(v_1 <= 0.04045)) goto LA3_;
-		colontmpD_ = ((NF)(v_1) / (NF)(12.92));
-		result = colontmpD_;
-	}
-	goto LA1_;
-LA3_: ;
-	{
-		colontmpD__2 = pow(((NF)(((NF)(v_1) + (NF)(0.055))) / (NF)(1.055)), 2.4);
-		result = colontmpD__2;
-	}
-LA1_: ;
-	return result;
-}
-N_LIB_PRIVATE N_NIMCALL(NF, f__gtsZciede_u23)(NF t_p0) {
-	NF result;
-	NF colontmpD_;
-	NF colontmpD__2;
-	colontmpD_ = (NF)0;
-	colontmpD__2 = (NF)0;
-	{
-		if (!(0.008856 < t_p0)) goto LA3_;
-		colontmpD_ = cbrt(t_p0);
-		result = colontmpD_;
-	}
-	goto LA1_;
-LA3_: ;
-	{
-		colontmpD__2 = ((NF)(((NF)(7.787) * (NF)(t_p0))) + (NF)(0.13793103448275862));
-		result = colontmpD__2;
-	}
-LA1_: ;
-	return result;
-}
-N_LIB_PRIVATE N_NIMCALL(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, rgb8ToLab__gtsZciede_u5)(NI r8_p0, NI g8_p1, NI b8_p2) {
-	tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA result;
-	NF r_1;
-	NF g_1;
-	NF b_1;
-	NF x_1;
-	NF y_1;
-	NF z_1;
-	NF fx_1;
-	NF fy_1;
-	NF fz_1;
-	NF colontmp_;
-	NF colontmp__2;
-	NF colontmp__3;
-NIM_BOOL* nimErr_;
-{nimErr_ = nimErrorFlag();
-	nimZeroMem((void*)(&result), sizeof(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA));
-	r_1 = lin__gtsZciede_u13(r8_p0);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	g_1 = lin__gtsZciede_u13(g8_p1);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	b_1 = lin__gtsZciede_u13(b8_p2);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	x_1 = ((NF)(((NF)(((NF)(((NF)(r_1) * (NF)(0.4124564))) + (NF)(((NF)(g_1) * (NF)(0.3575761))))) + (NF)(((NF)(b_1) * (NF)(0.1804375))))) / (NF)(0.95047));
-	y_1 = ((NF)(((NF)(((NF)(r_1) * (NF)(0.2126729))) + (NF)(((NF)(g_1) * (NF)(0.7151522))))) + (NF)(((NF)(b_1) * (NF)(0.072175))));
-	z_1 = ((NF)(((NF)(((NF)(((NF)(r_1) * (NF)(0.0193339))) + (NF)(((NF)(g_1) * (NF)(0.119192))))) + (NF)(((NF)(b_1) * (NF)(0.9503041))))) / (NF)(1.08883));
-	fx_1 = f__gtsZciede_u23(x_1);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	fy_1 = f__gtsZciede_u23(y_1);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	fz_1 = f__gtsZciede_u23(z_1);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	colontmp_ = ((NF)(((NF)(116.0) * (NF)(fy_1))) - (NF)(16.0));
-	colontmp__2 = ((NF)(500.0) * (NF)(((NF)(fx_1) - (NF)(fy_1))));
-	colontmp__3 = ((NF)(200.0) * (NF)(((NF)(fy_1) - (NF)(fz_1))));
-	result.Field0 = colontmp_;
-	result.Field1 = colontmp__2;
-	result.Field2 = colontmp__3;
-	}BeforeRet_: ;
-	return result;
-}
-N_LIB_PRIVATE N_NIMCALL(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, gbaToLab__gtsZciede_u50)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ c_p0) {
-	tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA result;
-	tyTuple__47w2DboNEPf69aPgubZdd7Q tmpTuple_1;
-	NI r_1;
-	NI g_1;
-	NI b_1;
-NIM_BOOL* nimErr_;
-{nimErr_ = nimErrorFlag();
-	nimZeroMem((void*)(&result), sizeof(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA));
-	tmpTuple_1 = gbaToRgb8__gtsZcolor_u33(c_p0);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	r_1 = tmpTuple_1.Field0;
-	g_1 = tmpTuple_1.Field1;
-	b_1 = tmpTuple_1.Field2;
-	result = rgb8ToLab__gtsZciede_u5(r_1, g_1, b_1);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	}BeforeRet_: ;
-	return result;
-}
-static N_INLINE(void, pluseq___pureZstrutils_u2605)(NF* x_p0, NF y_p1) {
-	(*x_p0) = ((NF)((*x_p0)) + (NF)(y_p1));
-}
 static N_INLINE(NF, abs__pureZmath_u222)(NF x_p0) {
 	NF result;
 	result = (NF)0;
@@ -541,6 +374,189 @@ LA45_: ;
 	result = sqrt(T67_);
 	return result;
 }
+static N_INLINE(void, nimSetMem__systemZmemory_u7)(void* a_p0, int v_p1, NI size_p2) {
+	void* T1_;
+	T1_ = (void*)0;
+	T1_ = memset(a_p0, v_p1, ((size_t) (size_p2)));
+}
+static N_INLINE(NIM_BOOL*, nimErrorFlag)(void) {
+	NIM_BOOL* result;
+	result = (&nimInErrorMode__system_u4447);
+	return result;
+}
+static N_INLINE(void, nimZeroMem)(void* p_p0, NI size_p1) {
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	nimSetMem__systemZmemory_u7(p_p0, ((int)0), size_p1);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+}
+static N_INLINE(tyTuple__47w2DboNEPf69aPgubZdd7Q, gbaToRgb8__gtsZcolor_u33)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ c_p0) {
+	tyTuple__47w2DboNEPf69aPgubZdd7Q result;
+	result.Field0 = ((NI) (((NF)(((NF)(((NF)(((NF) (c_p0.r))) / (NF)(31.0))) * (NF)(255.0))) + (NF)(0.5))));
+	result.Field1 = ((NI) (((NF)(((NF)(((NF)(((NF) (c_p0.g))) / (NF)(31.0))) * (NF)(255.0))) + (NF)(0.5))));
+	result.Field2 = ((NI) (((NF)(((NF)(((NF)(((NF) (c_p0.b))) / (NF)(31.0))) * (NF)(255.0))) + (NF)(0.5))));
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NF, lin__gtsZciede_u13)(NI c_p0) {
+	NF result;
+	NF colontmpD_;
+	NF colontmpD__2;
+	NF v_1;
+	colontmpD_ = (NF)0;
+	colontmpD__2 = (NF)0;
+	v_1 = ((NF)(((NF) (c_p0))) / (NF)(255.0));
+	{
+		if (!(v_1 <= 0.04045)) goto LA3_;
+		colontmpD_ = ((NF)(v_1) / (NF)(12.92));
+		result = colontmpD_;
+	}
+	goto LA1_;
+LA3_: ;
+	{
+		colontmpD__2 = pow(((NF)(((NF)(v_1) + (NF)(0.055))) / (NF)(1.055)), 2.4);
+		result = colontmpD__2;
+	}
+LA1_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NF, f__gtsZciede_u23)(NF t_p0) {
+	NF result;
+	NF colontmpD_;
+	NF colontmpD__2;
+	colontmpD_ = (NF)0;
+	colontmpD__2 = (NF)0;
+	{
+		if (!(0.008856 < t_p0)) goto LA3_;
+		colontmpD_ = cbrt(t_p0);
+		result = colontmpD_;
+	}
+	goto LA1_;
+LA3_: ;
+	{
+		colontmpD__2 = ((NF)(((NF)(7.787) * (NF)(t_p0))) + (NF)(0.13793103448275862));
+		result = colontmpD__2;
+	}
+LA1_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, rgb8ToLab__gtsZciede_u5)(NI r8_p0, NI g8_p1, NI b8_p2) {
+	tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA result;
+	NF r_1;
+	NF g_1;
+	NF b_1;
+	NF x_1;
+	NF y_1;
+	NF z_1;
+	NF fx_1;
+	NF fy_1;
+	NF fz_1;
+	NF colontmp_;
+	NF colontmp__2;
+	NF colontmp__3;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	nimZeroMem((void*)(&result), sizeof(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA));
+	r_1 = lin__gtsZciede_u13(r8_p0);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	g_1 = lin__gtsZciede_u13(g8_p1);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	b_1 = lin__gtsZciede_u13(b8_p2);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	x_1 = ((NF)(((NF)(((NF)(((NF)(r_1) * (NF)(0.4124564))) + (NF)(((NF)(g_1) * (NF)(0.3575761))))) + (NF)(((NF)(b_1) * (NF)(0.1804375))))) / (NF)(0.95047));
+	y_1 = ((NF)(((NF)(((NF)(r_1) * (NF)(0.2126729))) + (NF)(((NF)(g_1) * (NF)(0.7151522))))) + (NF)(((NF)(b_1) * (NF)(0.072175))));
+	z_1 = ((NF)(((NF)(((NF)(((NF)(r_1) * (NF)(0.0193339))) + (NF)(((NF)(g_1) * (NF)(0.119192))))) + (NF)(((NF)(b_1) * (NF)(0.9503041))))) / (NF)(1.08883));
+	fx_1 = f__gtsZciede_u23(x_1);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	fy_1 = f__gtsZciede_u23(y_1);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	fz_1 = f__gtsZciede_u23(z_1);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	colontmp_ = ((NF)(((NF)(116.0) * (NF)(fy_1))) - (NF)(16.0));
+	colontmp__2 = ((NF)(500.0) * (NF)(((NF)(fx_1) - (NF)(fy_1))));
+	colontmp__3 = ((NF)(200.0) * (NF)(((NF)(fy_1) - (NF)(fz_1))));
+	result.Field0 = colontmp_;
+	result.Field1 = colontmp__2;
+	result.Field2 = colontmp__3;
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA, gbaToLab__gtsZciede_u50)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ c_p0) {
+	tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA result;
+	tyTuple__47w2DboNEPf69aPgubZdd7Q tmpTuple_1;
+	NI r_1;
+	NI g_1;
+	NI b_1;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	nimZeroMem((void*)(&result), sizeof(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA));
+	tmpTuple_1 = gbaToRgb8__gtsZcolor_u33(c_p0);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	r_1 = tmpTuple_1.Field0;
+	g_1 = tmpTuple_1.Field1;
+	b_1 = tmpTuple_1.Field2;
+	result = rgb8ToLab__gtsZciede_u5(r_1, g_1, b_1);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NF, gbaDeltaE__gtsZciede_u116)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ a_p0, tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ b_p1) {
+	NF result;
+	tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA T1_;
+	tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA T2_;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result = (NF)0;
+	T1_ = gbaToLab__gtsZciede_u50(a_p0);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	T2_ = gbaToLab__gtsZciede_u50(b_p1);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	result = ciede2000__gtsZciede_u61(T1_, T2_);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+static N_INLINE(tySequence__FzH42P9aa53G4q9bwe0QVvJA, map__gtsZciede_u131)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ* s_p0, NI s_p0Len_0, tyProc__4df9adpB8hJn3Y4Agkiqu2Q op_p1) {
+	tySequence__FzH42P9aa53G4q9bwe0QVvJA result;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result.len = 0; result.p = NIM_NIL;
+	if ((s_p0Len_0) < ((NI)0) || (s_p0Len_0) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI(s_p0Len_0, ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
+	}
+	newSeq__gtsZciede_u141((&result), (s_p0Len_0));
+	{
+		NI i_1;
+		NI colontmp_;
+		NI i_2;
+		i_1 = (NI)0;
+		colontmp_ = (NI)0;
+		colontmp_ = s_p0Len_0;
+		i_2 = ((NI)0);
+		{
+			while (1) {
+				tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA T4_;
+				NI TM__9cMSx5MmIPPAX9bwz9cTpuK4w_3;
+				if (!(i_2 < colontmp_)) goto LA3;
+				i_1 = i_2;
+				if (i_1 < 0 || i_1 >= result.len){ raiseIndexError2(i_1,result.len-1); goto BeforeRet_;
+				}
+				if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+				}
+				T4_ = op_p1.ClE_0? op_p1.ClP_0(s_p0[i_1], op_p1.ClE_0):((TM__9cMSx5MmIPPAX9bwz9cTpuK4w_2)(op_p1.ClP_0))(s_p0[i_1]);
+				if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+				result.p->data[i_1] = T4_;
+				if (nimAddInt(i_2, ((NI)1), &TM__9cMSx5MmIPPAX9bwz9cTpuK4w_3)) { raiseOverflow(); goto BeforeRet_;
+				};
+				i_2 = (NI)(TM__9cMSx5MmIPPAX9bwz9cTpuK4w_3);
+			} LA3: ;
+		}
+	}
+	}BeforeRet_: ;
+	return result;
+}
+static N_INLINE(void, pluseq___pureZstrutils_u2605)(NF* x_p0, NF y_p1) {
+	(*x_p0) = ((NF)((*x_p0)) + (NF)(y_p1));
+}
 N_LIB_PRIVATE N_NIMCALL(NF, nearest__gtsZciede_u306)(tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA* labs_p0, NI labs_p0Len_0, tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA lab_p1) {
 	NF result;
 	NF best_1;
@@ -689,22 +705,6 @@ LA28_: ;
 		eqdestroy___gtsZciede_u229(labsB_1);
 		eqdestroy___gtsZciede_u229(labsA_1);
 	}
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	}BeforeRet_: ;
-	return result;
-}
-N_LIB_PRIVATE N_NIMCALL(NF, gbaDeltaE__gtsZciede_u116)(tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ a_p0, tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ b_p1) {
-	NF result;
-	tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA T1_;
-	tyTuple__NTX0Zhsc6i9cOwQ4lY9c2WwA T2_;
-NIM_BOOL* nimErr_;
-{nimErr_ = nimErrorFlag();
-	result = (NF)0;
-	T1_ = gbaToLab__gtsZciede_u50(a_p0);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	T2_ = gbaToLab__gtsZciede_u50(b_p1);
-	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	result = ciede2000__gtsZciede_u61(T1_, T2_);
 	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
 	}BeforeRet_: ;
 	return result;

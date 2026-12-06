@@ -663,7 +663,7 @@ NIM_BOOL* nimErr_;
 LA3_: ;
 	}BeforeRet_: ;
 }
-N_LIB_PRIVATE N_NIMCALL(void, write__OOZthird95partyZnimpngZnim807871_u12969)(tyObject_StreamObj__nMonX7ODRABlPWiAtvFYmQ* s_p0, NI32 x_p1) {
+N_LIB_PRIVATE N_NIMCALL(void, write__OOZthird95partyZnimpngZnim807871_u12912)(tyObject_StreamObj__nMonX7ODRABlPWiAtvFYmQ* s_p0, NI32 x_p1) {
 NIM_BOOL* nimErr_;
 {nimErr_ = nimErrorFlag();
 	writeData__pureZstreams_u212(s_p0, ((void*) ((&x_p1))), ((NI)4));

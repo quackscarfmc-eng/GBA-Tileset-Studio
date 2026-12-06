@@ -48,6 +48,11 @@ match the original byte-for-byte (see *Verification* below).
   Optional *remove fully-transparent metatiles*, and **Colour-group (exact)**
   indexing for art that exceeds 16 colours (see below). Drag & drop works
   too, and decomp tileset folders load directly (no zipping needed).
+  Every import entry point shares the same dialog and the same options —
+  the header button, **the starting screen's Import (new project)**, and
+  drag & drop all open it with the preview, smart-indexer readout, grid
+  choice, indexing modes and prefab capture available from the first
+  import of a brand-new project.
 * **Indexing-quality analysis & raw import** — before importing, the dialog
   counts the source's distinct 15-bit colours. Above 15 a single GBA
   palette would have to merge colours, so a warning appears with the exact
@@ -64,7 +69,11 @@ match the original byte-for-byte (see *Verification* below).
   pokeemerald-sized tilesets out of an oversized sheet by manually
   selecting metatiles: click / drag-paint on the source grid and watch the
   live budgets (**≤ 512 metatiles, ≤ 1024 unique 8×8 subtiles, ≤ 16 palette
-  slots** — the same caps the exporter segments with). *Create from
+  slots** — the same caps the exporter segments with). The builder shows
+  the sheet in its **original layout** — `sheet.columns` metatiles per
+  row, exactly what the sheet view shows — so a selection always lands on
+  the metatile you see (wide sheets scroll horizontally); it never
+  re-flows blocks to fill the panel. *Create from
   selection* copies the blocks in sheet order with sequential ids — the
   source layout is never modified — and there is no limit on how many
   sub-tilesets you keep: each is listed with a mini preview, per-tileset
