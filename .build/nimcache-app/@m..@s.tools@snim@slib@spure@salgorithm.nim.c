@@ -34,6 +34,9 @@ typedef struct tySequence__qwqHTkRvwhrRyENtudHQ7g_Content tySequence__qwqHTkRvwh
 typedef struct tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA;
 typedef struct tySequence__tOA79bxiscTK1JAqoS4gfYg tySequence__tOA79bxiscTK1JAqoS4gfYg;
 typedef struct tySequence__tOA79bxiscTK1JAqoS4gfYg_Content tySequence__tOA79bxiscTK1JAqoS4gfYg_Content;
+typedef struct tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw;
+typedef struct tySequence__WlwZdfMedfBDJzggiUE9c8g tySequence__WlwZdfMedfBDJzggiUE9c8g;
+typedef struct tySequence__WlwZdfMedfBDJzggiUE9c8g_Content tySequence__WlwZdfMedfBDJzggiUE9c8g_Content;
 typedef struct {
 N_NIMCALL_PTR(NI, ClP_0) (tyTuple__AqRoaxvB9axkoCh89bi1fJJQ* x_p0, tyTuple__AqRoaxvB9axkoCh89bi1fJJQ* y_p1, void* ClE_0);
 void* ClE_0;
@@ -97,11 +100,27 @@ struct tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA {
 };
 typedef N_CLOSURE_PTR(NI, TM__JdC9c6SaUkvO1XjYuWP1JWQ_65) (tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* x_p0, tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* y_p1);
 typedef N_CLOSURE_PTR(NI, TM__JdC9c6SaUkvO1XjYuWP1JWQ_69) (tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* x_p0, tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* y_p1);
+typedef struct {
+N_NIMCALL_PTR(NI, ClP_0) (tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* x_p0, tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* y_p1, void* ClE_0);
+void* ClE_0;
+} tyProc__sJkrzh8Nyz2c9aI5WzUaJug;
+struct tySequence__WlwZdfMedfBDJzggiUE9c8g {
+  NI len; tySequence__WlwZdfMedfBDJzggiUE9c8g_Content* p;
+};
+struct tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw {
+	NI frame;
+	NIM_CHAR kind;
+	NI x;
+	NI y;
+};
+typedef N_CLOSURE_PTR(NI, TM__JdC9c6SaUkvO1XjYuWP1JWQ_85) (tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* x_p0, tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* y_p1);
+typedef N_CLOSURE_PTR(NI, TM__JdC9c6SaUkvO1XjYuWP1JWQ_89) (tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* x_p0, tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* y_p1);
 struct tySequence__cGaP6zByoJVo3QmXsyncHg_Content { NI cap; tyTuple__AqRoaxvB9axkoCh89bi1fJJQ data[SEQ_DECL_SIZE]; };
 struct tySequence__rHsxnGqxEU6H4N8pVpjdpw_Content { NI cap; tyObject_Box__wCXtP9bEsVrGfbqC6mS7RfA data[SEQ_DECL_SIZE]; };
 struct tySequence__hZKRJWzbhQoARX48AAni3Q_Content { NI cap; tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ data[SEQ_DECL_SIZE]; };
 struct tySequence__qwqHTkRvwhrRyENtudHQ7g_Content { NI cap; NI data[SEQ_DECL_SIZE]; };
 struct tySequence__tOA79bxiscTK1JAqoS4gfYg_Content { NI cap; tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA data[SEQ_DECL_SIZE]; };
+struct tySequence__WlwZdfMedfBDJzggiUE9c8g_Content { NI cap; tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw data[SEQ_DECL_SIZE]; };
 N_LIB_PRIVATE N_NIMCALL(tySequence__cGaP6zByoJVo3QmXsyncHg, newSeq__gtsZquantize_u1816)(NI len_p0);
 N_LIB_PRIVATE N_NOINLINE(void, raiseRangeErrorI)(NI64 i_p0, NI64 a_p1, NI64 b_p2);
 N_LIB_PRIVATE N_NOINLINE(void, raiseOverflow)(void);
@@ -124,6 +143,10 @@ N_LIB_PRIVATE N_NIMCALL(void, mergeAlt__gtsZexporter_u1167)(tyObject_ColorGroup_
 N_LIB_PRIVATE N_NIMCALL(void, eqsink___gtsZcolor_u460)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* dest_p0, tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* src_p1);
 N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___gtsZcolor_u448)(tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZcolor_u178)(tySequence__tOA79bxiscTK1JAqoS4gfYg dest_p0);
+N_LIB_PRIVATE N_NIMCALL(tySequence__WlwZdfMedfBDJzggiUE9c8g, newSeq__uiZapp_u210)(NI len_p0);
+N_LIB_PRIVATE N_NIMCALL(void, mergeAlt__uiZapp_u351)(tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* a_p0, NI a_p0Len_0, tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* b_p1, NI b_p1Len_0, NI lo_p2, NI m_p3, NI hi_p4, tyProc__sJkrzh8Nyz2c9aI5WzUaJug cmp_p5, tyEnum_SortOrder__qsEnhndSobnDcZq3T1ifYg order_p6);
+N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___uiZapp_u287)(tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___uiZapp_u312)(tySequence__WlwZdfMedfBDJzggiUE9c8g dest_p0);
 static const struct {
   NI cap; NIM_CHAR data[31+1];
 } TM__JdC9c6SaUkvO1XjYuWP1JWQ_8 = { 31 | NIM_STRLIT_FLAG, "algorithm.nim(338, 3) `j <= m` " };
@@ -131,6 +154,7 @@ static const NimStringV2 TM__JdC9c6SaUkvO1XjYuWP1JWQ_9 = {31, (NimStrPayload*)&T
 static const NimStringV2 TM__JdC9c6SaUkvO1XjYuWP1JWQ_28 = {31, (NimStrPayload*)&TM__JdC9c6SaUkvO1XjYuWP1JWQ_8};
 static const NimStringV2 TM__JdC9c6SaUkvO1XjYuWP1JWQ_47 = {31, (NimStrPayload*)&TM__JdC9c6SaUkvO1XjYuWP1JWQ_8};
 static const NimStringV2 TM__JdC9c6SaUkvO1XjYuWP1JWQ_66 = {31, (NimStrPayload*)&TM__JdC9c6SaUkvO1XjYuWP1JWQ_8};
+static const NimStringV2 TM__JdC9c6SaUkvO1XjYuWP1JWQ_86 = {31, (NimStrPayload*)&TM__JdC9c6SaUkvO1XjYuWP1JWQ_8};
 extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
 static N_INLINE(NI, star___pureZalgorithm_u8)(NI x_p0, tyEnum_SortOrder__qsEnhndSobnDcZq3T1ifYg order_p1) {
 	NI result;
@@ -930,5 +954,192 @@ N_LIB_PRIVATE N_NIMCALL(void, fill__pureZstrutils_u1633)(NI* a_p0, NI a_p0Len_0,
 			xX60gensym170__1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_81);
 		} LA2: ;
 	}
+	}BeforeRet_: ;
+}
+N_LIB_PRIVATE N_NIMCALL(void, mergeAlt__uiZapp_u351)(tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* a_p0, NI a_p0Len_0, tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* b_p1, NI b_p1Len_0, NI lo_p2, NI m_p3, NI hi_p4, tyProc__sJkrzh8Nyz2c9aI5WzUaJug cmp_p5, tyEnum_SortOrder__qsEnhndSobnDcZq3T1ifYg order_p6) {
+	NI j_1;
+	NI bb_1;
+	NI i_1;
+	NI k_1;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	{
+		NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_84;
+		NI T3_;
+		NI T4_;
+		if (m_p3 < 0 || m_p3 >= a_p0Len_0){ raiseIndexError2(m_p3,a_p0Len_0-1); goto BeforeRet_;
+		}
+		if (nimAddInt(m_p3, ((NI)1), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_84)) { raiseOverflow(); goto BeforeRet_;
+		};
+		if ((NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_84) < 0 || (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_84) >= a_p0Len_0){ raiseIndexError2((NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_84),a_p0Len_0-1); goto BeforeRet_;
+		}
+		T3_ = (NI)0;
+		T3_ = cmp_p5.ClE_0? cmp_p5.ClP_0((&a_p0[m_p3]), (&a_p0[(NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_84)]), cmp_p5.ClE_0):((TM__JdC9c6SaUkvO1XjYuWP1JWQ_85)(cmp_p5.ClP_0))((&a_p0[m_p3]), (&a_p0[(NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_84)]));
+		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+		T4_ = (NI)0;
+		T4_ = star___pureZalgorithm_u8(T3_, order_p6);
+		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+		if (!(T4_ <= ((NI)0))) goto LA5_;
+		goto BeforeRet_;
+	}
+LA5_: ;
+	j_1 = lo_p2;
+	{
+		if (!!((j_1 <= m_p3))) goto LA9_;
+		failedAssertImpl__stdZassertions_u234(TM__JdC9c6SaUkvO1XjYuWP1JWQ_86);
+		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}
+LA9_: ;
+	bb_1 = ((NI)0);
+	{
+		while (1) {
+			NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_87;
+			NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_88;
+			if (!(j_1 <= m_p3)) goto LA12;
+			if (bb_1 < 0 || bb_1 >= b_p1Len_0){ raiseIndexError2(bb_1,b_p1Len_0-1); goto BeforeRet_;
+			}
+			if (j_1 < 0 || j_1 >= a_p0Len_0){ raiseIndexError2(j_1,a_p0Len_0-1); goto BeforeRet_;
+			}
+			b_p1[bb_1] = a_p0[j_1];
+			eqwasMoved___uiZapp_u287((&a_p0[j_1]));
+			if (nimAddInt(bb_1, ((NI)1), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_87)) { raiseOverflow(); goto BeforeRet_;
+			};
+			bb_1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_87);
+			if (nimAddInt(j_1, ((NI)1), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_88)) { raiseOverflow(); goto BeforeRet_;
+			};
+			j_1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_88);
+		} LA12: ;
+	}
+	i_1 = ((NI)0);
+	k_1 = lo_p2;
+	{
+		while (1) {
+			NIM_BOOL T15_;
+			NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_92;
+			T15_ = (NIM_BOOL)0;
+			T15_ = (k_1 < j_1);
+			if (!(T15_)) goto LA16_;
+			T15_ = (j_1 <= hi_p4);
+LA16_: ;
+			if (!T15_) goto LA14;
+			{
+				NI T19_;
+				NI T20_;
+				NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_90;
+				if (i_1 < 0 || i_1 >= b_p1Len_0){ raiseIndexError2(i_1,b_p1Len_0-1); goto BeforeRet_;
+				}
+				if (j_1 < 0 || j_1 >= a_p0Len_0){ raiseIndexError2(j_1,a_p0Len_0-1); goto BeforeRet_;
+				}
+				T19_ = (NI)0;
+				T19_ = cmp_p5.ClE_0? cmp_p5.ClP_0((&b_p1[i_1]), (&a_p0[j_1]), cmp_p5.ClE_0):((TM__JdC9c6SaUkvO1XjYuWP1JWQ_89)(cmp_p5.ClP_0))((&b_p1[i_1]), (&a_p0[j_1]));
+				if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+				T20_ = (NI)0;
+				T20_ = star___pureZalgorithm_u8(T19_, order_p6);
+				if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+				if (!(T20_ <= ((NI)0))) goto LA21_;
+				if (k_1 < 0 || k_1 >= a_p0Len_0){ raiseIndexError2(k_1,a_p0Len_0-1); goto BeforeRet_;
+				}
+				if (i_1 < 0 || i_1 >= b_p1Len_0){ raiseIndexError2(i_1,b_p1Len_0-1); goto BeforeRet_;
+				}
+				a_p0[k_1] = b_p1[i_1];
+				eqwasMoved___uiZapp_u287((&b_p1[i_1]));
+				if (nimAddInt(i_1, ((NI)1), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_90)) { raiseOverflow(); goto BeforeRet_;
+				};
+				i_1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_90);
+			}
+			goto LA17_;
+LA21_: ;
+			{
+				NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_91;
+				if (k_1 < 0 || k_1 >= a_p0Len_0){ raiseIndexError2(k_1,a_p0Len_0-1); goto BeforeRet_;
+				}
+				if (j_1 < 0 || j_1 >= a_p0Len_0){ raiseIndexError2(j_1,a_p0Len_0-1); goto BeforeRet_;
+				}
+				a_p0[k_1] = a_p0[j_1];
+				eqwasMoved___uiZapp_u287((&a_p0[j_1]));
+				if (nimAddInt(j_1, ((NI)1), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_91)) { raiseOverflow(); goto BeforeRet_;
+				};
+				j_1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_91);
+			}
+LA17_: ;
+			if (nimAddInt(k_1, ((NI)1), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_92)) { raiseOverflow(); goto BeforeRet_;
+			};
+			k_1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_92);
+		} LA14: ;
+	}
+	{
+		while (1) {
+			NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_93;
+			NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_94;
+			if (!(k_1 < j_1)) goto LA25;
+			if (k_1 < 0 || k_1 >= a_p0Len_0){ raiseIndexError2(k_1,a_p0Len_0-1); goto BeforeRet_;
+			}
+			if (i_1 < 0 || i_1 >= b_p1Len_0){ raiseIndexError2(i_1,b_p1Len_0-1); goto BeforeRet_;
+			}
+			a_p0[k_1] = b_p1[i_1];
+			eqwasMoved___uiZapp_u287((&b_p1[i_1]));
+			if (nimAddInt(k_1, ((NI)1), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_93)) { raiseOverflow(); goto BeforeRet_;
+			};
+			k_1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_93);
+			if (nimAddInt(i_1, ((NI)1), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_94)) { raiseOverflow(); goto BeforeRet_;
+			};
+			i_1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_94);
+		} LA25: ;
+	}
+	}BeforeRet_: ;
+}
+N_LIB_PRIVATE N_NIMCALL(void, sort__uiZapp_u181)(tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw* a_p0, NI a_p0Len_0, tyProc__sJkrzh8Nyz2c9aI5WzUaJug cmp_p1, tyEnum_SortOrder__qsEnhndSobnDcZq3T1ifYg order_p2) {
+	tySequence__WlwZdfMedfBDJzggiUE9c8g b_1;
+	NI n_1;
+	NI s_1;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	b_1.len = 0; b_1.p = NIM_NIL;
+	n_1 = a_p0Len_0;
+	if (((NI)((n_1) / (((NI)2)))) < ((NI)0) || ((NI)((n_1) / (((NI)2)))) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI((NI)((n_1) / (((NI)2))), ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
+	}
+	b_1 = newSeq__uiZapp_u210(((NI)((n_1) / (((NI)2)))));
+	s_1 = ((NI)1);
+	{
+		while (1) {
+			NI m_1;
+			NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_82;
+			NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_83;
+			NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_100;
+			if (!(s_1 < n_1)) goto LA2;
+			if (nimSubInt(n_1, ((NI)1), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_82)) { raiseOverflow(); goto BeforeRet_;
+			};
+			if (nimSubInt((NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_82), s_1, &TM__JdC9c6SaUkvO1XjYuWP1JWQ_83)) { raiseOverflow(); goto BeforeRet_;
+			};
+			m_1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_83);
+			{
+				while (1) {
+					NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_95;
+					NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_96;
+					NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_97;
+					NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_98;
+					NI TM__JdC9c6SaUkvO1XjYuWP1JWQ_99;
+					if (!(((NI)0) <= m_1)) goto LA4;
+					if (nimSubInt(m_1, s_1, &TM__JdC9c6SaUkvO1XjYuWP1JWQ_95)) { raiseOverflow(); goto BeforeRet_;
+					};
+					if (nimAddInt((NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_95), ((NI)1), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_96)) { raiseOverflow(); goto BeforeRet_;
+					};
+					if (nimAddInt(m_1, s_1, &TM__JdC9c6SaUkvO1XjYuWP1JWQ_97)) { raiseOverflow(); goto BeforeRet_;
+					};
+					mergeAlt__uiZapp_u351(a_p0, a_p0Len_0, ((b_1).p) ? (b_1.p->data) : NIM_NIL, b_1.len, (((NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_96) >= ((NI)0)) ? (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_96) : ((NI)0)), m_1, (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_97), cmp_p1, order_p2);
+					if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+					if (nimMulInt(s_1, ((NI)2), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_98)) { raiseOverflow(); goto BeforeRet_;
+					};
+					if (nimSubInt(m_1, (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_98), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_99)) { raiseOverflow(); goto BeforeRet_;
+					};
+					m_1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_99);
+				} LA4: ;
+			}
+			if (nimMulInt(s_1, ((NI)2), &TM__JdC9c6SaUkvO1XjYuWP1JWQ_100)) { raiseOverflow(); goto BeforeRet_;
+			};
+			s_1 = (NI)(TM__JdC9c6SaUkvO1XjYuWP1JWQ_100);
+		} LA2: ;
+	}
+	eqdestroy___uiZapp_u312(b_1);
 	}BeforeRet_: ;
 }

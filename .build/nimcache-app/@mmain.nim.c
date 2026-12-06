@@ -37,6 +37,8 @@ typedef struct tySequence__YxAWuN8wdEQdvH5jY6Wr8g_Content tySequence__YxAWuN8wdE
 typedef struct tySequence__tOA79bxiscTK1JAqoS4gfYg tySequence__tOA79bxiscTK1JAqoS4gfYg;
 typedef struct tySequence__tOA79bxiscTK1JAqoS4gfYg_Content tySequence__tOA79bxiscTK1JAqoS4gfYg_Content;
 typedef struct tyObject_ExportResult__TElal9a1pBAd5J4bTJXQBow tyObject_ExportResult__TElal9a1pBAd5J4bTJXQBow;
+typedef struct tySequence__WlwZdfMedfBDJzggiUE9c8g tySequence__WlwZdfMedfBDJzggiUE9c8g;
+typedef struct tySequence__WlwZdfMedfBDJzggiUE9c8g_Content tySequence__WlwZdfMedfBDJzggiUE9c8g_Content;
 typedef struct tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ;
 typedef struct tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ tyObject_GbaColor__0tebAZ5AFbd404Xeque0GQ;
 typedef struct tyObject_Block__szmN84Xcy089aHfGa8Na4hg tyObject_Block__szmN84Xcy089aHfGa8Na4hg;
@@ -45,6 +47,7 @@ typedef struct tySequence__6H5Oh5UUvVCLiakt9aTwtUQ_Content tySequence__6H5Oh5UUv
 typedef struct tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA;
 typedef struct tySequence__qwqHTkRvwhrRyENtudHQ7g tySequence__qwqHTkRvwhrRyENtudHQ7g;
 typedef struct tySequence__qwqHTkRvwhrRyENtudHQ7g_Content tySequence__qwqHTkRvwhrRyENtudHQ7g_Content;
+typedef struct tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw;
 struct tySequence__sM4lkSb7zS6F7OVMvW9cffQ {
   NI len; tySequence__sM4lkSb7zS6F7OVMvW9cffQ_Content* p;
 };
@@ -107,6 +110,9 @@ struct tyObject_ExportResult__TElal9a1pBAd5J4bTJXQBow {
 	NIM_BOOL lossless;
 };
 typedef NimStringV2 tyArray__17w6ns39bmjfAZ429aQpCFUA[9];
+struct tySequence__WlwZdfMedfBDJzggiUE9c8g {
+  NI len; tySequence__WlwZdfMedfBDJzggiUE9c8g_Content* p;
+};
 typedef NimStringV2 tyArray__Re75IspeoxXy2oCZHwcRrA[2];
 typedef NimStringV2 tyArray__24KAM9afIUgUaqBaEBB6r9bg[3];
 struct tySequence__sM4lkSb7zS6F7OVMvW9cffQ_Content { NI cap; NimStringV2 data[SEQ_DECL_SIZE]; };
@@ -149,6 +155,13 @@ struct tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA {
 	tySequence__qwqHTkRvwhrRyENtudHQ7g blockIds;
 };
 struct tySequence__tOA79bxiscTK1JAqoS4gfYg_Content { NI cap; tyObject_ColorGroup__iTkcBOgqHL7wSh5p7dI9c9aA data[SEQ_DECL_SIZE]; };
+struct tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw {
+	NI frame;
+	NIM_CHAR kind;
+	NI x;
+	NI y;
+};
+struct tySequence__WlwZdfMedfBDJzggiUE9c8g_Content { NI cap; tyObject_ScriptStep__vxg9c0FVJw5zWBdotCl8BZw data[SEQ_DECL_SIZE]; };
 struct tySequence__6H5Oh5UUvVCLiakt9aTwtUQ_Content { NI cap; NU8 data[SEQ_DECL_SIZE]; };
 struct tySequence__qwqHTkRvwhrRyENtudHQ7g_Content { NI cap; NI data[SEQ_DECL_SIZE]; };
 N_LIB_PRIVATE N_NIMCALL(void, main__main_u8)(void);
@@ -183,13 +196,18 @@ N_LIB_PRIVATE N_NOCONV(void, deallocShared)(void* p_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZexporter_u13143)(tyObject_ExportResult__TElal9a1pBAd5J4bTJXQBow* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___gtsZdemo_u692)(tyObject_Tilesheet__bziuSgjJME9aF3xegKjmBkQ* dest_p0);
 N_LIB_PRIVATE N_NIMCALL(NI, nsuParseInt)(NimStringV2 s_p0);
-N_LIB_PRIVATE N_NIMCALL(void, eqcopy___system_u2708)(NimStringV2* dest_p0, NimStringV2 src_p1);
-N_LIB_PRIVATE N_NIMCALL(void, runUi__uiZapp_u3072)(void);
-N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, existsEnv__stdZenvvars_u20)(NimStringV2 key_p0);
+N_LIB_PRIVATE N_NIMCALL(tySequence__sM4lkSb7zS6F7OVMvW9cffQ, nsuSplitChar)(NimStringV2 s_p0, NIM_CHAR sep_p1, NI maxsplit_p2);
 N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___system_u3869)(tySequence__sM4lkSb7zS6F7OVMvW9cffQ dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqsink___uiZapp_u321)(tySequence__WlwZdfMedfBDJzggiUE9c8g* dest_p0, tySequence__WlwZdfMedfBDJzggiUE9c8g src_p1);
+N_LIB_PRIVATE N_NIMCALL(tySequence__WlwZdfMedfBDJzggiUE9c8g, parseScript__uiZapp_u128)(NimStringV2 spec_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___uiZapp_u312)(tySequence__WlwZdfMedfBDJzggiUE9c8g dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqcopy___system_u2708)(NimStringV2* dest_p0, NimStringV2 src_p1);
+N_LIB_PRIVATE N_NIMCALL(void, runUi__uiZapp_u3680)(void);
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, existsEnv__stdZenvvars_u20)(NimStringV2 key_p0);
 N_LIB_PRIVATE N_NIMCALL(void, nimTestErrorFlag)(void);
 N_LIB_PRIVATE N_NIMCALL(void, atmdotdotatsdottoolsatsnimatslibatssystemdotnim_Init000)(void);
 N_LIB_PRIVATE N_NIMCALL(void, atmgtsatsselftestdotnim_Init000)(void);
+N_LIB_PRIVATE N_NIMCALL(void, atmuiatsthemedotnim_Init000)(void);
 N_LIB_PRIVATE N_NIMCALL(void, atmuiatsappdotnim_Init000)(void);
 N_LIB_PRIVATE N_NIMCALL(void, NimMainModule)(void);
 static const struct {
@@ -259,7 +277,7 @@ static const struct {
 static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_35 = {2, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_34};
 static const struct {
   NI cap; NIM_CHAR data[31+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_37 = { 31 | NIM_STRLIT_FLAG, "GBA Tileset Studio (Nim) v1.0.2" };
+} TM__JuX3vfDXqIsZTSo3869awJw_37 = { 31 | NIM_STRLIT_FLAG, "GBA Tileset Studio (Nim) v1.2.0" };
 static const struct {
   NI cap; NIM_CHAR data[52+1];
 } TM__JuX3vfDXqIsZTSo3869awJw_39 = { 52 | NIM_STRLIT_FLAG, "usage: gba-tileset-studio --export-demo <output.zip>" };
@@ -296,94 +314,110 @@ static const struct {
 } TM__JuX3vfDXqIsZTSo3869awJw_54 = { 11 | NIM_STRLIT_FLAG, "--load-demo" };
 static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_55 = {11, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_54};
 static const struct {
-  NI cap; NIM_CHAR data[26+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_59 = { 26 | NIM_STRLIT_FLAG, "GBA Tileset Studio (Nim) v" };
-static const struct {
-  NI cap; NIM_CHAR data[5+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_60 = { 5 | NIM_STRLIT_FLAG, "1.0.2" };
-static const struct {
-  NI cap; NIM_CHAR data[0+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_62 = { 0 | NIM_STRLIT_FLAG, "" };
-static const struct {
-  NI cap; NIM_CHAR data[40+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_64 = { 40 | NIM_STRLIT_FLAG, "  (no arguments)          launch the GUI" };
-static const struct {
-  NI cap; NIM_CHAR data[66+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_66 = { 66 | NIM_STRLIT_FLAG, "  --software, --sw        launch the GUI with Mesa software OpenGL" };
-static const struct {
-  NI cap; NIM_CHAR data[64+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_68 = { 64 | NIM_STRLIT_FLAG, "                          (for broken GPU driver stacks; the GUI" };
-static const struct {
-  NI cap; NIM_CHAR data[58+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_70 = { 58 | NIM_STRLIT_FLAG, "                          also retries this automatically)" };
-static const struct {
-  NI cap; NIM_CHAR data[60+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_72 = { 60 | NIM_STRLIT_FLAG, "  --selftest              run the headless engine test-suite" };
-static const struct {
-  NI cap; NIM_CHAR data[66+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_74 = { 66 | NIM_STRLIT_FLAG, "  --export-demo <f.zip>   export the demo tileset as a Porymap ZIP" };
-static const struct {
-  NI cap; NIM_CHAR data[39+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_76 = { 39 | NIM_STRLIT_FLAG, "  --version               print version" };
-static const struct {
-  NI cap; NIM_CHAR data[18+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_77 = { 18 | NIM_STRLIT_FLAG, "unknown argument: " };
-static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_78 = {18, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_77};
-static const struct {
-  NI cap; NIM_CHAR data[13+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_79 = { 13 | NIM_STRLIT_FLAG, " (try --help)" };
-static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_80 = {13, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_79};
+  NI cap; NIM_CHAR data[10+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_56 = { 10 | NIM_STRLIT_FLAG, "--settings" };
+static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_57 = {10, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_56};
 static const struct {
   NI cap; NIM_CHAR data[7+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_81 = { 7 | NIM_STRLIT_FLAG, "DISPLAY" };
-static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_82 = {7, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_81};
+} TM__JuX3vfDXqIsZTSo3869awJw_58 = { 7 | NIM_STRLIT_FLAG, "--hover" };
+static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_59 = {7, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_58};
 static const struct {
-  NI cap; NIM_CHAR data[15+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_83 = { 15 | NIM_STRLIT_FLAG, "WAYLAND_DISPLAY" };
-static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_84 = {15, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_83};
+  NI cap; NIM_CHAR data[8+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_60 = { 8 | NIM_STRLIT_FLAG, "--script" };
+static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_61 = {8, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_60};
+static const struct {
+  NI cap; NIM_CHAR data[26+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_67 = { 26 | NIM_STRLIT_FLAG, "GBA Tileset Studio (Nim) v" };
+static const struct {
+  NI cap; NIM_CHAR data[5+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_68 = { 5 | NIM_STRLIT_FLAG, "1.2.0" };
+static const struct {
+  NI cap; NIM_CHAR data[0+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_70 = { 0 | NIM_STRLIT_FLAG, "" };
+static const struct {
+  NI cap; NIM_CHAR data[40+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_72 = { 40 | NIM_STRLIT_FLAG, "  (no arguments)          launch the GUI" };
+static const struct {
+  NI cap; NIM_CHAR data[66+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_74 = { 66 | NIM_STRLIT_FLAG, "  --software, --sw        launch the GUI with Mesa software OpenGL" };
+static const struct {
+  NI cap; NIM_CHAR data[64+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_76 = { 64 | NIM_STRLIT_FLAG, "                          (for broken GPU driver stacks; the GUI" };
 static const struct {
   NI cap; NIM_CHAR data[58+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_86 = { 58 | NIM_STRLIT_FLAG, "No DISPLAY/WAYLAND_DISPLAY found \342\200\224 cannot open a window." };
+} TM__JuX3vfDXqIsZTSo3869awJw_78 = { 58 | NIM_STRLIT_FLAG, "                          also retries this automatically)" };
+static const struct {
+  NI cap; NIM_CHAR data[60+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_80 = { 60 | NIM_STRLIT_FLAG, "  --selftest              run the headless engine test-suite" };
+static const struct {
+  NI cap; NIM_CHAR data[66+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_82 = { 66 | NIM_STRLIT_FLAG, "  --export-demo <f.zip>   export the demo tileset as a Porymap ZIP" };
+static const struct {
+  NI cap; NIM_CHAR data[39+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_84 = { 39 | NIM_STRLIT_FLAG, "  --version               print version" };
+static const struct {
+  NI cap; NIM_CHAR data[18+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_85 = { 18 | NIM_STRLIT_FLAG, "unknown argument: " };
+static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_86 = {18, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_85};
+static const struct {
+  NI cap; NIM_CHAR data[13+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_87 = { 13 | NIM_STRLIT_FLAG, " (try --help)" };
+static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_88 = {13, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_87};
+static const struct {
+  NI cap; NIM_CHAR data[7+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_89 = { 7 | NIM_STRLIT_FLAG, "DISPLAY" };
+static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_90 = {7, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_89};
+static const struct {
+  NI cap; NIM_CHAR data[15+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_91 = { 15 | NIM_STRLIT_FLAG, "WAYLAND_DISPLAY" };
+static const NimStringV2 TM__JuX3vfDXqIsZTSo3869awJw_92 = {15, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_91};
+static const struct {
+  NI cap; NIM_CHAR data[58+1];
+} TM__JuX3vfDXqIsZTSo3869awJw_94 = { 58 | NIM_STRLIT_FLAG, "No DISPLAY/WAYLAND_DISPLAY found \342\200\224 cannot open a window." };
 static const struct {
   NI cap; NIM_CHAR data[62+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_88 = { 62 | NIM_STRLIT_FLAG, "Use --selftest or --export-demo for headless operation, or run" };
+} TM__JuX3vfDXqIsZTSo3869awJw_96 = { 62 | NIM_STRLIT_FLAG, "Use --selftest or --export-demo for headless operation, or run" };
 static const struct {
   NI cap; NIM_CHAR data[36+1];
-} TM__JuX3vfDXqIsZTSo3869awJw_90 = { 36 | NIM_STRLIT_FLAG, "inside a graphical session / ssh -X." };
+} TM__JuX3vfDXqIsZTSo3869awJw_98 = { 36 | NIM_STRLIT_FLAG, "inside a graphical session / ssh -X." };
 static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_36 = {{31, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_37}}
 ;
 static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_38 = {{52, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_39}}
 ;
-static NIM_CONST tyArray__Re75IspeoxXy2oCZHwcRrA TM__JuX3vfDXqIsZTSo3869awJw_58 = {{26, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_59},
-{5, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_60}}
+static NIM_CONST tyArray__Re75IspeoxXy2oCZHwcRrA TM__JuX3vfDXqIsZTSo3869awJw_66 = {{26, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_67},
+{5, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_68}}
 ;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_61 = {{0, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_62}}
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_69 = {{0, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_70}}
 ;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_63 = {{40, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_64}}
-;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_65 = {{66, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_66}}
-;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_67 = {{64, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_68}}
-;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_69 = {{58, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_70}}
-;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_71 = {{60, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_72}}
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_71 = {{40, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_72}}
 ;
 static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_73 = {{66, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_74}}
 ;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_75 = {{39, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_76}}
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_75 = {{64, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_76}}
 ;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_85 = {{58, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_86}}
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_77 = {{58, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_78}}
 ;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_87 = {{62, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_88}}
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_79 = {{60, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_80}}
 ;
-static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_89 = {{36, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_90}}
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_81 = {{66, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_82}}
+;
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_83 = {{39, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_84}}
+;
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_93 = {{58, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_94}}
+;
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_95 = {{62, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_96}}
+;
+static NIM_CONST tyArray__nHXaesL0DJZHyVS07ARPRA TM__JuX3vfDXqIsZTSo3869awJw_97 = {{36, (NimStrPayload*)&TM__JuX3vfDXqIsZTSo3869awJw_98}}
 ;
 extern NIM_THREADVAR Exception* currException__system_u4154;
 extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
-extern NI gScreenshotFrame__uiZapp_u90;
-extern NIM_BOOL gLoadDemoOnStart__uiZapp_u91;
-extern NimStringV2 gScreenshotPath__uiZapp_u89;
+extern NI gScreenshotFrame__uiZapp_u111;
+extern NIM_BOOL gLoadDemoOnStart__uiZapp_u112;
+extern NIM_BOOL gStartInSettings__uiZapp_u113;
+extern NI gHoverX__uiZapp_u114;
+extern NI gHoverY__uiZapp_u115;
+extern tySequence__WlwZdfMedfBDJzggiUE9c8g gScript__uiZapp_u125;
+extern NimStringV2 gScreenshotPath__uiZapp_u110;
 extern tySequence__sM4lkSb7zS6F7OVMvW9cffQ failures__gtsZselftest_u39;
 static N_INLINE(int, nimCmpMem)(void* a_p0, void* b_p1, NI size_p2) {
 	int result;
@@ -670,80 +704,159 @@ LA38_: ;
 			{
 				while (1) {
 					NI T49_;
-					NI TM__JuX3vfDXqIsZTSo3869awJw_57;
+					NI TM__JuX3vfDXqIsZTSo3869awJw_65;
 					T49_ = args_1.len;
 					if (!(i_2 < T49_)) goto LA48;
 					if (i_2 < 0 || i_2 >= args_1.len){ raiseIndexError2(i_2,args_1.len-1); goto LA21_;
 					}
 					if (eqStrings(args_1.p->data[i_2], TM__JuX3vfDXqIsZTSo3869awJw_53)) goto LA50_;
 					if (eqStrings(args_1.p->data[i_2], TM__JuX3vfDXqIsZTSo3869awJw_55)) goto LA51_;
-					goto LA52_;
+					if (eqStrings(args_1.p->data[i_2], TM__JuX3vfDXqIsZTSo3869awJw_57)) goto LA52_;
+					if (eqStrings(args_1.p->data[i_2], TM__JuX3vfDXqIsZTSo3869awJw_59)) goto LA53_;
+					if (eqStrings(args_1.p->data[i_2], TM__JuX3vfDXqIsZTSo3869awJw_61)) goto LA54_;
+					goto LA55_;
 					LA50_: ;
 					{
-						NI TM__JuX3vfDXqIsZTSo3869awJw_56;
-						if (nimAddInt(i_2, ((NI)1), &TM__JuX3vfDXqIsZTSo3869awJw_56)) { raiseOverflow(); goto LA21_;
+						NI TM__JuX3vfDXqIsZTSo3869awJw_62;
+						if (nimAddInt(i_2, ((NI)1), &TM__JuX3vfDXqIsZTSo3869awJw_62)) { raiseOverflow(); goto LA21_;
 						};
-						i_2 = (NI)(TM__JuX3vfDXqIsZTSo3869awJw_56);
+						i_2 = (NI)(TM__JuX3vfDXqIsZTSo3869awJw_62);
 						{
-							NI T57_;
 							NI T60_;
-							T57_ = args_1.len;
-							if (!(i_2 < T57_)) goto LA58_;
+							NI T63_;
+							T60_ = args_1.len;
+							if (!(i_2 < T60_)) goto LA61_;
 							if (i_2 < 0 || i_2 >= args_1.len){ raiseIndexError2(i_2,args_1.len-1); goto LA21_;
 							}
-							T60_ = (NI)0;
-							T60_ = nsuParseInt(args_1.p->data[i_2]);
+							T63_ = (NI)0;
+							T63_ = nsuParseInt(args_1.p->data[i_2]);
 							if (NIM_UNLIKELY(*nimErr_)) goto LA21_;
-							gScreenshotFrame__uiZapp_u90 = T60_;
+							gScreenshotFrame__uiZapp_u111 = T63_;
 						}
-LA58_: ;
+LA61_: ;
 					}
-					goto LA53_;
+					goto LA56_;
 					LA51_: ;
 					{
-						gLoadDemoOnStart__uiZapp_u91 = NIM_TRUE;
+						gLoadDemoOnStart__uiZapp_u112 = NIM_TRUE;
 					}
-					goto LA53_;
+					goto LA56_;
 					LA52_: ;
+					{
+						gStartInSettings__uiZapp_u113 = NIM_TRUE;
+					}
+					goto LA56_;
+					LA53_: ;
+					{
+						NI TM__JuX3vfDXqIsZTSo3869awJw_63;
+						if (nimAddInt(i_2, ((NI)1), &TM__JuX3vfDXqIsZTSo3869awJw_63)) { raiseOverflow(); goto LA21_;
+						};
+						i_2 = (NI)(TM__JuX3vfDXqIsZTSo3869awJw_63);
+						{
+							NI T69_;
+							tySequence__sM4lkSb7zS6F7OVMvW9cffQ parts_1;
+							tySequence__sM4lkSb7zS6F7OVMvW9cffQ T73_;
+							T69_ = args_1.len;
+							if (!(i_2 < T69_)) goto LA70_;
+							parts_1.len = 0; parts_1.p = NIM_NIL;
+							if (i_2 < 0 || i_2 >= args_1.len){ raiseIndexError2(i_2,args_1.len-1); goto LA72_;
+							}
+							T73_.len = 0; T73_.p = NIM_NIL;
+							T73_ = nsuSplitChar(args_1.p->data[i_2], 44, ((NI)-1));
+							if (NIM_UNLIKELY(*nimErr_)) {eqdestroy___system_u3869(T73_); goto LA72_;}
+							parts_1 = T73_;
+							{
+								NI T76_;
+								NI T79_;
+								NI T80_;
+								T76_ = parts_1.len;
+								if (!(T76_ == ((NI)2))) goto LA77_;
+								if (((NI)0) < 0 || ((NI)0) >= parts_1.len){ raiseIndexError2(((NI)0),parts_1.len-1); goto LA72_;
+								}
+								T79_ = (NI)0;
+								T79_ = nsuParseInt(parts_1.p->data[((NI)0)]);
+								if (NIM_UNLIKELY(*nimErr_)) goto LA72_;
+								gHoverX__uiZapp_u114 = T79_;
+								if (((NI)1) < 0 || ((NI)1) >= parts_1.len){ raiseIndexError2(((NI)1),parts_1.len-1); goto LA72_;
+								}
+								T80_ = (NI)0;
+								T80_ = nsuParseInt(parts_1.p->data[((NI)1)]);
+								if (NIM_UNLIKELY(*nimErr_)) goto LA72_;
+								gHoverY__uiZapp_u115 = T80_;
+							}
+LA77_: ;
+							{
+								LA72_:;
+							}
+							{
+								eqdestroy___system_u3869(parts_1);
+							}
+							if (NIM_UNLIKELY(*nimErr_)) goto LA21_;
+						}
+LA70_: ;
+					}
+					goto LA56_;
+					LA54_: ;
+					{
+						NI TM__JuX3vfDXqIsZTSo3869awJw_64;
+						if (nimAddInt(i_2, ((NI)1), &TM__JuX3vfDXqIsZTSo3869awJw_64)) { raiseOverflow(); goto LA21_;
+						};
+						i_2 = (NI)(TM__JuX3vfDXqIsZTSo3869awJw_64);
+						{
+							NI T86_;
+							tySequence__WlwZdfMedfBDJzggiUE9c8g T89_;
+							T86_ = args_1.len;
+							if (!(i_2 < T86_)) goto LA87_;
+							if (i_2 < 0 || i_2 >= args_1.len){ raiseIndexError2(i_2,args_1.len-1); goto LA21_;
+							}
+							T89_.len = 0; T89_.p = NIM_NIL;
+							T89_ = parseScript__uiZapp_u128(args_1.p->data[i_2]);
+							if (NIM_UNLIKELY(*nimErr_)) {eqdestroy___uiZapp_u312(T89_); goto LA21_;}
+							eqsink___uiZapp_u321((&gScript__uiZapp_u125), T89_);
+						}
+LA87_: ;
+					}
+					goto LA56_;
+					LA55_: ;
 					{
 						if (i_2 < 0 || i_2 >= args_1.len){ raiseIndexError2(i_2,args_1.len-1); goto LA21_;
 						}
-						eqcopy___system_u2708((&gScreenshotPath__uiZapp_u89), args_1.p->data[i_2]);
+						eqcopy___system_u2708((&gScreenshotPath__uiZapp_u110), args_1.p->data[i_2]);
 					}
-LA53_: ;
-					if (nimAddInt(i_2, ((NI)1), &TM__JuX3vfDXqIsZTSo3869awJw_57)) { raiseOverflow(); goto LA21_;
+LA56_: ;
+					if (nimAddInt(i_2, ((NI)1), &TM__JuX3vfDXqIsZTSo3869awJw_65)) { raiseOverflow(); goto LA21_;
 					};
-					i_2 = (NI)(TM__JuX3vfDXqIsZTSo3869awJw_57);
+					i_2 = (NI)(TM__JuX3vfDXqIsZTSo3869awJw_65);
 				} LA48: ;
 			}
-			runUi__uiZapp_u3072();
+			runUi__uiZapp_u3680();
 			if (NIM_UNLIKELY(*nimErr_)) goto LA21_;
 			quit__system_u8238(((NI)0));
 		}
 		goto LA29_;
 		LA27_: ;
 		{
-			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_58, 2);
-			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_61, 1);
-			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_63, 1);
-			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_65, 1);
-			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_67, 1);
+			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_66, 2);
 			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_69, 1);
 			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_71, 1);
 			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_73, 1);
 			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_75, 1);
+			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_77, 1);
+			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_79, 1);
+			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_81, 1);
+			echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_83, 1);
 			quit__system_u8238(((NI)0));
 		}
 		goto LA29_;
 		LA28_: ;
 		{
-			tyArray__24KAM9afIUgUaqBaEBB6r9bg T65_;
-			T65_[0] = TM__JuX3vfDXqIsZTSo3869awJw_78;
+			tyArray__24KAM9afIUgUaqBaEBB6r9bg T93_;
+			T93_[0] = TM__JuX3vfDXqIsZTSo3869awJw_86;
 			if (((NI)0) < 0 || ((NI)0) >= args_1.len){ raiseIndexError2(((NI)0),args_1.len-1); goto LA21_;
 			}
-			T65_[1] = args_1.p->data[((NI)0)];
-			T65_[2] = TM__JuX3vfDXqIsZTSo3869awJw_80;
-			echoBinSafe(T65_, 3);
+			T93_[1] = args_1.p->data[((NI)0)];
+			T93_[2] = TM__JuX3vfDXqIsZTSo3869awJw_88;
+			echoBinSafe(T93_, 3);
 			quit__system_u8238(((NI)2));
 		}
 LA29_: ;
@@ -759,28 +872,28 @@ LA29_: ;
 	}
 LA19_: ;
 	{
-		NIM_BOOL T70_;
-		NIM_BOOL T71_;
-		NIM_BOOL T73_;
-		T70_ = (NIM_BOOL)0;
-		T71_ = (NIM_BOOL)0;
-		T71_ = existsEnv__stdZenvvars_u20(TM__JuX3vfDXqIsZTSo3869awJw_82);
+		NIM_BOOL T98_;
+		NIM_BOOL T99_;
+		NIM_BOOL T101_;
+		T98_ = (NIM_BOOL)0;
+		T99_ = (NIM_BOOL)0;
+		T99_ = existsEnv__stdZenvvars_u20(TM__JuX3vfDXqIsZTSo3869awJw_90);
 		if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
-		T70_ = !(T71_);
-		if (!(T70_)) goto LA72_;
-		T73_ = (NIM_BOOL)0;
-		T73_ = existsEnv__stdZenvvars_u20(TM__JuX3vfDXqIsZTSo3869awJw_84);
+		T98_ = !(T99_);
+		if (!(T98_)) goto LA100_;
+		T101_ = (NIM_BOOL)0;
+		T101_ = existsEnv__stdZenvvars_u20(TM__JuX3vfDXqIsZTSo3869awJw_92);
 		if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
-		T70_ = !(T73_);
-LA72_: ;
-		if (!T70_) goto LA74_;
-		echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_85, 1);
-		echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_87, 1);
-		echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_89, 1);
+		T98_ = !(T101_);
+LA100_: ;
+		if (!T98_) goto LA102_;
+		echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_93, 1);
+		echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_95, 1);
+		echoBinSafe(TM__JuX3vfDXqIsZTSo3869awJw_97, 1);
 		quit__system_u8238(((NI)1));
 	}
-LA74_: ;
-	runUi__uiZapp_u3072();
+LA102_: ;
+	runUi__uiZapp_u3680();
 	if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
 	{
 		LA1_:;
@@ -794,6 +907,7 @@ LA74_: ;
 
 N_LIB_PRIVATE void PreMainInner(void) {
 	atmgtsatsselftestdotnim_Init000();
+	atmuiatsthemedotnim_Init000();
 	atmuiatsappdotnim_Init000();
 }
 
@@ -842,8 +956,9 @@ NIM_BOOL* nimErr_;
 nimErr_ = nimErrorFlag();
 	main__main_u8();
 	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	if (gScreenshotPath__uiZapp_u89.p && !(gScreenshotPath__uiZapp_u89.p->cap & NIM_STRLIT_FLAG)) {
- deallocShared(gScreenshotPath__uiZapp_u89.p);
+	eqdestroy___uiZapp_u312(gScript__uiZapp_u125);
+	if (gScreenshotPath__uiZapp_u110.p && !(gScreenshotPath__uiZapp_u110.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(gScreenshotPath__uiZapp_u110.p);
 }
 	eqdestroy___system_u3869(failures__gtsZselftest_u39);
 	BeforeRet_: ;

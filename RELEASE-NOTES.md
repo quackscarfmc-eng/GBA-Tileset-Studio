@@ -1,3 +1,245 @@
+# v2.2.1
+
+Build-system fix — no editor functionality changed:
+
+* **`build.sh` now works when the project directory contains spaces or
+  parentheses.** If the sources were unpacked into a folder like
+  `gba-tileset-studio-nim (1)` (the name browsers give a duplicate
+  download), the compile succeeded but the final link failed with
+  `sh: -c: line 1: syntax error near unexpected token '('`.
+  Cause: Nim splices `--passL` values verbatim into the gcc command line
+  and runs it through `sh -c` without adding quotes of its own, so the
+  unquoted raylib/X11 library paths split into bare shell tokens.
+  All path-like linker flags (`libraylib.a`, the X11/OpenGL libraries,
+  the Wayland libraries) are now single-quoted on the generated command
+  line, so any directory name works. Workaround for older versions:
+  rename the folder so it contains no spaces/parentheses.
+
+# v2.2.0
+
+Manual tile-size selection and a smart tile indexer for imported images
+(self-test grew from 374 to 401 checks; all 374 existing checks still pass
+unchanged):
+
+* **Smart tile indexer** — automatic tile identification on import. Instead
+  of scoring six fixed candidate sizes on an origin-aligned grid, the new
+  detector (`smartdetect.nim`) scans every grid pitch from 4 to 64 px and
+  every grid origin offset per axis, over a per-column/per-row
+  boundary-energy profile that respects transparency (alpha < 128 and the
+  magenta key produce no false edges). It correctly identifies the tiles
+  of an imported image — typically 16×16 px — and additionally:
+  * **origin offsets**: art that does not start at pixel (0,0) is detected
+    (e.g. a 16 px grid whose first tile begins at (3,5)) and the sheet is
+    repacked so slicing starts exactly on tile boundaries.
+  * **separator bands**: sheets whose tiles are separated by 1–4 px of
+    solid colour or transparency (grid pitch = tile + gap, e.g. 16 px
+    tiles at a 17 px pitch) are split into tile + gap automatically; the
+    gap never lands inside a metatile. The split is confirmed by a
+    second-peak analysis plus an internal-uniformity check (a separator
+    column is nearly constant down the sheet), so ordinary art structure
+    cannot trigger it.
+  * **confidence**: every detection reports a 0–100% match shown in the
+    import dialog and the import toast; flat images and ambiguous nested
+    grids (e.g. uniform 8 px art inside 16 px metatiles) still fall back
+    to the native 16 px grid, matching the previous contract.
+  * `detectTileSize` and the CLI's `--tile auto` delegate to the smart
+    indexer, so GUI and build pipelines share one detector.
+* **Manual tile size** — the import dialog's source-grid dropdown gains a
+  **Custom** entry: any tile size from 4 to 128 px can be typed manually
+  (numeric field), overriding the detector entirely. The `convert --tile`
+  option accepts the same range headlessly. The preview overlay draws the
+  detected grid (origin + pitch) in smart mode and the chosen size in
+  manual mode; cell counts, the GBA-limits prompt and the subtile
+  estimate follow the effective grid.
+
+# v2.1.0
+
+Accurate preprocessing for extremely large tilesets, raw (unindexed)
+imports and GBA sub-tilesets (self-test grew from 307 to 374 checks;
+all 307 existing checks — including the byte-exact TS parity fixtures —
+still pass unchanged):
+
+* **Indexing-quality analysis on import** — the import dialog now scans the
+  decoded image and counts its distinct 15-bit colours before anything is
+  committed. Above 15 colours a single GBA palette must merge colours, so
+  the dialog warns with the exact count and offers three indexing modes:
+  * **16 colours** — the classic quantized import (unchanged, still
+    bit-exact with the web app's median-cut engine).
+  * **Colour-group (exact)** — the v2.0 grouped indexing, now a peer mode
+    with its threshold slider.
+  * **Raw (no index)** — *don't index the colours for now*: the palette
+    keeps up to 255 colours VERBATIM in frequency order (lossless for
+    ≤ 255 colours; a larger colour count keeps the 255 most frequent and
+    nearest-maps the rest, honestly counted in pixels). Raw sheets are
+    flagged `RAW` in the palette panel (which grows to all 256 swatches),
+    round-trip through `.tilesetproj` (the sheet codec now accepts 1–256
+    entry primary palettes), compact without losing colours, and export
+    with explicit warnings — the raw palette is planned exactly like a
+    hi-colour group (top 15 by usage per slot, every shifted pixel
+    counted) instead of being silently truncated.
+  * Oversized imports report **live quantization progress %** in the
+    progress modal, and `convert` gains `--no-index` for pipelines.
+* **GBA sub-tilesets** — carve pokeemerald-sized tilesets out of an
+  oversized sheet by manually selecting metatiles:
+  * The import dialog **prompts**: when the import would exceed the
+    pokeemerald caps (predicted metatiles, plus an RGB-content unique-
+    subtile upper bound for native-16 grids), an amber *GBA LIMITS* panel
+    offers *Open the sub-tileset builder after import* — pre-ticked — and
+    the builder opens the moment the import lands.
+  * The builder (also always reachable via the header's *Sub-tilesets*
+    button) shows the full source grid (click to toggle, drag to paint,
+    All / None / Invert) with **live budgets**: metatiles ≤ 512, unique
+    8×8 subtiles ≤ 1024 and palette slots ≤ 16, maintained incrementally
+    via patch-refcount tables — instant even on thousand-metatile sheets.
+    Creation is blocked while over budget, with the reasons listed.
+  * *Create from selection* copies the selected blocks in sheet order with
+    sequential ids, labels, behaviours and layers verbatim; colour groups
+    ride along re-based (slot 0 stays the primary). **The source sheet is
+    never modified** — the imported layout is untouched by design.
+    There is **no limit** on how many sub-tilesets exist.
+  * Every sub-tileset is listed with a mini preview, its budgets and
+    badges (hi-colour / raw), and can be renamed, deleted, **exported as
+    its own Porymap ZIP** or opened in the editor as an undoable copy.
+  * Sub-tilesets persist in `.tilesetproj` under an optional `subTilesets`
+    key (omitted when empty, so old files — and the web app — are
+    unaffected); the sheet JSON codec moved to a single shared
+    implementation so project and sub-tileset serialization can never
+    drift. The parser also tolerates a partial last row (the state
+    `deleteBlocks` has always produced).
+
+# v2.0.0
+
+The two big engines — full parity with the web application (self-test grew
+from 232 to 307 checks; cross-engine verdict PERFECT including the new
+grouping stage):
+
+* **Smart colour grouping (exact colour-group indexing)** — the port of the
+  original's most demanding module. Blocks are clustered into
+  palette-feasible colour groups; every group's palette holds its colours
+  VERBATIM — pixels are never rewritten. Metatiles over 15 unique colours get
+  verbatim hi-colour palettes (up to 256 entries) instead of being averaged
+  away; over-budget sheets report honest slot pressure and export maps slots
+  explicitly with per-group warnings.
+  * A **Groups dialog** (header → *Groups*) previews the whole plan before
+    anything is committed: block grid with group chips, per-group colour
+    counts and hi-colour flags, the merge log, a threshold slider with live
+    re-analysis on a worker thread, group renaming and one-undoable-step
+    apply / clear.
+  * The sheet view gains **group chips** (*Chips* toggle) and the metatile
+    panel a **Colour group** selector for manual per-block reassignment.
+  * The import dialog gains **Colour-group (exact)** indexing (with its own
+    threshold) — imports that far exceed 16 colours keep every pixel exact.
+  * Verified two ways: the cross-engine harness runs the TS engine and this
+    port on a 6,144-metatile stress sheet and diffs *everything* — member
+    ids, union histograms, merge logs, palettes, 1.57 M indexed pixels —
+    bit-exact; and the self-test round-trips the stress sheet through
+    grouped import → apply → export ZIP → re-import → project save/load with
+    **1,566,594 of 1,566,594 opaque pixels bit-exact** (~0.3 s import).
+* **Prefab system** — capture, library and stamping:
+  * **Capture** in the import dialog: drag a region on the source preview
+    (cell-snapped, wheel zoom anchored under the cursor, right-drag pan),
+    name it and *Save prefab* — the region is cropped, resampled exactly
+    like the import, quantized onto its own dedicated 16-colour palette and
+    sliced into blocks, all through the shared pipeline.
+  * A **Prefabs dock** (bottom of the tools panel) lists the library with
+    mini previews and offers **Stamp** into the current sheet (appending
+    rows as needed), inline **rename** and **delete** (with confirmation).
+  * **Stamp after import**: tick library prefabs in the import dialog (live
+    metatile counter) and they are stamped onto the sheet the moment the
+    import finishes — colours remapped (exact 15-bit first, nearest dE00
+    otherwise), labelled `NAME_ROW_COL` for Porymap.
+  * The library persists at `~/.local/share/gba-tileset-studio/prefabs.json`,
+    merges (by id) with project-embedded prefabs on open and rides project
+    save/export verbatim (the v1.3.0 preservation guarantee).
+* **Fixed**: duplicating a metatile or adding a blank row on a *narrow*
+  sheet (an import fewer than 8 cells wide) crashed the sheet texture
+  build — rows are now tracked with the sheet's own width (the engine
+  self-test covers the regression).
+
+# v1.4.0
+
+Import & export breadth — self-sufficient for the sheets people actually
+have (self-test grew from 167 to 232 checks; cross-engine verdict PERFECT):
+
+* **Source-tile detection & resizing** — imports default to native 16×16
+  (nothing is resized without your say-so), but sheets on other grids can be
+  handled: *Auto-detect* scores the standard grids (8/16/24/32/48/64 px) and
+  every choice resamples each source cell to 16 px — exact area-average for
+  integer downscale, crisp nearest-neighbour otherwise. A standalone
+  *Resize tileset* action applies the same engine to an already-loaded
+  sheet as an undoable operation.
+* **Import dialog with preview** — the decoded image renders in the dialog
+  (fit or zoomed, wheel control, drag panning) with the source grid
+  overlaid and the remove-empty and grid controls inline; the import
+  button reports the resulting metatile count.
+* **Export options** — *Export colour groups as separate tilesets* writes
+  each group as a palette-exact tileset folder under `groups/` (metatile
+  ids re-based, mapping documented in the ZIP README) and *Include
+  prefabs.json* documents the prefab library for the exported sheet. The
+  fixed single-tileset path remains the default.
+* **Editor & palette batch** — rotate the metatile selection 90°; per-swatch
+  palette usage counts with a compact-palette action (drops unused and
+  duplicate slots, colours stay exact); palette import/export in JASC `.pal`
+  and GIMP `.gpl` (colours remap through the exact-match/nearest engine);
+  recent projects in the header; pixel-editor zoom via Ctrl+wheel with
+  middle-drag panning and shift-constrained strokes; a metatile filter box
+  for the sheet view.
+* **Porymap tileset folder import** — point the import at a decomp tileset
+  folder (`tiles.png` + `palettes/*.pal` + `metatiles.bin` …) and it loads
+  directly, no zipping required (`--import-zip` accepts folders too).
+* **Desktop integration** — window size and position are remembered and
+  restored (clamped to the monitor); `./build.sh --install` installs the
+  binary, a `.desktop` entry, a hicolor icon and the `.tilesetproj` MIME
+  association into `~/.local` — no root required.
+* **Headless convert verb** — `gba-tileset-studio convert <input> -o
+  <out.zip>` for build pipelines: PNG, `.tilesetproj` or Porymap ZIP/folder
+  in, options-aware Porymap ZIP out (`--tile`, `--resample`,
+  `--remove-empty`, `--grouped`, `--threshold`, `--group-split`,
+  `--prefabs-json`), one-line summary to stderr, non-zero exit on failure.
+  Uses the same import pipeline and exporter as the GUI, so the two can
+  never drift apart.
+* *Internal*: the 1,800-line `app.nim` was split into per-view modules
+  (`src/ui/views/`) with identical behaviour, gated on screenshot-equal
+  before/after runs — the foundation the v2.0.0 dialogs build on.
+
+# v1.3.0
+
+Fidelity and responsiveness — zero data loss and a full round-trip workflow
+(every engine change proven bit-exact against the original TypeScript engine;
+self-test grew from 102 to 167 checks, cross-engine verdict PERFECT):
+
+* **Prefab preservation fixed** — saving a project no longer silently
+  discards its embedded prefab library (the v1.2.0 serializer always wrote
+  an empty `prefabs` array). Prefabs now round-trip through `.tilesetproj`
+  save/open verbatim, and opening a project merges its prefabs into the
+  global library at `~/.local/share/gba-tileset-studio/prefabs.json` (by id,
+  like the web app's store). Verified field-for-field against the TS engine.
+* **Porymap ZIP import** — exported ZIPs (and third-party Porymap tileset
+  bundles) can be re-imported for continued editing: `studio_meta.json` v2
+  restores the full project pixel-perfect (colour groups and per-block
+  palette slots included), the legacy v1 format is converted, and plain
+  `tiles.png` + `palettes.json` + `metatiles.bin` + `metatile_attributes.bin`
+  (+ optional labels) are reconstructed bit-exactly, including u16 ref-word
+  and attribute unpacking, flips and multi-palette slots. Drag & drop a
+  `.zip` onto the window, use Import, or run headless:
+  `gba-tileset-studio --import-zip <file.zip>`.
+* **Porymap tileset folders import too** — point the import at a decomp
+  tileset folder (`tiles.png` + `palettes/00.pal ...`) and it loads directly,
+  no need to zip it first.
+* **Threaded import with progress** — PNG imports (decode, quantize, slice)
+  run on a worker thread; the import modal shows the current stage with a
+  progress bar and a Cancel button, and the window stays interactive while
+  large sheets quantize (a 16,384-metatile import completes with the UI
+  responsive throughout). Textures upload only after the worker joins.
+* **Background metatile flag** — the studio-only background flag (already
+  round-tripped through projects, studio_meta and ZIP export) finally has an
+  editor control: a toggle in the metatile properties pane.
+* **Behavior table generator** — `tools/gen_behaviors.py` regenerates
+  `src/gts/behaviors.nim` from a `metatile_behaviors.h` header (local file
+  or URL); `--selftest` mode proves the committed table regenerates
+  byte-identically from the bundled fixture. Updating behaviors is now a
+  script run instead of a hand edit of generated code.
+
 # v1.2.0
 
 Resizable panes, settings polish and a batch of UI fixes found by scripted

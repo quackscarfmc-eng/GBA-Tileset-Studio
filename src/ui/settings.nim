@@ -17,6 +17,13 @@ type
     paneLeft*: int
     paneRight*: int
     paneEditH*: int
+    # remembered window bounds (P2-5); 0 = default size/position
+    winX*: int
+    winY*: int
+    winW*: int
+    winH*: int
+    # recently opened .tilesetproj files (most recent first, max 6)
+    recentFiles*: seq[string]
 
 proc defaultSettings*(): Settings =
   Settings(theme: thDark, scale: 1.0'f32)
@@ -56,6 +63,18 @@ proc loadSettings*(): Settings =
       result.paneRight = clampPane(j["paneRight"].getInt(), 200, 700)
     if j.hasKey("paneEditH"):
       result.paneEditH = clampPane(j["paneEditH"].getInt(), 110, 700)
+    if j.hasKey("winX"):
+      result.winX = j["winX"].getInt()
+    if j.hasKey("winY"):
+      result.winY = j["winY"].getInt()
+    if j.hasKey("winW"):
+      result.winW = j["winW"].getInt()
+    if j.hasKey("winH"):
+      result.winH = j["winH"].getInt()
+    if j.hasKey("recentFiles") and j["recentFiles"].kind == JArray:
+      for v in j["recentFiles"]:
+        if v.kind == JString and result.recentFiles.len < 6:
+          result.recentFiles.add v.getStr()
   except CatchableError:
     discard
 
@@ -64,7 +83,9 @@ proc saveSettings*(s: Settings) =
     createDir(settingsPath().parentDir())
     let j = %*{"theme": themeToString(s.theme), "scale": s.scale.float,
                "paneLeft": s.paneLeft, "paneRight": s.paneRight,
-               "paneEditH": s.paneEditH}
+               "paneEditH": s.paneEditH,
+               "winX": s.winX, "winY": s.winY, "winW": s.winW, "winH": s.winH,
+               "recentFiles": s.recentFiles}
     writeFile(settingsPath(), j.pretty())
   except CatchableError:
     discard

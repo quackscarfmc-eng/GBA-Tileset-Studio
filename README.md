@@ -29,11 +29,71 @@ match the original byte-for-byte (see *Verification* below).
 
 ## Features
 
-* **Import PNG** — any color type/bit depth/interlacing; quantized to one
+* **Import PNG / Porymap ZIP / tileset folder** — PNG sheets (any color
+  type/bit depth/interlacing) are quantized to one
   16-colour GBA palette (15-bit BGR, index 0 transparent, alpha < 128 and
   magenta-key transparency preserved) with the original's exact median-cut
-  engine, then sliced into 16×16 metatiles (8 per row). Optional
-  *remove fully-transparent metatiles*. Drag & drop works too.
+  engine, then sliced into 16×16 metatiles (8 per row). The import dialog
+  **previews** the decoded image (wheel zoom, drag pan) with the detected
+  source grid overlaid. The **smart tile indexer** identifies the tiles of
+  an imported image automatically — typically 16×16 px, but any grid pitch
+  from 4 to 64 px, origin offsets (art not starting at pixel 0,0) and
+  separator bands (1–4 px solid/transparency gaps between tiles, e.g.
+  16 px tiles at a 17 px pitch) are detected, reported with a confidence
+  percentage, and repacked into a tight grid before slicing. Prefer to
+  decide yourself? Pick a fixed size (8/16/24/32/48/64) or **Custom** —
+  any tile size 4–128 px typed manually. All grids are resampled to
+  16 px (exact area-average down, crisp nearest up — native 16 stays
+  untouched).
+  Optional *remove fully-transparent metatiles*, and **Colour-group (exact)**
+  indexing for art that exceeds 16 colours (see below). Drag & drop works
+  too, and decomp tileset folders load directly (no zipping needed).
+* **Indexing-quality analysis & raw import** — before importing, the dialog
+  counts the source's distinct 15-bit colours. Above 15 a single GBA
+  palette would have to merge colours, so a warning appears with the exact
+  count and three indexing modes: classic **16 colours**, **Colour-group
+  (exact)**, or **Raw (no index)** — "don't index the colours for now":
+  up to 255 colours are kept VERBATIM on an extended 256-entry palette
+  (fully lossless for ≤ 255 colours; the rare excess shifts to the nearest
+  and is counted). Raw sheets are marked `RAW` in the palette panel, keep
+  every editing feature, round-trip through `.tilesetproj`, and export
+  with explicit warnings (slot 0 holds the top 15 by usage) until you
+  index or group them. Oversized imports also get **live progress %**
+  during quantization (`convert --no-index` does the same headlessly).
+* **GBA sub-tilesets** (header → *Sub-tilesets*) — carve
+  pokeemerald-sized tilesets out of an oversized sheet by manually
+  selecting metatiles: click / drag-paint on the source grid and watch the
+  live budgets (**≤ 512 metatiles, ≤ 1024 unique 8×8 subtiles, ≤ 16 palette
+  slots** — the same caps the exporter segments with). *Create from
+  selection* copies the blocks in sheet order with sequential ids — the
+  source layout is never modified — and there is no limit on how many
+  sub-tilesets you keep: each is listed with a mini preview, per-tileset
+  budgets, inline rename, delete, *Export ZIP* (its own Porymap tileset)
+  and *Open* (an undoable editor copy). Colour groups ride along re-based;
+  hi-colour/raw selections are flagged, never silently degraded. When an
+  import would exceed the GBA caps the import dialog **prompts**: *Open
+  the sub-tileset builder after import* (pre-ticked) opens it the moment
+  the import lands. Sub-tilesets persist in the project file under an
+  optional `subTilesets` key (absent for old files — the web app ignores
+  it, so project interchange is unaffected).
+* **Smart colour grouping** (header → *Groups*) — blocks are clustered into
+  palette-feasible colour groups and every group's palette holds its
+  colours VERBATIM: pixels are never rewritten. Metatiles that need more
+  than 15 colours keep every one in a verbatim hi-colour palette (up to 256
+  entries) instead of being averaged away. The Groups dialog previews the
+  whole plan (group table, hi-colour flags, slot pressure, merge log,
+  threshold slider with live re-analysis on a worker thread, renaming)
+  before a single undoable Apply; the sheet view can overlay group chips
+  and the metatile panel offers manual per-block reassignment.
+* **Prefabs** — capture reusable structures straight from the import
+  preview (drag a region, name it, save: crop → resample → dedicated
+  palette → slice, all through the shared pipeline). The persistent global
+  library (`~/.local/share/gba-tileset-studio/prefabs.json`) is listed in
+  the Prefabs dock with mini previews: stamp into any sheet (colours
+  remapped exactly where possible, labelled `NAME_ROW_COL` for Porymap),
+  rename, delete. Tick prefabs in the import dialog to have them stamped
+  the moment an import finishes. Projects embed their prefabs verbatim and
+  exports can include a documenting `prefabs.json`.
 * **Edit** — 16×16 pixel editor with Bottom/Top layers (ghosting), pencil /
   eraser / picker / fill, right-click erase; sheet-level copy/cut/paste,
   flips, blank rows, duplicate, delete (blocks keep their Porymap ids).
@@ -140,12 +200,35 @@ GUI headlessly under Xvfb and save a screenshot — CI-friendly).
 ### Headless / CLI use
 
 ```bash
-gba-tileset-studio --selftest              # 102-check engine test-suite
+gba-tileset-studio --selftest              # 401-check engine test-suite
 gba-tileset-studio --export-demo out.zip   # export the demo tileset
 gba-tileset-studio --version
 gba-tileset-studio --software              # GUI with Mesa software OpenGL
 gba-tileset-studio --screenshot ui.png --frames 30 --load-demo   # GUI smoke test
+gba-tileset-studio --import-zip set.zip    # summarize a ZIP / folder import
 ```
+
+Build-pipeline conversion (PNG, `.tilesetproj` project or Porymap ZIP /
+tileset folder in, Porymap ZIP out — the same import pipeline and exporter
+the GUI uses, so the two can never drift apart):
+
+```bash
+gba-tileset-studio convert sheet.png -o out.zip
+gba-tileset-studio convert sheet.png -o out.zip --grouped --threshold 12
+gba-tileset-studio convert project.tilesetproj -o out.zip --group-split
+gba-tileset-studio convert set.zip -o out.zip --remove-empty
+# options: --tile 4..128|auto (auto = smart tile indexer) --resample
+#          area|nearest|auto  --remove-empty --grouped --threshold N
+#          --group-split --prefabs-json
+```
+
+The one-line summary goes to stderr; failures exit non-zero.
+
+### Desktop install
+
+`./build.sh --install` installs the binary, a `.desktop` menu entry, a
+hicolor icon and the `.tilesetproj` MIME association into `~/.local` —
+no root required. Window size and position are remembered between runs.
 
 ## Keyboard & mouse
 
@@ -163,7 +246,7 @@ gba-tileset-studio --screenshot ui.png --frames 30 --load-demo   # GUI smoke tes
 | `+` `-` / `Ctrl+wheel` | zoom tilesheet |
 | arrows | move selection |
 | `Esc` | leave the settings page / close modal |
-| drag & drop | import `.png`, open `.tilesetproj` |
+| drag & drop | import `.png` / `.zip`, open `.tilesetproj` |
 
 ## Project layout
 
@@ -195,12 +278,24 @@ build.sh              one-shot release build
 
 ## Verification
 
-* **Engine self-test** — `./build/gba-tileset-studio --selftest` runs 102
+* **Porymap ZIP / folder re-import** — bring an exported ZIP (or a decomp
+  tileset folder) back in for editing; the full project — pixels, behaviours,
+  labels, palettes, colour groups — is restored losslessly.
+* **Threaded import** — big imports run off the main thread with stage
+  progress and Cancel; the UI never freezes.
+* **Engine self-test** — `./build/gba-tileset-studio --selftest` runs 401
   checks: color math, quantizer (exact & median-cut paths), demo art,
   project round-trip (base64 + plain-array layers), subtile dedup,
   `metatiles.bin` / `metatile_attributes.bin` byte layouts, ZIP export
   structure, PNG import round-trip, segmentation, CIEDE2000 and GBA slot
-  mapping (lossless + hi-colour warnings).
+  mapping (lossless + hi-colour warnings), raw (no-index) imports,
+  sub-tileset budgets, rescale detection and lossless
+  downscale, group-split/prefabs.json export fixtures, prefab round-trips
+  and stamp plans, the full grouping engine (clustering, hi-colour dedupe,
+  honest overflow, apply/reassign/clear), a 6,144-metatile zero-loss stress
+  benchmark (1,566,594 opaque pixels bit-exact through grouped import →
+  apply → export → re-import → project save/load) and end-to-end convert
+  cases.
 * **Cross-engine bit-exactness** — `tests/nim_ref_dump.nim` +
   `tools/verify_against_ts_engine.py` run the *original TypeScript engine*
   (under Bun) and this port on identical inputs and diff the outputs:
@@ -211,6 +306,12 @@ build.sh              one-shot release build
 [3] demo blocks: 32 blocks, pixel diffs in 0 layers — ALL PIXELS IDENTICAL
 [4] ZIP export: 24 files, 23 byte-identical (tiles.png checked below)
 [5] tiles.png: 128x16, 1536 recorded pixels, 0 mismatches
+[6] prefab project: serialized+parsed+stamp IDENTICAL (2 prefabs, 256 stamp pixels)
+[7] ZIP re-import: 32 blocks via studio_meta, ALL PIXELS IDENTICAL
+[8] export options: groups=2, 43 hashed entries ALL IDENTICAL
+[9a] grouping demo: 1 groups, members/unions/mergeLog/palettes IDENTICAL
+[9b] grouping stress: 63 groups, 6270 transparent, lossless=False (2 loss px),
+    indexed BIT-EXACT — 6,144 metatiles, 1.57 M pixels
 CROSS-ENGINE VERDICT: PERFECT — port is bit-exact with the TS engine
 ```
 
@@ -230,6 +331,15 @@ CROSS-ENGINE VERDICT: PERFECT — port is bit-exact with the TS engine
 
 
 ## Troubleshooting
+
+**`./build.sh` compiles everything, then fails at the final link with
+`sh: -c: line 1: syntax error near unexpected token '('`.**
+The directory the project was unpacked into contains spaces or
+parentheses — typically `gba-tileset-studio-nim (1)`, the name browsers
+give a duplicate download. Fixed in v2.2.1: `build.sh` now quotes every
+path-like linker flag it hands to Nim, so any directory name works. On
+older versions, simply rename the folder (e.g. `gba-tileset-studio-nim`)
+and re-run `./build.sh` — nothing needs to be downloaded again.
 
 **The program starts, prints a GLFW error and exits with a message.**
 Since v1.0.2 this should be rare: when the default GLX vendor fails —

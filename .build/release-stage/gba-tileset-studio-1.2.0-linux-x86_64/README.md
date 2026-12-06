@@ -57,6 +57,24 @@ match the original byte-for-byte (see *Verification* below).
 * **Autosave** — every ~5 s of edits to
   `~/.local/share/gba-tileset-studio/autosave.tilesetproj`, restored on offer
   at startup.
+* **Settings** — a built-in settings page (the raised **Settings** button,
+  top-right of the header, also on the start screen): **theme** (Dark /
+  Light / **System** — follows your desktop via gsettings / KDE / XFCE /
+  GTK config) and **UI scale** (75–175%), both applied live and persisted
+  in `~/.local/share/gba-tileset-studio/settings.json`. Panels become
+  scrollable and the header wraps its action row automatically when the
+  scaled UI outgrows the window; the settings page itself scrolls with a
+  pinned Done button when it does not fit.
+* **Resizable panes** — drag the bars between the tools palette, the
+  tilesheet and the metatile panel, and between the sheet and the pixel
+  editor, to size each pane to your liking (resize cursors, sensible
+  minimums so the centre view can never be squeezed away). Sizes are saved
+  automatically and restored on the next launch; Settings ▸ *Reset pane
+  layout* returns to the defaults.
+* **Tooltips** — hover any control for a hint; tooltips render as the top
+  layer of the window with a fully opaque background and a drop shadow
+  (previously they could be hidden behind later-drawn views or let busy UI
+  bleed through) and appear after a short hover dwell.
 * **Demo tileset** — the same 32-metatile procedural sheet as the web app,
   pixel-identical.
 
@@ -144,6 +162,7 @@ gba-tileset-studio --screenshot ui.png --frames 30 --load-demo   # GUI smoke tes
 | `Ctrl+S` | save project |
 | `+` `-` / `Ctrl+wheel` | zoom tilesheet |
 | arrows | move selection |
+| `Esc` | leave the settings page / close modal |
 | drag & drop | import `.png`, open `.tilesetproj` |
 
 ## Project layout

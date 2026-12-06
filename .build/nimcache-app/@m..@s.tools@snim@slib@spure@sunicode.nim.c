@@ -5,6 +5,7 @@
 #define NIM_INTBITS 64
 
 #include "nimbase.h"
+#include <string.h>
 #undef LANGUAGE_C
 #undef MIPSEB
 #undef MIPSEL
@@ -33,6 +34,7 @@ struct NimStringV2 {
 struct tySequence__48JTohSgTy339bRxHzUD8KA {
   NI len; tySequence__48JTohSgTy339bRxHzUD8KA_Content* p;
 };
+typedef NI32 tyArray__S3lb9cHrALgp2NLR9cR7XN6w[25];
 struct tySequence__48JTohSgTy339bRxHzUD8KA_Content { NI cap; NI32 data[SEQ_DECL_SIZE]; };
 static N_INLINE(NIM_BOOL, lteqpercent___system_u1082)(NI32 x_p0, NI32 y_p1);
 N_LIB_PRIVATE N_NIMCALL(void, setLengthStrV2)(NimStringV2* s_p0, NI newLen_p1);
@@ -45,6 +47,18 @@ N_LIB_PRIVATE N_NIMCALL(void, alignedDealloc)(void* p_p0, NI align_p1);
 N_LIB_PRIVATE N_NIMCALL(void, add__pureZunicode_u537)(NimStringV2* s_p0, NI32 c_p1);
 N_LIB_PRIVATE N_NIMCALL(void, failedAssertImpl__stdZassertions_u234)(NimStringV2 msg_p0);
 static N_INLINE(NIM_BOOL*, nimErrorFlag)(void);
+N_LIB_PRIVATE N_NOINLINE(void, raiseRangeErrorNoArgs)(void);
+static N_INLINE(NIM_BOOL, contains__pureZunicode_u6214)(NI32* a_p0, NI a_p0Len_0, NI32 item_p1);
+static N_INLINE(NI, find__pureZunicode_u6219)(NI32* a_p0, NI a_p0Len_0, NI32 item_p1);
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, eqeq___pureZunicode_u1106)(NI32 a_p0, NI32 b_p1);
+N_NIMCALL(NimStringV2, rawNewString)(NI cap_p0);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, substr__system_u8866)(NIM_CHAR* a_p0, NI a_p0Len_0);
+N_LIB_PRIVATE N_NOINLINE(void, raiseIndexError4)(NI l1_p0, NI h1_p1, NI h2_p2);
+static N_INLINE(void, appendString)(NimStringV2* dest_p0, NimStringV2 src_p1);
+static N_INLINE(void, copyMem__system_u1731)(void* dest_p0, void* source_p1, NI size_p2);
+static N_INLINE(void, nimCopyMem)(void* dest_p0, void* source_p1, NI size_p2);
+N_LIB_PRIVATE N_NIMCALL(void, prepareAdd)(NimStringV2* s_p0, NI addLen_p1);
+N_LIB_PRIVATE N_NOCONV(void, deallocShared)(void* p_p0);
 N_LIB_PRIVATE N_NIMCALL(NimStringV2, nuctoUTF8)(NI32 c_p0);
 static const struct {
   NI cap; NIM_CHAR data[0+1];
@@ -55,6 +69,32 @@ static const struct {
   NI cap; NIM_CHAR data[90+1];
 } TM__e1RUVS0Bw7xmj9cnDPXLJMQ_45 = { 90 | NIM_STRLIT_FLAG, "iterators.nim(254, 11) `len(a) == L` the length of the seq changed while iterating over it" };
 static const NimStringV2 TM__e1RUVS0Bw7xmj9cnDPXLJMQ_46 = {90, (NimStrPayload*)&TM__e1RUVS0Bw7xmj9cnDPXLJMQ_45};
+N_LIB_PRIVATE NIM_CONST tyArray__S3lb9cHrALgp2NLR9cR7XN6w unicodeSpaces__pureZunicode_u1118 = {((NI32)9),
+((NI32)10),
+((NI32)11),
+((NI32)12),
+((NI32)13),
+((NI32)32),
+((NI32)133),
+((NI32)160),
+((NI32)5760),
+((NI32)8192),
+((NI32)8193),
+((NI32)8194),
+((NI32)8195),
+((NI32)8196),
+((NI32)8197),
+((NI32)8198),
+((NI32)8199),
+((NI32)8200),
+((NI32)8201),
+((NI32)8202),
+((NI32)8232),
+((NI32)8233),
+((NI32)8239),
+((NI32)8287),
+((NI32)12288)}
+;
 extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
 static N_INLINE(NIM_BOOL, lteqpercent___system_u1082)(NI32 x_p0, NI32 y_p1) {
 	NIM_BOOL result;
@@ -770,6 +810,993 @@ LA8_: ;
 			} LA4: ;
 		}
 	}
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, eqeq___pureZunicode_u1106)(NI32 a_p0, NI32 b_p1) {
+	NIM_BOOL result;
+{	result = (((NI) (a_p0)) == ((NI) (b_p1)));
+	goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+static N_INLINE(NI, find__pureZunicode_u6219)(NI32* a_p0, NI a_p0Len_0, NI32 item_p1) {
+	NI result;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result = ((NI)0);
+	{
+		NI32* i_1;
+		NI i_2;
+		i_1 = (NI32*)0;
+		i_2 = ((NI)0);
+		{
+			while (1) {
+				NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_80;
+				if (!(i_2 < a_p0Len_0)) goto LA3;
+				if (i_2 < 0 || i_2 >= a_p0Len_0){ raiseIndexError2(i_2,a_p0Len_0-1); goto BeforeRet_;
+				}
+				i_1 = (&a_p0[i_2]);
+				{
+					NIM_BOOL T6_;
+					T6_ = (NIM_BOOL)0;
+					T6_ = eqeq___pureZunicode_u1106((*i_1), item_p1);
+					if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+					if (!T6_) goto LA7_;
+					goto BeforeRet_;
+				}
+LA7_: ;
+				if (nimAddInt(result, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_80)) { raiseOverflow(); goto BeforeRet_;
+				};
+				result = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_80);
+				i_2 += ((NI)1);
+			} LA3: ;
+		}
+	}
+	result = ((NI)-1);
+	}BeforeRet_: ;
+	return result;
+}
+static N_INLINE(NIM_BOOL, contains__pureZunicode_u6214)(NI32* a_p0, NI a_p0Len_0, NI32 item_p1) {
+	NIM_BOOL result;
+	NI T1_;
+{	T1_ = (NI)0;
+	T1_ = find__pureZunicode_u6219(a_p0, a_p0Len_0, item_p1);
+	result = (((NI)0) <= T1_);
+	goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+static N_INLINE(void, nimCopyMem)(void* dest_p0, void* source_p1, NI size_p2) {
+	void* T1_;
+	T1_ = (void*)0;
+	T1_ = memcpy(dest_p0, source_p1, ((size_t) (size_p2)));
+}
+static N_INLINE(void, copyMem__system_u1731)(void* dest_p0, void* source_p1, NI size_p2) {
+	nimCopyMem(dest_p0, source_p1, size_p2);
+}
+static N_INLINE(void, appendString)(NimStringV2* dest_p0, NimStringV2 src_p1) {
+{	{
+		NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_151;
+		if (!(((NI)0) < src_p1.len)) goto LA3_;
+		if ((src_p1.len) < ((NI)0) || (src_p1.len) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI(src_p1.len, ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
+		}
+		copyMem__system_u1731(((void*) ((&(*(*dest_p0).p).data[(*dest_p0).len]))), ((void*) ((&(*src_p1.p).data[((NI)0)]))), (src_p1.len));
+		if (nimAddInt((*dest_p0).len, src_p1.len, &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_151)) { raiseOverflow(); goto BeforeRet_;
+		};
+		(*dest_p0).len = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_151);
+		(*(*dest_p0).p).data[(*dest_p0).len] = 0;
+	}
+LA3_: ;
+	}BeforeRet_: ;
+}
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, nucStrip)(NIM_CHAR* s_p0, NI s_p0Len_0, NIM_BOOL leading_p1, NIM_BOOL trailing_p2, NI32* runes_p3, NI runes_p3Len_0) {
+	NimStringV2 result;
+	NI sI_1;
+	NI eI_1;
+	NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_47;
+	NI newLen_1;
+	NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_149;
+	NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_150;
+{	result.len = 0; result.p = NIM_NIL;
+	sI_1 = ((NI)0);
+	if (nimSubInt(s_p0Len_0, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_47)) { raiseOverflow(); goto BeforeRet_;
+	};
+	eI_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_47);
+	{
+		NI i_1;
+		NI xI_1;
+		NI32 rune_1;
+		if (!leading_p1) goto LA3_;
+		i_1 = ((NI)0);
+		xI_1 = (NI)0;
+		rune_1 = (NI32)0;
+		{
+			while (1) {
+				if (!(i_1 < s_p0Len_0)) goto LA6;
+				xI_1 = i_1;
+				{
+					NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_48;
+					if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU64)(((NU) (((NU8)(s_p0[i_1]))))) <= (NU64)(((NU)127)))) goto LA9_;
+					if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (((NU) (((NU8)(s_p0[i_1])))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+					}
+					rune_1 = ((NI32) (((NU) (((NU8)(s_p0[i_1]))))));
+					if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_48)) { raiseOverflow(); goto BeforeRet_;
+					};
+					i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_48);
+				}
+				goto LA7_;
+LA9_: ;
+				{
+					if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU)((NU64)(((NU) (((NU8)(s_p0[i_1]))))) >> (NU64)(((NI)5))) == ((NU)6))) goto LA12_;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_49;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_50;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_51;
+						if (nimSubInt(s_p0Len_0, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_49)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if (!(i_1 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_49))) goto LA16_;
+						if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_50)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_50) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_50) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_50),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if ((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[i_1])))) & ((NU)31))) << (NU64)(((NI)6))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_50)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+						}
+						rune_1 = ((NI32) ((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[i_1])))) & ((NU)31))) << (NU64)(((NI)6))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_50)])))) & ((NU)63)))));
+						if (nimAddInt(i_1, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_51)) { raiseOverflow(); goto BeforeRet_;
+						};
+						i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_51);
+					}
+					goto LA14_;
+LA16_: ;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_52;
+						rune_1 = ((NI32)65533);
+						if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_52)) { raiseOverflow(); goto BeforeRet_;
+						};
+						i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_52);
+					}
+LA14_: ;
+				}
+				goto LA7_;
+LA12_: ;
+				{
+					if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU)((NU64)(((NU) (((NU8)(s_p0[i_1]))))) >> (NU64)(((NI)4))) == ((NU)14))) goto LA20_;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_53;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_54;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_55;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_56;
+						if (nimSubInt(s_p0Len_0, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_53)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if (!(i_1 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_53))) goto LA24_;
+						if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_54)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_54) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_54) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_54),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_55)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_55) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_55) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_55),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if ((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[i_1])))) & ((NU)15))) << (NU64)(((NI)12))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_54)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_55)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+						}
+						rune_1 = ((NI32) ((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[i_1])))) & ((NU)15))) << (NU64)(((NI)12))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_54)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_55)])))) & ((NU)63)))));
+						if (nimAddInt(i_1, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_56)) { raiseOverflow(); goto BeforeRet_;
+						};
+						i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_56);
+					}
+					goto LA22_;
+LA24_: ;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_57;
+						rune_1 = ((NI32)65533);
+						if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_57)) { raiseOverflow(); goto BeforeRet_;
+						};
+						i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_57);
+					}
+LA22_: ;
+				}
+				goto LA7_;
+LA20_: ;
+				{
+					if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU)((NU64)(((NU) (((NU8)(s_p0[i_1]))))) >> (NU64)(((NI)3))) == ((NU)30))) goto LA28_;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_58;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_59;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_60;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_61;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_62;
+						if (nimSubInt(s_p0Len_0, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_58)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if (!(i_1 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_58))) goto LA32_;
+						if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_59)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_59) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_59) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_59),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_60)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_60) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_60) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_60),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_61)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_61) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_61) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_61),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if ((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[i_1])))) & ((NU)7))) << (NU64)(((NI)18))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_59)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_60)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_61)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+						}
+						rune_1 = ((NI32) ((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[i_1])))) & ((NU)7))) << (NU64)(((NI)18))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_59)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_60)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_61)])))) & ((NU)63)))));
+						if (nimAddInt(i_1, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_62)) { raiseOverflow(); goto BeforeRet_;
+						};
+						i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_62);
+					}
+					goto LA30_;
+LA32_: ;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_63;
+						rune_1 = ((NI32)65533);
+						if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_63)) { raiseOverflow(); goto BeforeRet_;
+						};
+						i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_63);
+					}
+LA30_: ;
+				}
+				goto LA7_;
+LA28_: ;
+				{
+					if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU)((NU64)(((NU) (((NU8)(s_p0[i_1]))))) >> (NU64)(((NI)2))) == ((NU)62))) goto LA36_;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_64;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_65;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_66;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_67;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_68;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_69;
+						if (nimSubInt(s_p0Len_0, ((NI)5), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_64)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if (!(i_1 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_64))) goto LA40_;
+						if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_65)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_65) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_65) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_65),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_66)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_66) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_66) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_66),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_67)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_67) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_67) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_67),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_68)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_68) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_68) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_68),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if ((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[i_1])))) & ((NU)3))) << (NU64)(((NI)24))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_65)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_66)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_67)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_68)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+						}
+						rune_1 = ((NI32) ((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[i_1])))) & ((NU)3))) << (NU64)(((NI)24))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_65)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_66)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_67)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_68)])))) & ((NU)63)))));
+						if (nimAddInt(i_1, ((NI)5), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_69)) { raiseOverflow(); goto BeforeRet_;
+						};
+						i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_69);
+					}
+					goto LA38_;
+LA40_: ;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_70;
+						rune_1 = ((NI32)65533);
+						if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_70)) { raiseOverflow(); goto BeforeRet_;
+						};
+						i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_70);
+					}
+LA38_: ;
+				}
+				goto LA7_;
+LA36_: ;
+				{
+					if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU)((NU64)(((NU) (((NU8)(s_p0[i_1]))))) >> (NU64)(((NI)1))) == ((NU)126))) goto LA44_;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_71;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_72;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_73;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_74;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_75;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_76;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_77;
+						if (nimSubInt(s_p0Len_0, ((NI)6), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_71)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if (!(i_1 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_71))) goto LA48_;
+						if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_72)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_72) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_72) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_72),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_73)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_73) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_73) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_73),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_74)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_74) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_74) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_74),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_75)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_75) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_75) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_75),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(i_1, ((NI)5), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_76)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_76) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_76) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_76),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if ((NU)((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[i_1])))) & ((NU)1))) << (NU64)(((NI)30))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_72)])))) & ((NU)63))) << (NU64)(((NI)24)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_73)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_74)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_75)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_76)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+						}
+						rune_1 = ((NI32) ((NU)((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[i_1])))) & ((NU)1))) << (NU64)(((NI)30))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_72)])))) & ((NU)63))) << (NU64)(((NI)24)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_73)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_74)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_75)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_76)])))) & ((NU)63)))));
+						if (nimAddInt(i_1, ((NI)6), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_77)) { raiseOverflow(); goto BeforeRet_;
+						};
+						i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_77);
+					}
+					goto LA46_;
+LA48_: ;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_78;
+						rune_1 = ((NI32)65533);
+						if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_78)) { raiseOverflow(); goto BeforeRet_;
+						};
+						i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_78);
+					}
+LA46_: ;
+				}
+				goto LA7_;
+LA44_: ;
+				{
+					NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_79;
+					if (i_1 < 0 || i_1 >= s_p0Len_0){ raiseIndexError2(i_1,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (((NU) (((NU8)(s_p0[i_1])))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+					}
+					rune_1 = ((NI32) (((NU) (((NU8)(s_p0[i_1]))))));
+					if (nimAddInt(i_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_79)) { raiseOverflow(); goto BeforeRet_;
+					};
+					i_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_79);
+				}
+LA7_: ;
+				sI_1 = i_1;
+				{
+					NIM_BOOL T54_;
+					T54_ = (NIM_BOOL)0;
+					T54_ = contains__pureZunicode_u6214(runes_p3, runes_p3Len_0, rune_1);
+					if (!!(T54_)) goto LA55_;
+					sI_1 = xI_1;
+					goto LA5;
+				}
+LA55_: ;
+			} LA6: ;
+		} LA5: ;
+	}
+LA3_: ;
+	{
+		NI i_2;
+		NI xI_2;
+		NI32 rune_2;
+		if (!trailing_p2) goto LA59_;
+		i_2 = eI_1;
+		xI_2 = (NI)0;
+		rune_2 = (NI32)0;
+		{
+			while (1) {
+				NI yI_1;
+				NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_113;
+				NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_148;
+				if (!(((NI)0) <= i_2)) goto LA62;
+				xI_2 = i_2;
+				{
+					NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_81;
+					if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU64)(((NU) (((NU8)(s_p0[xI_2]))))) <= (NU64)(((NU)127)))) goto LA65_;
+					if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (((NU) (((NU8)(s_p0[xI_2])))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+					}
+					rune_2 = ((NI32) (((NU) (((NU8)(s_p0[xI_2]))))));
+					if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_81)) { raiseOverflow(); goto BeforeRet_;
+					};
+					xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_81);
+				}
+				goto LA63_;
+LA65_: ;
+				{
+					if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU)((NU64)(((NU) (((NU8)(s_p0[xI_2]))))) >> (NU64)(((NI)5))) == ((NU)6))) goto LA68_;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_82;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_83;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_84;
+						if (nimSubInt(s_p0Len_0, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_82)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if (!(xI_2 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_82))) goto LA72_;
+						if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_83)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_83) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_83) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_83),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if ((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[xI_2])))) & ((NU)31))) << (NU64)(((NI)6))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_83)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+						}
+						rune_2 = ((NI32) ((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[xI_2])))) & ((NU)31))) << (NU64)(((NI)6))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_83)])))) & ((NU)63)))));
+						if (nimAddInt(xI_2, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_84)) { raiseOverflow(); goto BeforeRet_;
+						};
+						xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_84);
+					}
+					goto LA70_;
+LA72_: ;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_85;
+						rune_2 = ((NI32)65533);
+						if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_85)) { raiseOverflow(); goto BeforeRet_;
+						};
+						xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_85);
+					}
+LA70_: ;
+				}
+				goto LA63_;
+LA68_: ;
+				{
+					if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU)((NU64)(((NU) (((NU8)(s_p0[xI_2]))))) >> (NU64)(((NI)4))) == ((NU)14))) goto LA76_;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_86;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_87;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_88;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_89;
+						if (nimSubInt(s_p0Len_0, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_86)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if (!(xI_2 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_86))) goto LA80_;
+						if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_87)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_87) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_87) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_87),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_88)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_88) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_88) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_88),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if ((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[xI_2])))) & ((NU)15))) << (NU64)(((NI)12))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_87)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_88)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+						}
+						rune_2 = ((NI32) ((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[xI_2])))) & ((NU)15))) << (NU64)(((NI)12))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_87)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_88)])))) & ((NU)63)))));
+						if (nimAddInt(xI_2, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_89)) { raiseOverflow(); goto BeforeRet_;
+						};
+						xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_89);
+					}
+					goto LA78_;
+LA80_: ;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_90;
+						rune_2 = ((NI32)65533);
+						if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_90)) { raiseOverflow(); goto BeforeRet_;
+						};
+						xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_90);
+					}
+LA78_: ;
+				}
+				goto LA63_;
+LA76_: ;
+				{
+					if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU)((NU64)(((NU) (((NU8)(s_p0[xI_2]))))) >> (NU64)(((NI)3))) == ((NU)30))) goto LA84_;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_91;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_92;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_93;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_94;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_95;
+						if (nimSubInt(s_p0Len_0, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_91)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if (!(xI_2 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_91))) goto LA88_;
+						if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_92)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_92) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_92) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_92),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_93)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_93) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_93) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_93),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_94)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_94) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_94) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_94),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if ((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[xI_2])))) & ((NU)7))) << (NU64)(((NI)18))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_92)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_93)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_94)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+						}
+						rune_2 = ((NI32) ((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[xI_2])))) & ((NU)7))) << (NU64)(((NI)18))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_92)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_93)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_94)])))) & ((NU)63)))));
+						if (nimAddInt(xI_2, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_95)) { raiseOverflow(); goto BeforeRet_;
+						};
+						xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_95);
+					}
+					goto LA86_;
+LA88_: ;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_96;
+						rune_2 = ((NI32)65533);
+						if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_96)) { raiseOverflow(); goto BeforeRet_;
+						};
+						xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_96);
+					}
+LA86_: ;
+				}
+				goto LA63_;
+LA84_: ;
+				{
+					if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU)((NU64)(((NU) (((NU8)(s_p0[xI_2]))))) >> (NU64)(((NI)2))) == ((NU)62))) goto LA92_;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_97;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_98;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_99;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_100;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_101;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_102;
+						if (nimSubInt(s_p0Len_0, ((NI)5), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_97)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if (!(xI_2 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_97))) goto LA96_;
+						if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_98)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_98) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_98) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_98),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_99)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_99) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_99) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_99),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_100)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_100) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_100) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_100),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_101)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_101) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_101) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_101),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if ((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[xI_2])))) & ((NU)3))) << (NU64)(((NI)24))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_98)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_99)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_100)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_101)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+						}
+						rune_2 = ((NI32) ((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[xI_2])))) & ((NU)3))) << (NU64)(((NI)24))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_98)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_99)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_100)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_101)])))) & ((NU)63)))));
+						if (nimAddInt(xI_2, ((NI)5), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_102)) { raiseOverflow(); goto BeforeRet_;
+						};
+						xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_102);
+					}
+					goto LA94_;
+LA96_: ;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_103;
+						rune_2 = ((NI32)65533);
+						if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_103)) { raiseOverflow(); goto BeforeRet_;
+						};
+						xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_103);
+					}
+LA94_: ;
+				}
+				goto LA63_;
+LA92_: ;
+				{
+					if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (!((NU)((NU64)(((NU) (((NU8)(s_p0[xI_2]))))) >> (NU64)(((NI)1))) == ((NU)126))) goto LA100_;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_104;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_105;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_106;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_107;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_108;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_109;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_110;
+						if (nimSubInt(s_p0Len_0, ((NI)6), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_104)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if (!(xI_2 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_104))) goto LA104_;
+						if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_105)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_105) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_105) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_105),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_106)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_106) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_106) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_106),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_107)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_107) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_107) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_107),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_108)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_108) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_108) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_108),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if (nimAddInt(xI_2, ((NI)5), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_109)) { raiseOverflow(); goto BeforeRet_;
+						};
+						if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_109) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_109) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_109),s_p0Len_0-1); goto BeforeRet_;
+						}
+						if ((NU)((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[xI_2])))) & ((NU)1))) << (NU64)(((NI)30))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_105)])))) & ((NU)63))) << (NU64)(((NI)24)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_106)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_107)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_108)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_109)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+						}
+						rune_2 = ((NI32) ((NU)((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[xI_2])))) & ((NU)1))) << (NU64)(((NI)30))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_105)])))) & ((NU)63))) << (NU64)(((NI)24)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_106)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_107)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_108)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_109)])))) & ((NU)63)))));
+						if (nimAddInt(xI_2, ((NI)6), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_110)) { raiseOverflow(); goto BeforeRet_;
+						};
+						xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_110);
+					}
+					goto LA102_;
+LA104_: ;
+					{
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_111;
+						rune_2 = ((NI32)65533);
+						if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_111)) { raiseOverflow(); goto BeforeRet_;
+						};
+						xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_111);
+					}
+LA102_: ;
+				}
+				goto LA63_;
+LA100_: ;
+				{
+					NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_112;
+					if (xI_2 < 0 || xI_2 >= s_p0Len_0){ raiseIndexError2(xI_2,s_p0Len_0-1); goto BeforeRet_;
+					}
+					if (((NU) (((NU8)(s_p0[xI_2])))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+					}
+					rune_2 = ((NI32) (((NU) (((NU8)(s_p0[xI_2]))))));
+					if (nimAddInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_112)) { raiseOverflow(); goto BeforeRet_;
+					};
+					xI_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_112);
+				}
+LA63_: ;
+				if (nimSubInt(i_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_113)) { raiseOverflow(); goto BeforeRet_;
+				};
+				yI_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_113);
+				{
+					while (1) {
+						NI yIend_1;
+						NI32 pRune_1;
+						NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_146;
+						if (!(((NI)0) <= yI_1)) goto LA109;
+						yIend_1 = yI_1;
+						pRune_1 = (NI32)0;
+						{
+							NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_114;
+							if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+							}
+							if (!((NU64)(((NU) (((NU8)(s_p0[yIend_1]))))) <= (NU64)(((NU)127)))) goto LA112_;
+							if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+							}
+							if (((NU) (((NU8)(s_p0[yIend_1])))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+							}
+							pRune_1 = ((NI32) (((NU) (((NU8)(s_p0[yIend_1]))))));
+							if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_114)) { raiseOverflow(); goto BeforeRet_;
+							};
+							yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_114);
+						}
+						goto LA110_;
+LA112_: ;
+						{
+							if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+							}
+							if (!((NU)((NU64)(((NU) (((NU8)(s_p0[yIend_1]))))) >> (NU64)(((NI)5))) == ((NU)6))) goto LA115_;
+							{
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_115;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_116;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_117;
+								if (nimSubInt(s_p0Len_0, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_115)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if (!(yIend_1 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_115))) goto LA119_;
+								if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_116)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_116) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_116) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_116),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if ((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[yIend_1])))) & ((NU)31))) << (NU64)(((NI)6))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_116)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+								}
+								pRune_1 = ((NI32) ((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[yIend_1])))) & ((NU)31))) << (NU64)(((NI)6))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_116)])))) & ((NU)63)))));
+								if (nimAddInt(yIend_1, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_117)) { raiseOverflow(); goto BeforeRet_;
+								};
+								yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_117);
+							}
+							goto LA117_;
+LA119_: ;
+							{
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_118;
+								pRune_1 = ((NI32)65533);
+								if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_118)) { raiseOverflow(); goto BeforeRet_;
+								};
+								yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_118);
+							}
+LA117_: ;
+						}
+						goto LA110_;
+LA115_: ;
+						{
+							if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+							}
+							if (!((NU)((NU64)(((NU) (((NU8)(s_p0[yIend_1]))))) >> (NU64)(((NI)4))) == ((NU)14))) goto LA123_;
+							{
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_119;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_120;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_121;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_122;
+								if (nimSubInt(s_p0Len_0, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_119)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if (!(yIend_1 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_119))) goto LA127_;
+								if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_120)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_120) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_120) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_120),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_121)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_121) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_121) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_121),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if ((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[yIend_1])))) & ((NU)15))) << (NU64)(((NI)12))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_120)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_121)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+								}
+								pRune_1 = ((NI32) ((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[yIend_1])))) & ((NU)15))) << (NU64)(((NI)12))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_120)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_121)])))) & ((NU)63)))));
+								if (nimAddInt(yIend_1, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_122)) { raiseOverflow(); goto BeforeRet_;
+								};
+								yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_122);
+							}
+							goto LA125_;
+LA127_: ;
+							{
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_123;
+								pRune_1 = ((NI32)65533);
+								if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_123)) { raiseOverflow(); goto BeforeRet_;
+								};
+								yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_123);
+							}
+LA125_: ;
+						}
+						goto LA110_;
+LA123_: ;
+						{
+							if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+							}
+							if (!((NU)((NU64)(((NU) (((NU8)(s_p0[yIend_1]))))) >> (NU64)(((NI)3))) == ((NU)30))) goto LA131_;
+							{
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_124;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_125;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_126;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_127;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_128;
+								if (nimSubInt(s_p0Len_0, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_124)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if (!(yIend_1 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_124))) goto LA135_;
+								if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_125)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_125) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_125) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_125),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_126)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_126) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_126) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_126),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_127)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_127) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_127) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_127),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if ((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[yIend_1])))) & ((NU)7))) << (NU64)(((NI)18))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_125)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_126)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_127)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+								}
+								pRune_1 = ((NI32) ((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[yIend_1])))) & ((NU)7))) << (NU64)(((NI)18))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_125)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_126)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_127)])))) & ((NU)63)))));
+								if (nimAddInt(yIend_1, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_128)) { raiseOverflow(); goto BeforeRet_;
+								};
+								yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_128);
+							}
+							goto LA133_;
+LA135_: ;
+							{
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_129;
+								pRune_1 = ((NI32)65533);
+								if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_129)) { raiseOverflow(); goto BeforeRet_;
+								};
+								yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_129);
+							}
+LA133_: ;
+						}
+						goto LA110_;
+LA131_: ;
+						{
+							if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+							}
+							if (!((NU)((NU64)(((NU) (((NU8)(s_p0[yIend_1]))))) >> (NU64)(((NI)2))) == ((NU)62))) goto LA139_;
+							{
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_130;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_131;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_132;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_133;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_134;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_135;
+								if (nimSubInt(s_p0Len_0, ((NI)5), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_130)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if (!(yIend_1 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_130))) goto LA143_;
+								if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_131)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_131) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_131) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_131),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_132)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_132) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_132) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_132),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_133)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_133) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_133) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_133),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_134)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_134) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_134) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_134),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if ((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[yIend_1])))) & ((NU)3))) << (NU64)(((NI)24))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_131)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_132)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_133)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_134)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+								}
+								pRune_1 = ((NI32) ((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[yIend_1])))) & ((NU)3))) << (NU64)(((NI)24))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_131)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_132)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_133)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_134)])))) & ((NU)63)))));
+								if (nimAddInt(yIend_1, ((NI)5), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_135)) { raiseOverflow(); goto BeforeRet_;
+								};
+								yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_135);
+							}
+							goto LA141_;
+LA143_: ;
+							{
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_136;
+								pRune_1 = ((NI32)65533);
+								if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_136)) { raiseOverflow(); goto BeforeRet_;
+								};
+								yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_136);
+							}
+LA141_: ;
+						}
+						goto LA110_;
+LA139_: ;
+						{
+							if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+							}
+							if (!((NU)((NU64)(((NU) (((NU8)(s_p0[yIend_1]))))) >> (NU64)(((NI)1))) == ((NU)126))) goto LA147_;
+							{
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_137;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_138;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_139;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_140;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_141;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_142;
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_143;
+								if (nimSubInt(s_p0Len_0, ((NI)6), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_137)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if (!(yIend_1 <= (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_137))) goto LA151_;
+								if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_138)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_138) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_138) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_138),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)2), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_139)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_139) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_139) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_139),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)3), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_140)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_140) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_140) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_140),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)4), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_141)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_141) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_141) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_141),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if (nimAddInt(yIend_1, ((NI)5), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_142)) { raiseOverflow(); goto BeforeRet_;
+								};
+								if ((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_142) < 0 || (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_142) >= s_p0Len_0){ raiseIndexError2((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_142),s_p0Len_0-1); goto BeforeRet_;
+								}
+								if ((NU)((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[yIend_1])))) & ((NU)1))) << (NU64)(((NI)30))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_138)])))) & ((NU)63))) << (NU64)(((NI)24)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_139)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_140)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_141)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_142)])))) & ((NU)63))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+								}
+								pRune_1 = ((NI32) ((NU)((NU)((NU)((NU)((NU)((NU)((NU64)((NU)(((NU) (((NU8)(s_p0[yIend_1])))) & ((NU)1))) << (NU64)(((NI)30))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_138)])))) & ((NU)63))) << (NU64)(((NI)24)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_139)])))) & ((NU)63))) << (NU64)(((NI)18)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_140)])))) & ((NU)63))) << (NU64)(((NI)12)))) | (NU)((NU64)((NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_141)])))) & ((NU)63))) << (NU64)(((NI)6)))) | (NU)(((NU) (((NU8)(s_p0[(NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_142)])))) & ((NU)63)))));
+								if (nimAddInt(yIend_1, ((NI)6), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_143)) { raiseOverflow(); goto BeforeRet_;
+								};
+								yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_143);
+							}
+							goto LA149_;
+LA151_: ;
+							{
+								NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_144;
+								pRune_1 = ((NI32)65533);
+								if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_144)) { raiseOverflow(); goto BeforeRet_;
+								};
+								yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_144);
+							}
+LA149_: ;
+						}
+						goto LA110_;
+LA147_: ;
+						{
+							NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_145;
+							if (yIend_1 < 0 || yIend_1 >= s_p0Len_0){ raiseIndexError2(yIend_1,s_p0Len_0-1); goto BeforeRet_;
+							}
+							if (((NU) (((NU8)(s_p0[yIend_1])))) > (NU)(((NI32)2147483647))){ raiseRangeErrorNoArgs(); goto BeforeRet_;
+							}
+							pRune_1 = ((NI32) (((NU) (((NU8)(s_p0[yIend_1]))))));
+							if (nimAddInt(yIend_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_145)) { raiseOverflow(); goto BeforeRet_;
+							};
+							yIend_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_145);
+						}
+LA110_: ;
+						{
+							if (!(yIend_1 < xI_2)) goto LA157_;
+							goto LA108;
+						}
+LA157_: ;
+						i_2 = yI_1;
+						rune_2 = pRune_1;
+						if (nimSubInt(yI_1, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_146)) { raiseOverflow(); goto BeforeRet_;
+						};
+						yI_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_146);
+					} LA109: ;
+				} LA108: ;
+				{
+					NIM_BOOL T161_;
+					NI TM__e1RUVS0Bw7xmj9cnDPXLJMQ_147;
+					T161_ = (NIM_BOOL)0;
+					T161_ = contains__pureZunicode_u6214(runes_p3, runes_p3Len_0, rune_2);
+					if (!!(T161_)) goto LA162_;
+					if (nimSubInt(xI_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_147)) { raiseOverflow(); goto BeforeRet_;
+					};
+					eI_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_147);
+					goto LA61;
+				}
+LA162_: ;
+				if (nimSubInt(i_2, ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_148)) { raiseOverflow(); goto BeforeRet_;
+				};
+				i_2 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_148);
+			} LA62: ;
+		} LA61: ;
+	}
+LA59_: ;
+	if (nimSubInt(eI_1, sI_1, &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_149)) { raiseOverflow(); goto BeforeRet_;
+	};
+	if (nimAddInt((NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_149), ((NI)1), &TM__e1RUVS0Bw7xmj9cnDPXLJMQ_150)) { raiseOverflow(); goto BeforeRet_;
+	};
+	newLen_1 = (NI)(TM__e1RUVS0Bw7xmj9cnDPXLJMQ_150);
+	if ((newLen_1) < ((NI)0) || (newLen_1) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI(newLen_1, ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
+	}
+	result = rawNewString((newLen_1));
+	{
+		NimStringV2 colontmpD_;
+		if (!(((NI)0) < newLen_1)) goto LA166_;
+		colontmpD_.len = 0; colontmpD_.p = NIM_NIL;
+		if (eI_1-sI_1 != -1 && (sI_1 < 0 || sI_1 >= s_p0Len_0 || eI_1 < 0 || eI_1 >= s_p0Len_0)){ raiseIndexError4(sI_1, eI_1, s_p0Len_0); goto BeforeRet_;
+		}
+		colontmpD_ = substr__system_u8866((NIM_CHAR*)(s_p0)+(sI_1), (eI_1)-(sI_1)+1);
+		prepareAdd((&result), colontmpD_.len + 0);
+appendString((&result), colontmpD_);
+		if (colontmpD_.p && !(colontmpD_.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD_.p);
+}
+	}
+LA166_: ;
 	}BeforeRet_: ;
 	return result;
 }

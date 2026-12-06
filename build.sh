@@ -25,6 +25,8 @@
 #   ./build.sh --debug         unoptimized debug build
 #   ./build.sh --no-package    skip the tar.gz packaging step
 #   ./build.sh --selftest      run the engine self-test after building
+#   ./build.sh --install       install to ~/.local (binary, .desktop entry,
+#                               hicolor icon, .tilesetproj MIME type)
 #   ./build.sh --wayland       also compile GLFW's native Wayland backend
 #                              (for Wayland systems with broken GLX; the
 #                              binary then works on both X11 and Wayland,
@@ -50,6 +52,7 @@ RUN_SELFTEST=0
 RUN_SMOKE=0
 INSTALL_SYS=1
 BUILD_WAYLAND=0
+DO_INSTALL=0
 for arg in "$@"; do
   case "$arg" in
     --debug) BUILD_TYPE=debug ;;
@@ -57,6 +60,7 @@ for arg in "$@"; do
     --selftest) RUN_SELFTEST=1 ;;
     --smoke) RUN_SMOKE=1 ;;
     --no-install) INSTALL_SYS=0 ;;
+    --install) DO_INSTALL=1 ;;
     --wayland) BUILD_WAYLAND=1 ;;
     -h|--help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $arg (try --help)"; exit 2 ;;
@@ -65,6 +69,21 @@ done
 
 msg() { printf '\e[1;32m==>\e[0m %s\n' "$*"; }
 die() { printf '\e[1;31merror:\e[0m %s\n' "$*" >&2; exit 1; }
+
+# passq <string>: single-quote a flag value for Nim's linker invocation.
+# Nim splices --passL/--passC values VERBATIM into the gcc command line and
+# runs that line through `sh -c` — it adds no quoting of its own.  A project
+# path containing spaces or parentheses ("…/gba-tileset-studio-nim (1)/",
+# as browsers name duplicate downloads) therefore reached the shell as bare
+# tokens and killed the final link with:
+#     sh: -c: line 1: syntax error near unexpected token `('
+# Wrapping path-like values in single quotes keeps each one a single shell
+# token no matter what the directory is called.
+passq() {
+  local s=$1
+  s=${s//\'/\'\\\'\'}
+  printf "'%s'" "$s"
+}
 
 # ------------------------------------------------------- system dependencies
 # Detect the distro's package manager and, when allowed, install the build
@@ -266,13 +285,14 @@ msg "compiling GBA Tileset Studio ($BUILD_TYPE)"
 mkdir -p build
 NIMFLAGS=(
   --cc:gcc
+  --threads:On
   --path:src
   --path:third_party/zippy/src
   --path:third_party/nimpng
   --nimcache:.build/nimcache-app
-  --passL:"$ROOT/.build/raylib/libraylib.a"
-  --passL:"${LINKS[X11]}" --passL:"${LINKS[Xrandr]}" --passL:"${LINKS[Xi]}"
-  --passL:"${LINKS[Xcursor]}" --passL:"${LINKS[Xinerama]}" --passL:"${LINKS[GL]}"
+  --passL:"$(passq "$ROOT/.build/raylib/libraylib.a")"
+  --passL:"$(passq "${LINKS[X11]}")" --passL:"$(passq "${LINKS[Xrandr]}")" --passL:"$(passq "${LINKS[Xi]}")"
+  --passL:"$(passq "${LINKS[Xcursor]}")" --passL:"$(passq "${LINKS[Xinerama]}")" --passL:"$(passq "${LINKS[GL]}")"
   --passL:"-lm" --passL:"-lpthread" --passL:"-ldl" --passL:"-lrt"
 )
 if [ "$BUILD_TYPE" = release ]; then
@@ -286,7 +306,7 @@ if [ "$BUILD_WAYLAND" = 1 ]; then
   else
     WL_LIBS="-lwayland-client -lwayland-cursor -lwayland-egl -lxkbcommon"
   fi
-  for l in $WL_LIBS; do NIMFLAGS+=(--passL:"$l"); done
+  for l in $WL_LIBS; do NIMFLAGS+=(--passL:"$(passq "$l")"); done
   msg "wayland link libs: $WL_LIBS"
 fi
 "$NIM" c "${NIMFLAGS[@]}" -o:build/gba-tileset-studio src/main.nim
@@ -317,6 +337,58 @@ if [ "$RUN_SMOKE" = 1 ]; then
   else
     echo "Xvfb not found — skipped (install xvfb to run the GUI smoke test)"
   fi
+fi
+
+# ------------------------------------------------------- user-local install
+# build.sh --install: binary + .desktop entry + hicolor icon + .tilesetproj
+# MIME association, all under $HOME/.local (no root required)
+if [ "$DO_INSTALL" = 1 ]; then
+  msg "installing to user-local directories (~/.local)"
+  BIN_DIR="$HOME/.local/bin"
+  APP_DIR="$HOME/.local/share/applications"
+  ICON_DIR="$HOME/.local/share/icons/hicolor/128x128/apps"
+  MIME_DIR="$HOME/.local/share/mime/packages"
+  mkdir -p "$BIN_DIR" "$APP_DIR" "$ICON_DIR" "$MIME_DIR"
+  install -m 755 build/gba-tileset-studio "$BIN_DIR/gba-tileset-studio"
+  if [ -f assets/icon.png ]; then
+    install -m 644 assets/icon.png "$ICON_DIR/gba-tileset-studio.png"
+  else
+    die "assets/icon.png missing — install needs the icon"
+  fi
+  cat > "$APP_DIR/gba-tileset-studio.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=GBA Tileset Studio
+GenericName=Tileset editor
+Comment=Design pokeemerald-expansion metatile tilesets (native port)
+Exec=$BIN_DIR/gba-tileset-studio %f
+Icon=gba-tileset-studio
+Terminal=false
+Categories=Development;Graphics;
+MimeType=application/x-gba-tileset-studio;
+Keywords=gbA;tileset;metatile;porymap;pokeemerald;pixel;
+DESKTOP
+  cat > "$MIME_DIR/application-x-gba-tileset-studio.xml" <<MIMEXML
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-gba-tileset-studio">
+    <comment>GBA Tileset Studio project</comment>
+    <glob pattern="*.tilesetproj"/>
+  </mime-type>
+</mime-info>
+MIMEXML
+  # validate + refresh the desktop databases where the tools exist
+  if command -v desktop-file-validate >/dev/null 2>&1; then
+    desktop-file-validate "$APP_DIR/gba-tileset-studio.desktop" \
+      || die "desktop-file-validate rejected the .desktop entry"
+    msg ".desktop entry validated"
+  fi
+  command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APP_DIR" 2>/dev/null || true
+  command -v update-mime-database >/dev/null 2>&1 && update-mime-database "$HOME/.local/share/mime" 2>/dev/null || true
+  msg "installed: $BIN_DIR/gba-tileset-studio"
+  msg "installed: $APP_DIR/gba-tileset-studio.desktop"
+  msg "installed: $ICON_DIR/gba-tileset-studio.png + .tilesetproj MIME type"
+  msg "log out/in (or run the app once) so the menu entry and file association appear"
 fi
 
 # ------------------------------------------------------------------ packaging

@@ -2,12 +2,34 @@
 ## State + frame loop + all views: header, tools/palette panel, tilesheet
 ## view, pixel editor, metatile properties, settings view, status bar,
 ## modals and toasts.
-import std/[os, strutils, unicode, sequtils, options]
+import std/[os, strutils, unicode, sequtils, options, tables, json]
 import std/algorithm except fill   # algorithm.fill would shadow ToolKind.fill
+import std/atomics  # Thread/Channel come from system with --threads:on
 import raylib, theme, widgets, filedlg, settings
-import gts/[types, color, behaviors, sheet, demo, project, exporter, importer]
+import gts/[types, color, behaviors, sheet, demo, project, exporter, importer,
+             prefabs, importzip, rescale, grouping, subtilesets, smartdetect]
+import gts/[image]
 
-const AppVersion = "1.2.0"
+const AppVersion = "2.2.0"
+
+# group chip colours (mirrors the web app's GROUP_CHIP_COLORS)
+const GroupChipColors = [
+  "#10b981", "#f59e0b", "#f43f5e", "#06b6d4", "#f97316", "#14b8a6",
+  "#d946ef", "#84cc16", "#047857", "#b45309", "#be123c", "#0e7490",
+  "#c2410c", "#0f766e", "#a21caf", "#4d7c0f",
+]
+
+proc groupChipColor*(index: int): Color =
+  let hex = GroupChipColors[((index mod GroupChipColors.len) +
+                            GroupChipColors.len) mod GroupChipColors.len]
+  var r, g, b: int
+  try:
+    r = parseHexInt(hex[1..2])
+    g = parseHexInt(hex[3..4])
+    b = parseHexInt(hex[5..6])
+  except ValueError:
+    r = 16; g = 185; b = 129
+  color(uint8 r, uint8 g, uint8 b, 255)
 
 type
   Toast = object
@@ -23,17 +45,126 @@ type
     mkNone
     mkConfirmDemo
     mkImportOpts
+    mkExportOpts
     mkExportSummary
     mkMessage
     mkConfirmRestore
     mkColorEditor
     mkBehaviorPicker
+    mkGroups
+    mkConfirmDeletePrefab
+    mkSubTilesets
+
+  ImportMode* {.pure.} = enum
+    imIndex = 0    ## one 16-colour GBA palette (classic quantized import)
+    imGrouped = 1  ## exact colour-group indexing (lossless when feasible)
+    imRaw = 2      ## don't index the colours for now (verbatim palette)
+
+  ImportJobKind* {.pure.} = enum
+    ijkPng    ## PNG tilesheet -> quantize + slice
+    ijkZip    ## Porymap ZIP / tileset folder -> full project restore
+
+  ImportMsg = object
+    ok: bool
+    err: string
+    case kind: ImportJobKind
+    of ijkPng:
+      outcome: ImportOutcome
+    of ijkZip:
+      imported: ImportedProject
+
+  ImportJobState = object
+    ## Field of App (a ref object: its heap address is stable, so the worker
+    ## can hold a ptr to this state). The thread entry takes a `ptr` — ref
+    ## params don't match Nim's thread proc signature under ORC.
+    kind: ImportJobKind
+    path: string
+    removeEmpty: bool
+    sourceTile: int                ## 0 = auto-detect, 16 = native
+    mode: ImportMode               ## PNG: indexed / grouped / raw
+    groupThreshold: float64        ## dE00 merge threshold for grouped imports
+    thread: Thread[ptr ImportJobState]
+    chan: Channel[ImportMsg]
+    stage: Atomic[int32]         # ImportStage ordinal while running
+    pct: Atomic[int32]           # quantize progress % (0..100), 0 = n/a
+    cancelled: bool              # abandon the result when it lands
+    running: bool
+
+  GroupsMsg = object
+    ## The analysis result travels as JSON, not as an object graph: holding
+    ## worker-allocated ORC objects on the main thread until exit corrupts
+    ## Nim's allocator free lists (verified: SIGSEGV in rawDealloc at
+    ## teardown, fixed by `-d:useMalloc`). A string payload + main-thread
+    ## re-parse keeps every long-lived allocation on the main thread — the
+    ## same discipline the web app gets from structured-clone postMessage.
+    ok: bool
+    err: string
+    json: string
+
+  GroupsJobState = object
+    ## Worker for the Groups dialog's preview (computeSheetGroups runs on a
+    ## background thread like the TS web worker; the slider stays live).
+    sheet: Tilesheet             # snapshot copy the worker clusters
+    threshold: float64
+    token: int                  # stale-run guard (result with an old token is dropped)
+    thread: Thread[ptr GroupsJobState]
+    chan: Channel[GroupsMsg]
+    running: bool
 
   App = ref object
     ctx: WidgetCtx
     sheet: Tilesheet
     projectName: string
     sourceFile: string
+    # project-embedded prefab library (rides project save/open; the global
+    # library below is app-level and merges these by id on open)
+    prefabs: seq[Prefab]
+    prefabLibrary: seq[Prefab]
+    prefabLibDirty: bool
+    # threaded import (P1-3): the engine is pure, so decode/quantize/slice
+    # run off the main thread; textures upload only after the job joins
+    importJob: ImportJobState
+    # groups dialog (P3-1): preview-then-apply on a worker thread
+    groupsJob: GroupsJobState
+    groupsThreshold: int           # slider 2..40 (dE00), default 12
+    groupsPreview: seq[ColorGroup] # latest worker result (dialog preview)
+    groupsReport: GroupingReport
+    groupsNames: seq[string]       # rename buffers, parallel to groupsPreview
+    groupsHavePreview: bool
+    groupsLogOpen: bool
+    groupsGridScroll: int         # preview grid scroll offsets (modal-local)
+    groupsListScroll: int
+    groupsPendingThreshold: int    # -1 none; relaunch when the worker frees
+    showGroupChips: bool           # sheet view: overlay group chips
+    # P3-2 prefab capture (import dialog) + library dock
+    importSelC0: int               # selection rect in SOURCE-CELL units
+    importSelR0: int               # (-1 = no selection)
+    importSelC1: int
+    importSelR1: int
+    importSelecting: bool          # left-drag is drawing the rect
+    importPrefabName: string       # capture name field
+    importStampIds: seq[string]    # prefab ids to stamp after import
+    prefabRenameIdx: int           # dock inline rename (-1 = none)
+    prefabRenameBuf: string
+    pendingDeletePrefab: int       # dock delete confirmation (-1 = none)
+    prefabPreviews: seq[tuple[id: string, tex: Texture, w, h: int]]
+    # v2.1 GBA sub-tilesets: manual selections copied out of the big sheet
+    subTilesets: seq[SubTileset]   # no limit on how many
+    subSel: seq[bool]              # builder selection, parallel to sheet.blocks
+    subSelCount: int
+    subPatchRef: CountTable[string]  # patch key -> selected-block refcount
+    subSubtiles: int               # keys with ref > 0 (live budget)
+    subSlotRef: CountTable[int]      # palette slot -> selected-block refcount
+    subPalettes: int               # slots with ref > 0 (live budget)
+    subHiColorSlots: seq[int]      # slots whose palette exceeds 15 opaque
+    subDragCell: int               # drag-paint origin cell (-1 = none)
+    subDragTarget: bool            # state the drag paints in
+    subScroll: int                 # builder grid scroll
+    subListScroll: int             # sub-tileset list scroll
+    subNameBuf: string             # new-sub name field
+    subRenameIdx: int              # inline rename (-1 = none)
+    subRenameBuf: string
+    subPreviews: seq[tuple[id: string, tex: Texture, w, h: int]]
     # selection / clipboard
     selectedBlock: int
     selAnchor: int              # -1 = single selection, else rect anchor
@@ -72,6 +203,45 @@ type
     modalErr: bool
     pendingImportPath: string
     pendingRemoveEmpty: bool
+    pendingGroupSplit: bool
+    pendingPrefabsJson: bool
+    # import preview (P2-3): decoded source image + zoom/pan + grid choice
+    importPreviewData: string      # RGBA bytes ("" = no preview)
+    importPreviewW: int
+    importPreviewH: int
+    importPreviewTex: Texture
+    importPreviewTexValid: bool
+    importPreviewTexW: int
+    importPreviewTexH: int
+    importPreviewErr: string
+    importZoom: float32            # 0 = fit-to-view
+    importPanX: int
+    importPanY: int
+    importDragLastX: int           # -1 = not panning
+    importDragLastY: int
+    importDetectedTile: int        # 0 = nothing stood out
+    importTileChoice: int          # 0 smart/auto, 1 native 16, 2..: 8/24/32/48/64, last: custom
+    importSmart: SmartGrid         # v2.2 smart tile-indexer result for the preview
+    importCustomBuf: string        # custom tile-size text field buffer
+    importCustomTile: int          # parsed custom tile size (4..128)
+    importMode: ImportMode         # indexing choice (v2.1)
+    importGroupThreshold: int      # dE00 threshold for grouped imports
+    importUniqueColors: int        # distinct 15-bit opaque colours (preview)
+    importTransparentPx: int       # transparent pixels (preview)
+    importSubtileEstimate: int     # unique-subtile upper bound (-1 unknown)
+    importOpenBuilder: bool        # open the sub-tileset builder after import
+    # P2-4 editor conveniences
+    paletteUsageCache: seq[int]    # pixels per palette index (stats)
+    paletteUsageDirty: bool
+    recentFiles: seq[string]
+    metatileFilter: string         # sheet-view filter (label/behavior match)
+    filterFocus: bool
+    editorPanX: int                # pixel-editor pan when zoomed past fit
+    editorPanY: int
+    strokeStartX: int              # shift-constrained strokes anchor
+    strokeStartY: int
+    editorDragLastX: int           # pixel-editor pan anchor (middle drag)
+    editorDragLastY: int
     exportSummaryLines: seq[string]
     colorEditIndex: int
     colorEditOrig: GbaColor
@@ -112,6 +282,7 @@ var
   gScreenshotFrame* = 30     # frame index to capture
   gLoadDemoOnStart* = false
   gStartInSettings* = false  # open on the settings page (smoke tests)
+  gImportFileOnStart* = ""   # open the import modal with this file (smoke)
   gHoverX* = -1              # park the mouse here every frame (smoke tests;
   gHoverY* = -1              # used to capture tooltip/hover rendering)
 
@@ -179,6 +350,8 @@ proc newApp(): App =
     rightBase: 0,
     editBase: 0,
     splitDrag: -1,
+    groupsThreshold: 12,         # DEFAULT_GROUPING_THRESHOLD (dE00)
+    groupsPendingThreshold: -1,
   )
 
 # ------------------------------------------------------------------
@@ -245,7 +418,11 @@ proc buildSheetTexture(app: App) =
     app.sheetTexW = w
     app.sheetTexH = h
   var data = newString(w * h * 4)
-  for bi, blk in app.sheet.blocks:
+  # defensive: a block beyond columns*rows (stale rows on a narrow sheet)
+  # must never write past the texture — the engine keeps the invariant, but
+  # the texture builder degrades gracefully instead of crashing
+  for bi in 0 ..< min(app.sheet.blocks.len, app.sheet.columns * app.sheet.rows):
+    let blk = app.sheet.blocks[bi]
     let bx = (bi mod app.sheet.columns) * BlockPx
     let by = (bi div app.sheet.columns) * BlockPx
     let pal = effectivePalette(app.sheet, blk)
@@ -335,7 +512,8 @@ proc writeAutosave(app: App) =
                                  activeColor: app.activeColor,
                                  activeLayer: ord(app.activeLayer),
                                  tool: ord(app.tool))
-    saveProjectFile(autosavePath(), app.projectName, app.sheet, ui, app.sourceFile)
+    saveProjectFile(autosavePath(), app.projectName, app.sheet, ui, app.sourceFile,
+                    app.prefabs, app.subTilesets)
   except CatchableError:
     discard
 
@@ -354,11 +532,765 @@ proc loadSheetInto(app: App, sheet: Tilesheet, name, source: string, resetHistor
   app.sheetTexValid = false
   app.statsDirty = true
 
+# ------------------------------------------------------------------
+# threaded import job (worker runs the pure engine; main thread uploads)
+# ------------------------------------------------------------------
+
+proc importThreadMain(job: ptr ImportJobState) {.thread.} =
+  ## Worker: runs the pure engine off the main thread; posts one result
+  ## message. All raylib work (textures, toasts) happens after the join.
+  var msg: ImportMsg
+  case job.kind
+  of ijkPng:
+    try:
+      let stageCb = proc(st: ImportStage) {.gcsafe.} =
+        job.stage.store(int32(ord(st)))
+      let pctCb = proc(done, total: int) {.gcsafe.} =
+        if total > 0:
+          job.pct.store(int32(done * 100 div total))
+      let outcome =
+        case job.mode
+        of imGrouped:
+          importPngFileGroupedStaged(job.path, job.removeEmpty, stageCb,
+                                     job.sourceTile, rmAuto, job.groupThreshold)
+        of imRaw:
+          importPngFileRawStaged(job.path, job.removeEmpty, stageCb,
+                                 job.sourceTile, rmAuto, pctCb)
+        else:
+          importPngFileStaged(job.path, job.removeEmpty, stageCb,
+                              job.sourceTile, rmAuto, pctCb)
+      msg = ImportMsg(kind: ijkPng, ok: true, outcome: outcome)
+    except CatchableError as e:
+      msg = ImportMsg(kind: ijkPng, ok: false, err: e.msg)
+  of ijkZip:
+    try:
+      let imported = parsePorymapZipFile(job.path)
+      msg = ImportMsg(kind: ijkZip, ok: true, imported: imported)
+    except CatchableError as e:
+      msg = ImportMsg(kind: ijkZip, ok: false, err: e.msg)
+  job.chan.send(msg)
+
+const ImportTileChoices = [0, 16, 8, 24, 32, 48, 64, -1]
+const ImportTileCustomIdx = 7          # the "Custom\u2026" entry
+const ImportTileMinCustom = 4
+const ImportTileMaxCustom = 128
+
+proc parseCustomTile(buf: string): int =
+  ## Custom tile-size field -> clamped px value (empty/invalid = native 16).
+  if buf.len == 0: return BlockPx
+  try:
+    let v = parseInt(buf)
+    return max(ImportTileMinCustom, min(ImportTileMaxCustom, v))
+  except ValueError:
+    return BlockPx
+
+proc importSourceTile(app: App): int =
+  ## Selected source-grid size for the pending PNG import: 0 = smart
+  ## auto-detect, -1 sentinel maps to the parsed custom size, otherwise a
+  ## fixed candidate.
+  if app.importTileChoice in 0 ..< ImportTileChoices.len:
+    let v = ImportTileChoices[app.importTileChoice]
+    if v == -1: return parseCustomTile(app.importCustomBuf)
+    return v
+  else:
+    16
+
+proc importEffectiveTile*(app: App): int =
+  ## The source grid the import will ACTUALLY use: the explicit choice, or
+  ## (smart auto) the detected tile size, falling back to native 16.
+  let t = app.importSourceTile()
+  if t >= ImportTileMinCustom: t
+  elif app.importSmart.found and app.importSmart.tileX >= 8:
+    app.importSmart.tileX
+  elif app.importDetectedTile >= 8: app.importDetectedTile
+  else: BlockPx
+
+proc loadImportPreview*(app: App) =
+  ## Decode the pending PNG once (fast) so the modal can preview it and the
+  ## grid detection can run before the worker starts. Quantization stays on
+  ## the worker thread. Also runs the v2.1 pre-import analysis: distinct
+  ## 15-bit colours (drives the indexing-quality warning) and the unique-
+  ## subtile upper bound (drives the GBA-limits prompt).
+  app.importPreviewData = ""
+  app.importPreviewErr = ""
+  app.importPreviewTexValid = false
+  app.importZoom = 0'f32
+  app.importPanX = 0
+  app.importPanY = 0
+  app.importDragLastX = -1
+  app.importDetectedTile = 0
+  app.importSmart = SmartGrid()
+  app.importCustomBuf = ""
+  app.importCustomTile = BlockPx
+  app.importUniqueColors = 0
+  app.importTransparentPx = 0
+  app.importSubtileEstimate = -1
+  app.importOpenBuilder = false
+  if app.pendingImportPath.len == 0: return
+  if app.pendingImportPath.toLowerAscii().endsWith(".zip"): return
+  try:
+    let img = decodePngFile(app.pendingImportPath)
+    app.importPreviewData = img.data
+    app.importPreviewW = img.width
+    app.importPreviewH = img.height
+    # v2.2 smart tile indexer: full pitch scan + origin offsets + separators
+    let g = smartDetectGrid(img)
+    app.importSmart = g
+    app.importDetectedTile = if g.found: g.tileX else: 0
+    if g.found:
+      app.importTileChoice = 0   # smart auto -> follows the detection
+    else:
+      app.importTileChoice = 1   # native 16
+    let an = analyzeImportColors(img)
+    app.importUniqueColors = an.unique
+    app.importTransparentPx = an.transparent
+    # unique-subtile upper bound for the GBA-limits prompt (tight native-16
+    # grids only; other grids resample or repack per cell first)
+    let tile = app.importEffectiveTile()
+    let normalized = app.importSmart.found and
+      (app.importSmart.pitchX != app.importSmart.tileX or
+       app.importSmart.pitchY != app.importSmart.tileY or
+       app.importSmart.offX != 0 or app.importSmart.offY != 0)
+    if tile == BlockPx and not normalized:
+      app.importSubtileEstimate = estimateUniqueSubtiles(img, BlockPx)
+    # the prompt: pre-tick the builder when the import would exceed the
+    # pokeemerald tileset caps (metatiles exact, subtiles upper bound)
+    var cells = ceilDiv(img.width, tile) * ceilDiv(img.height, tile)
+    if normalized:
+      let g = app.importSmart
+      let gx = if img.width > g.offX: ceilDiv(img.width - g.offX, g.pitchX) else: 0
+      let gy = if img.height > g.offY: ceilDiv(img.height - g.offY, g.pitchY) else: 0
+      cells = gx * gy
+    let est = app.importSubtileEstimate
+    if cells > MaxMetatilesPerSegment or (est >= 0 and est > MaxTilesPerSegment):
+      app.importOpenBuilder = true
+  except CatchableError as e:
+    app.importPreviewErr = e.msg
+
+proc buildImportPreviewTexture(app: App) =
+  ## Upload the decoded preview pixels (main thread only).
+  if app.importPreviewData.len == 0: return
+  if not app.importPreviewTexValid or app.importPreviewTexW != app.importPreviewW or
+      app.importPreviewTexH != app.importPreviewH:
+    if app.importPreviewTexValid:
+      UnloadTexture(app.importPreviewTex)
+    let img = GenImageColor(app.importPreviewW.cint, app.importPreviewH.cint,
+                            color(0, 0, 0, 0))
+    app.importPreviewTex = LoadTextureFromImage(img)
+    UnloadImage(img)
+    SetTextureFilter(app.importPreviewTex, TextFilterPoint)
+    app.importPreviewTexW = app.importPreviewW
+    app.importPreviewTexH = app.importPreviewH
+    app.importPreviewTexValid = true
+  UpdateTexture(app.importPreviewTex, addr app.importPreviewData[0])
+
+proc importRunning*(app: App): bool =
+  app.importJob.running
+
+proc startImportJob*(app: App) =
+  ## Launch the worker for app.pendingImportPath (PNG or ZIP). The modal
+  ## stays up and shows stage progress until the result lands.
+  if app.importJob.running: return
+  app.importJob.kind =
+    if app.pendingImportPath.toLowerAscii().endsWith(".zip"): ijkZip else: ijkPng
+  app.importJob.path = app.pendingImportPath
+  app.importJob.removeEmpty = app.pendingRemoveEmpty
+  app.importJob.mode =
+    if app.importJob.kind == ijkPng: app.importMode else: imIndex
+  app.importJob.groupThreshold = float64(app.importGroupThreshold)
+  app.importJob.cancelled = false
+  app.importJob.stage.store(0'i32)
+  app.importJob.pct.store(0'i32)
+  app.importJob.sourceTile = if app.importJob.kind == ijkPng: app.importSourceTile() else: 16
+  app.importJob.running = true
+  app.importJob.chan.open()
+  createThread(app.importJob.thread, importThreadMain, addr app.importJob)
+
+proc stampSelectedPrefabsAfterImport(app: App): tuple[prefabs, metatiles: int]
+proc openSubTilesetBuilder*(app: App)   # defined with the sub-tileset section
+
+proc finishImportJob(app: App, msg: ImportMsg) =
+  let path = app.importJob.path
+  case msg.kind
+  of ijkPng:
+    if msg.ok:
+      app.loadSheetInto(msg.outcome.sheet, msg.outcome.sheet.name,
+                        path, resetHistory = false)
+      app.prefabs = @[]
+      app.subTilesets = @[]      # a fresh import invalidates old subs
+      var m = ""
+      if msg.outcome.raw:
+        m = "Imported " & $msg.outcome.metatiles & " metatiles RAW (" &
+          $msg.outcome.paletteSize & " of " & $msg.outcome.uniqueColors &
+          " colours kept verbatim"
+        if msg.outcome.approxPixels > 0:
+          m.add ", " & $msg.outcome.approxPixels & " px shifted to nearest"
+        m.add ") - colours not indexed for now"
+      else:
+        m = "Imported " & $msg.outcome.metatiles & " metatiles (" &
+          $msg.outcome.paletteSize & " colors)"
+        if msg.outcome.groups > 1:
+          m.add " - " & $msg.outcome.groups & " colour groups"
+          if msg.outcome.lossless:
+            m.add ", lossless"
+          elif msg.outcome.lossPixels > 0:
+            m.add ", " & $msg.outcome.lossPixels & " px shifted"
+          if msg.outcome.hiColorGroups > 0:
+            m.add " (" & $msg.outcome.hiColorGroups & " hi-colour)"
+        elif msg.outcome.uniqueColors > OpaqueColorsPerPalette:
+          m.add " - ! " & $msg.outcome.uniqueColors &
+            " source colours merged (median cut)"
+      if msg.outcome.smart.found:
+        m.add " - " & msg.outcome.smart.note
+        if msg.outcome.gridNormalized:
+          m.add " (repacked tight)"
+      if msg.outcome.removedEmptyIds.len > 0:
+        m.add " - removed empty ids " & msg.outcome.removedEmptyIds.mapIt($it).join(",")
+      let stamped = app.stampSelectedPrefabsAfterImport()
+      if stamped.metatiles > 0:
+        m.add " + stamped " & $stamped.metatiles & " metatiles from " &
+          $stamped.prefabs & " prefab(s)"
+      app.toast(m)
+      # the prompt pay-off: open the sub-tileset builder when ticked AND the
+      # imported sheet actually exceeds the GBA tileset limits
+      if app.importOpenBuilder and sheetOverGbaLimits(app.sheet):
+        app.importOpenBuilder = false
+        app.openSubTilesetBuilder()
+        app.toast("Sheet exceeds the 512-metatile / 1024-subtile GBA caps - " &
+          "carve smaller sub-tilesets from it (the layout stays untouched)")
+      else:
+        app.importOpenBuilder = false
+    else:
+      app.modal = mkMessage
+      app.modalTitle = "Import failed"
+      app.modalMsg = msg.err
+      app.modalErr = true
+  of ijkZip:
+    if msg.ok:
+      app.loadSheetInto(msg.imported.sheet, msg.imported.name,
+                        path, resetHistory = true)
+      app.prefabs = @[]
+      app.subTilesets = @[]      # ZIP projects don't carry sub-tilesets
+      let srcInfo = case msg.imported.source
+                    of studioMeta: "studio_meta restore"
+                    of porymap: "Porymap files"
+      var m = "Imported " & $msg.imported.sheet.blocks.len &
+        " metatiles from " & msg.imported.name & " (" & srcInfo & ")"
+      let stamped = app.stampSelectedPrefabsAfterImport()
+      if stamped.metatiles > 0:
+        m.add " + stamped " & $stamped.metatiles & " metatiles from " &
+          $stamped.prefabs & " prefab(s)"
+      app.toast(m)
+    else:
+      app.modal = mkMessage
+      app.modalTitle = "ZIP import failed"
+      app.modalMsg = msg.err
+      app.modalErr = true
+
+proc pollImportJob(app: App) =
+  ## Called once per frame: consume a finished import job (if any).
+  if not app.importJob.running: return
+  var recv = app.importJob.chan.tryRecv()
+  if recv.dataAvailable:
+    joinThread(app.importJob.thread)
+    app.importJob.chan.close()
+    app.importJob.running = false
+    if app.modal == mkImportOpts:
+      app.modal = mkNone   # close the progress modal (unless an error follows)
+    if app.importJob.cancelled:
+      app.toast("Import cancelled")
+    else:
+      app.finishImportJob(recv.msg)
+
+proc cancelImportJob(app: App) =
+  ## Abandons the result; the worker is joined when it lands (leak-free).
+  if not app.importJob.running: return
+  app.importJob.cancelled = true
+
+proc shutdownImportJob(app: App) =
+  if not app.importJob.running: return
+  app.importJob.cancelled = true
+  joinThread(app.importJob.thread)   # wait for the worker to post + exit
+  discard app.importJob.chan.tryRecv()
+  app.importJob.chan.close()
+  app.importJob.running = false
+
+# ------------------------------------------------------------------
+# groups dialog worker (P3-1: preview-then-apply, analysis off-thread)
+# ------------------------------------------------------------------
+
+proc groupsThreadMain(job: ptr GroupsJobState) {.thread.} =
+  ## Cluster the snapshot, then SERIALIZE the result to JSON — see GroupsMsg
+  ## for why the payload must not be an ORC object graph.
+  var msg: GroupsMsg
+  try:
+    # computeSheetGroups takes a closure (paletteOf), which the borrow
+    # checker cannot prove GC-safe; the engine is pure (no globals).
+    {.cast(gcsafe).}:
+      let (report, groups) = computeSheetGroups(job.sheet, job.threshold)
+      var gj = %*{"overflow": report.overflow,
+                  "lastMergeCost": (if report.hasLastMergeCost:
+                                      %report.lastMergeCost else: newJNull()),
+                  "mergeLog": %report.mergeLog}
+      var garr = newJArray()
+      for g in groups:
+        garr.add %*{"id": g.id, "name": g.name, "blockIds": g.blockIds,
+                    "palette": g.palette.mapIt(%*{"r": it.r, "g": it.g, "b": it.b})}
+      gj["groups"] = garr
+      msg = GroupsMsg(ok: true, json: $gj)
+  except CatchableError as e:
+    msg = GroupsMsg(ok: false, err: e.msg)
+  job.chan.send(msg)
+
+proc startGroupsJob(app: App, threshold: int) =
+  ## Snapshot the sheet and cluster it on a worker thread (the dialog stays
+  ## responsive — computeSheetGroups takes ~1 s on a 6,144-metatile sheet).
+  if app.groupsJob.running:
+    app.groupsPendingThreshold = threshold   # relaunch when the worker frees
+    return
+  app.groupsJob.sheet = app.sheet
+  app.groupsJob.threshold = float64(threshold)
+  app.groupsJob.running = true
+  app.groupsJob.chan.open()
+  createThread(app.groupsJob.thread, groupsThreadMain, addr app.groupsJob)
+
+proc openGroupsDialog*(app: App) =
+  if app.sheet.blocks.len == 0:
+    app.toast("Load or import a tileset first - there is nothing to group", bad = true)
+    return
+  app.groupsThreshold =
+    if app.groupsThreshold in 2 .. 40: app.groupsThreshold else: 12
+  app.groupsHavePreview = false
+  app.groupsLogOpen = false
+  app.groupsPendingThreshold = -1
+  app.modal = mkGroups
+  app.modalTitle = "Smart colour grouping"
+  startGroupsJob(app, app.groupsThreshold)
+
+proc pollGroupsJob(app: App) =
+  ## Called once per frame while the Groups dialog is open: consume finished
+  ## analyses, drop stale ones, relaunch after threshold changes.
+  if app.groupsJob.running:
+    var recv = app.groupsJob.chan.tryRecv()
+    if recv.dataAvailable:
+      joinThread(app.groupsJob.thread)
+      app.groupsJob.chan.close()
+      app.groupsJob.running = false
+      if app.modal == mkGroups and recv.msg.ok:
+        # re-parse on the MAIN thread: everything the app holds afterwards
+        # is main-allocated (see GroupsMsg)
+        let j = parseJson(recv.msg.json)
+        app.groupsPreview = @[]
+        var rep = GroupingReport(overflow: j{"overflow"}.getBool())
+        if j{"lastMergeCost"}.kind != JNull:
+          rep.lastMergeCost = j{"lastMergeCost"}.getFloat()
+          rep.hasLastMergeCost = true
+        for l in j{"mergeLog"}: rep.mergeLog.add l.getStr()
+        for g in j{"groups"}:
+          var pal = newSeq[GbaColor]()
+          for c in g{"palette"}:
+            pal.add GbaColor(r: c{"r"}.getInt(), g: c{"g"}.getInt(),
+                             b: c{"b"}.getInt())
+          var ids = newSeq[int]()
+          for i in g{"blockIds"}: ids.add i.getInt()
+          app.groupsPreview.add ColorGroup(id: g{"id"}.getInt(),
+                                           name: g{"name"}.getStr(),
+                                           palette: pal, blockIds: ids)
+          rep.groups.add RawGroup(memberIds: ids)   # ids for the grid chips
+        app.groupsReport = rep
+        app.groupsNames = app.groupsPreview.mapIt(it.name)
+        app.groupsHavePreview = true
+      elif not recv.msg.ok and app.modal == mkGroups:
+        app.modal = mkMessage
+        app.modalTitle = "Grouping failed"
+        app.modalMsg = recv.msg.err
+        app.modalErr = true
+  if not app.groupsJob.running and app.groupsPendingThreshold >= 0 and
+      app.modal == mkGroups:
+    let t = app.groupsPendingThreshold
+    app.groupsPendingThreshold = -1
+    app.groupsHavePreview = false
+    startGroupsJob(app, t)
+
+proc shutdownGroupsJob(app: App) =
+  if not app.groupsJob.running: return
+  joinThread(app.groupsJob.thread)
+  discard app.groupsJob.chan.tryRecv()
+  app.groupsJob.chan.close()
+  app.groupsJob.running = false
+
+# ------------------------------------------------------------------
+# prefabs: stamping, capture, library operations (P3-2)
+# ------------------------------------------------------------------
+
+proc savePrefabLibraryNow(app: App) =
+  try:
+    savePrefabLibrary(prefabLibraryPath(), app.prefabLibrary)
+    app.prefabLibDirty = false
+  except CatchableError:
+    discard
+
+proc stampPrefabIntoSheet(app: App, p: Prefab): int =
+  ## Append a prefab to the current sheet (undoable): colours remapped into
+  ## the sheet palette (exact 15-bit first, nearest dE00 otherwise), labelled
+  ## NAME_ROW_COL for Porymap. Returns the number of metatiles stamped.
+  if app.sheet.blocks.len == 0 and p.blocks.len == 0: return 0
+  let plan = planPrefabStamp(p, app.sheet.palette)
+  if plan.blocks.len == 0: return 0
+  app.pushHistory()
+  let startId = nextBlockId(app.sheet.blocks)
+  for i in 0 ..< plan.blocks.len:
+    var b = newBlankBlock(startId + i)
+    b.label = plan.labels[i]
+    b.behavior = "MB_NORMAL"
+    b.bottom = plan.blocks[i].bottom
+    b.top = plan.blocks[i].top
+    app.sheet.blocks.add b
+  app.sheet.rows = rowsFor(app.sheet.blocks.len, app.sheet.columns)
+  app.sheetTexValid = false
+  app.statsDirty = true
+  app.unsaved = true
+  app.selectedBlock = app.sheet.blocks.len - plan.blocks.len
+  app.selAnchor = -1
+  result = plan.blocks.len
+
+proc captureSelectionAsPrefab(app: App) =
+  ## Import dialog: crop the selected source region, resample like the
+  ## import, quantize on a dedicated palette, slice into blocks and register
+  ## the prefab in the global library (steps 1-5 of the web dialog).
+  if app.importPreviewData.len == 0: return
+  if app.importSelC0 < 0: return
+  let c0 = min(app.importSelC0, app.importSelC1)
+  let c1 = max(app.importSelC0, app.importSelC1)
+  let r0 = min(app.importSelR0, app.importSelR1)
+  let r1 = max(app.importSelR0, app.importSelR1)
+  let cols = c1 - c0 + 1
+  let rows = r1 - r0 + 1
+  if cols * rows > 256:
+    app.toast("Prefab too large - at most 256 metatiles (16x16)", bad = true)
+    return
+  let cell = app.importEffectiveTile()
+  let img = RgbaImage(width: app.importPreviewW, height: app.importPreviewH,
+                      data: app.importPreviewData)
+  let sx = min(c0 * cell, img.width - 1)
+  let sy = min(r0 * cell, img.height - 1)
+  let sw = min(cols * cell, img.width - sx)
+  let sh = min(rows * cell, img.height - sy)
+  try:
+    let cap = capturePrefabFromImage(img, (sx, sy, sw, sh), cell, rmAuto)
+    var name = app.importPrefabName.strip()
+    if name.len == 0:
+      name = nextPrefabName(app.prefabLibrary.len)
+    name = name.replace(" ", "_")
+    let pf = prefabFromCaptured(name, cap,
+                                app.pendingImportPath.splitFile().name)
+    app.prefabLibrary.insert(pf, 0)      # newest first (store `add`)
+    app.prefabLibDirty = true
+    app.savePrefabLibraryNow()
+    app.toast("Prefab \"" & name & "\" saved (" & $cap.cols & "x" &
+      $cap.rows & " blocks, " & $(cap.cols * cap.rows) &
+      " metatiles, own 16-colour palette)")
+    app.importSelC0 = -1                 # clear the selection; dialog stays open
+    app.importPrefabName = nextPrefabName(app.prefabLibrary.len)
+  except CatchableError as e:
+    app.toast("Prefab capture failed: " & e.msg, bad = true)
+
+proc renamePrefabAt(app: App, idx: int, name: string) =
+  if idx notin 0 ..< app.prefabLibrary.len: return
+  let n = name.strip()
+  if n.len == 0: return
+  app.prefabLibrary[idx].name = n
+  app.prefabLibDirty = true
+  app.savePrefabLibraryNow()
+  app.toast("Prefab renamed to \"" & n & "\"")
+
+proc deletePrefabAt(app: App, idx: int) =
+  if idx notin 0 ..< app.prefabLibrary.len: return
+  let name = app.prefabLibrary[idx].name
+  app.prefabLibrary.delete(idx)
+  app.prefabLibDirty = true
+  app.savePrefabLibraryNow()
+  if app.prefabRenameIdx == idx: app.prefabRenameIdx = -1
+  if app.prefabRenameIdx > idx: dec app.prefabRenameIdx
+  app.toast("Deleted prefab \"" & name & "\"")
+
+proc toggleStampAfterImport(app: App, idv: string) =
+  if app.importStampIds.contains(idv):
+    app.importStampIds.keepItIf(it != idv)
+  else:
+    app.importStampIds.add idv
+
+proc stampSelectedPrefabsAfterImport(app: App): tuple[prefabs, metatiles: int] =
+  ## Stamp every ticked prefab onto the freshly imported sheet.
+  if app.importStampIds.len == 0: return (0, 0)
+  var metatiles = 0
+  var prefabs = 0
+  for idv in app.importStampIds:
+    for p in app.prefabLibrary:
+      if p.id == idv:
+        metatiles += app.stampPrefabIntoSheet(p)
+        inc prefabs
+        break
+  app.importStampIds = @[]   # one-shot, like the web dialog
+  (prefabs, metatiles)
+
+# ------------------------------------------------------------------
+# v2.1 GBA sub-tilesets: manual selection -> carved pokeemerald-sized
+# tilesets. The SOURCE sheet is never modified (blocks are copied in sheet
+# order); there is no limit on how many sub-tilesets exist.
+# ------------------------------------------------------------------
+
+proc subSelectedIndices(app: App): seq[int] =
+  for i, on in app.subSel:
+    if on: result.add i
+
+proc subSetBlock(app: App, idx: int, on: bool) =
+  ## Flip one block's membership and maintain the live budget counters
+  ## (patch refcounts for subtiles, slot refcounts for palettes).
+  if idx < 0 or idx >= app.subSel.len: return
+  if app.subSel[idx] == on: return
+  app.subSel[idx] = on
+  let blk = app.sheet.blocks[idx]
+  let delta = if on: 1 else: -1
+  if on: inc app.subSelCount else: dec app.subSelCount
+  for k in blockPatchKeys(blk):
+    let before = app.subPatchRef.getOrDefault(k, 0)
+    let after = before + delta
+    if after > 0: app.subPatchRef[k] = after else: app.subPatchRef.del(k)
+    if before == 0 and after > 0: inc app.subSubtiles
+    elif before > 0 and after <= 0: dec app.subSubtiles
+  let slot = blk.palette
+  let sbefore = app.subSlotRef.getOrDefault(slot, 0)
+  let safter = sbefore + delta
+  if safter > 0: app.subSlotRef[slot] = safter else: app.subSlotRef.del(slot)
+  if sbefore == 0 and safter > 0: inc app.subPalettes
+  elif sbefore > 0 and safter <= 0: dec app.subPalettes
+
+proc subClearSelection(app: App) =
+  for i in 0 ..< app.subSel.len: app.subSel[i] = false
+  app.subSelCount = 0
+  app.subPatchRef.clear()
+  app.subSubtiles = 0
+  app.subSlotRef.clear()
+  app.subPalettes = 0
+  app.subDragCell = -1
+
+proc subSelectAll(app: App) =
+  app.subClearSelection()
+  for i in 0 ..< app.subSel.len:
+    app.subSetBlock(i, true)
+
+proc subInvertSelection(app: App) =
+  for i in 0 ..< app.subSel.len:
+    app.subSetBlock(i, not app.subSel[i])
+
+proc subLiveStats(app: App): SubTilesetStats =
+  ## Live budget from the incremental counters (cheap, per-frame safe).
+  ## The colour detail (hi-colour slots) is static per sheet and
+  ## precomputed when the dialog opens.
+  result.metatiles = app.subSelCount
+  result.subtiles = app.subSubtiles
+  result.palettes = app.subPalettes
+  result.rawPalette = app.sheet.palette.len > 16
+  result.hiColorGroups = 0
+  for slot in app.subHiColorSlots:
+    if app.subSlotRef.getOrDefault(slot, 0) > 0: inc result.hiColorGroups
+  result.overMetatiles = result.metatiles > MaxMetatilesPerSegment
+  result.overSubtiles = result.subtiles > MaxTilesPerSegment
+  result.overPalettes = result.palettes > MaxColorGroups
+
+proc openSubTilesetBuilder*(app: App) =
+  if app.sheet.blocks.len == 0:
+    app.toast("Load or import a tileset first - there is nothing to carve",
+              bad = true)
+    return
+  app.subSel = newSeq[bool](app.sheet.blocks.len)
+  app.subSelCount = 0
+  app.subPatchRef.clear()
+  app.subSubtiles = 0
+  app.subSlotRef.clear()
+  app.subPalettes = 0
+  app.subDragCell = -1
+  app.subScroll = 0
+  app.subListScroll = 0
+  app.subRenameIdx = -1
+  if app.subNameBuf.len == 0:
+    app.subNameBuf = nextSubTilesetName(app.subTilesets.len)
+  # static per-sheet: which palette slots hold hi-colour (> 15) palettes
+  app.subHiColorSlots = @[]
+  if app.sheet.palette.len > OpaqueColorsPerPalette + 1:
+    app.subHiColorSlots.add 0
+  for g in app.sheet.groups:
+    if opaqueCount(g.palette) > OpaqueColorsPerPalette:
+      app.subHiColorSlots.add g.id
+  app.modal = mkSubTilesets
+  app.modalTitle = "GBA sub-tilesets"
+
+proc subCreateFromSelection(app: App) =
+  let sel = app.subSelectedIndices()
+  if sel.len == 0:
+    app.toast("Select some metatiles first", bad = true)
+    return
+  # full honest stats (colours per pixel) before committing
+  let stats = computeSubTilesetStats(app.sheet, sel)
+  if not withinGbaLimits(stats):
+    app.toast("Selection exceeds the GBA limits: " &
+      overLimitReasons(stats).join("; "), bad = true)
+    return
+  var name = app.subNameBuf.strip()
+  if name.len == 0: name = nextSubTilesetName(app.subTilesets.len)
+  name = name.replace(" ", "_")
+  let srcName = if app.projectName.len > 0: app.projectName else: app.sheet.name
+  app.subTilesets.add buildSubTileset(app.sheet, sel, name,
+                                      newSubTilesetId(), srcName)
+  app.unsaved = true
+  app.dirty = true
+  app.subClearSelection()
+  app.subNameBuf = nextSubTilesetName(app.subTilesets.len)
+  let st = app.subTilesets[^1]
+  var m = "Created \"" & name & "\" - " & $st.stats.metatiles & " mt / " &
+    $st.stats.subtiles & " subtiles / " & $st.stats.palettes & " palette(s)"
+  if st.stats.hiColorGroups > 0:
+    m.add " (" & $st.stats.hiColorGroups & " hi-colour - export warns)"
+  if st.stats.rawPalette:
+    m.add " (not indexed - export warns)"
+  app.toast(m)
+
+proc subDeleteAt(app: App, idx: int) =
+  if idx notin 0 ..< app.subTilesets.len: return
+  let name = app.subTilesets[idx].name
+  app.subTilesets.delete(idx)
+  app.unsaved = true
+  app.dirty = true
+  if app.subRenameIdx == idx: app.subRenameIdx = -1
+  if app.subRenameIdx > idx: dec app.subRenameIdx
+  app.toast("Deleted sub-tileset \"" & name & "\"")
+
+proc subRenameAt(app: App, idx: int, name: string) =
+  if idx notin 0 ..< app.subTilesets.len: return
+  let n = name.strip()
+  if n.len == 0: return
+  app.subTilesets[idx].name = n.replace(" ", "_")
+  app.subTilesets[idx].sheet.name = app.subTilesets[idx].name
+  app.unsaved = true
+  app.dirty = true
+  app.toast("Renamed sub-tileset to \"" & app.subTilesets[idx].name & "\"")
+
+proc subExportAt(app: App, idx: int) =
+  ## Export one sub-tileset as its own Porymap ZIP.
+  if idx notin 0 ..< app.subTilesets.len: return
+  let st = app.subTilesets[idx]
+  let path = saveZipDialog(st.name & "_porymap.zip")
+  if path.len == 0: return
+  try:
+    let res = buildPorymapZip(st.name, st.sheet)
+    var f: File
+    if not f.open(path, fmWrite):
+      raise newException(ValueError, "cannot write " & path)
+    try:
+      f.write(res.zipBytes)
+    finally:
+      f.close()
+    var m = "Wrote " & path.splitFile().name & " - " & $st.stats.metatiles &
+      " metatiles, " & $res.segments & " segment(s)"
+    if not res.lossless:
+      m.add " (!) " & $res.warnings.len & " colour warning(s)"
+    app.toast(m)
+  except CatchableError as e:
+    app.toast("Sub-tileset export failed: " & e.msg, bad = true)
+
+proc subOpenAt(app: App, idx: int) =
+  ## Load a copy of a sub-tileset into the editor (undoable - Ctrl+Z brings
+  ## the big sheet back). The SAVED sub-tileset keeps its snapshot; the
+  ## builder closes because its selection belongs to the old sheet.
+  if idx notin 0 ..< app.subTilesets.len: return
+  let st = app.subTilesets[idx]
+  app.modal = mkNone
+  app.loadSheetInto(st.sheet, st.name, "", resetHistory = false)
+  app.toast("Editing \"" & st.name & "\" (copy - Ctrl+Z restores the big " &
+    "sheet; the sub-tileset list keeps its snapshot)")
+
+proc buildSubPreviews(app: App) =
+  ## Rebuild per-sub preview textures when the list changed.
+  var stale = app.subPreviews.len != app.subTilesets.len
+  if not stale:
+    for i in 0 ..< app.subTilesets.len:
+      if app.subPreviews[i].id != app.subTilesets[i].id:
+        stale = true
+        break
+  if not stale: return
+  for pv in app.subPreviews:
+    UnloadTexture(pv.tex)
+  app.subPreviews.setLen(0)
+  for st in app.subTilesets:
+    let w = max(1, st.sheet.columns * BlockPx)
+    let blkCount = st.sheet.blocks.len
+    let rows = ceilDiv(blkCount, max(1, st.sheet.columns))
+    let h = max(1, rows * BlockPx)
+    var data = newString(w * h * 4)
+    for bi in 0 ..< blkCount:
+      let bx = (bi mod st.sheet.columns) * BlockPx
+      let by = (bi div st.sheet.columns) * BlockPx
+      let pal = effectivePalette(st.sheet, st.sheet.blocks[bi])
+      for y in 0 ..< BlockPx:
+        for x in 0 ..< BlockPx:
+          let i = y * BlockPx + x
+          var idx = int(st.sheet.blocks[bi].bottom[i])
+          let t = int(st.sheet.blocks[bi].top[i])
+          if t != 0: idx = t
+          let o = ((by + y) * w + (bx + x)) * 4
+          if idx == 0:
+            data[o] = char(0); data[o + 1] = char(0)
+            data[o + 2] = char(0); data[o + 3] = char(0)
+          else:
+            let c = if idx < pal.len: pal[idx] else: TransparentColor
+            let (r, g, b) = gbaToRgb8(c)
+            data[o] = char(uint8(r)); data[o + 1] = char(uint8(g))
+            data[o + 2] = char(uint8(b)); data[o + 3] = char(255)
+    let img = GenImageColor(w.cint, h.cint, color(0, 0, 0, 0))
+    var tex = LoadTextureFromImage(img)
+    UnloadImage(img)
+    SetTextureFilter(tex, TextFilterPoint)
+    UpdateTexture(tex, addr data[0])
+    app.subPreviews.add (st.id, tex, w, h)
+
+proc applyGroupsDialog(app: App) =
+  ## Apply the previewed plan (with edited names) as ONE undoable step.
+  if not app.groupsHavePreview: return
+  var groups = app.groupsPreview
+  for i in 0 ..< groups.len:
+    if i < app.groupsNames.len:
+      let n = app.groupsNames[i].strip()
+      if n.len > 0: groups[i].name = n
+  app.pushHistory()
+  let moved = applyGroupsToSheet(app.sheet, groups)
+  app.sheetTexValid = false
+  app.statsDirty = true
+  app.unsaved = true
+  if groups.len > 1:
+    app.toast($moved & " blocks assigned to " & $groups.len &
+      " exact palettes - zero pixels changed")
+  else:
+    app.toast("Tileset stays on a single exact palette")
+  app.modal = mkNone
+
+proc clearGroupsDialog(app: App) =
+  app.pushHistory()
+  clearSheetGroups(app.sheet)
+  app.sheetTexValid = false
+  app.statsDirty = true
+  app.unsaved = true
+  app.toast("Colour groups cleared - blocks remapped to the primary palette")
+  app.modal = mkNone
+
 proc doImport(app: App) =
+  ## Legacy synchronous import (kept for --script smoke tests); the modal
+  ## path goes through startImportJob/pollImportJob instead.
   try:
     let outcome = importPngFile(app.pendingImportPath, app.pendingRemoveEmpty)
     app.loadSheetInto(outcome.sheet, outcome.sheet.name,
                       app.pendingImportPath, resetHistory = false)
+    app.prefabs = @[]
     var msg = "Imported " & $outcome.metatiles & " metatiles (" &
       $outcome.paletteSize & " colors)"
     if outcome.removedEmptyIds.len > 0:
@@ -370,13 +1302,16 @@ proc doImport(app: App) =
     app.modalMsg = e.msg
     app.modalErr = true
 
-proc doExport(app: App, path: string) =
+proc doExport(app: App, path: string, groupSplit: bool, withPrefabs: bool) =
   if app.sheet.blocks.len == 0:
     app.toast("Nothing to export - load or draw a tileset first", bad = true)
     return
   try:
     let name = if app.projectName.len > 0: app.projectName else: app.sheet.name
-    let res = buildPorymapZip(name, app.sheet)
+    var opts = PorymapExportOptions(groupSplit: groupSplit)
+    if withPrefabs and app.prefabLibrary.len > 0:
+      opts.prefabs = app.prefabLibrary
+    let res = buildPorymapZip(name, app.sheet, opts)
     var f: File
     if not f.open(path, fmWrite):
       raise newException(ValueError, "cannot write " & path)
@@ -387,8 +1322,13 @@ proc doExport(app: App, path: string) =
     app.exportSummaryLines = @[
       "Wrote " & path,
       res.fileName & " - " & $app.sheet.blocks.len & " metatiles",
-      $res.segments & " Porymap segment" & (if res.segments == 1: "" else: "s"),
     ]
+    if res.groups > 0:
+      app.exportSummaryLines.add $res.groups & " colour-group tileset folders (" &
+        $res.segments & " tilesets total)"
+    else:
+      app.exportSummaryLines.add $res.segments & " Porymap segment" &
+        (if res.segments == 1: "" else: "s")
     for w in res.warnings:
       app.exportSummaryLines.add "! " & w
     if res.warnings.len == 0:
@@ -401,6 +1341,15 @@ proc doExport(app: App, path: string) =
     app.modalTitle = "Export failed"
     app.modalMsg = e.msg
     app.modalErr = true
+
+proc recordRecentFile(app: App, path: string) =
+  ## Most-recent-first dedup list of recently opened projects (max 6).
+  if path.len == 0: return
+  app.settings.recentFiles.keepItIf(it != path)
+  app.settings.recentFiles.insert(path, 0)
+  if app.settings.recentFiles.len > 6:
+    app.settings.recentFiles.setLen(6)
+  saveSettings(app.settings)
 
 proc doSaveProject(app: App) =
   let path = saveProjectDialog(
@@ -415,7 +1364,9 @@ proc doSaveProject(app: App) =
                                  activeColor: app.activeColor,
                                  activeLayer: ord(app.activeLayer),
                                  tool: ord(app.tool))
-    saveProjectFile(path, app.projectName, app.sheet, ui, app.sourceFile)
+    saveProjectFile(path, app.projectName, app.sheet, ui, app.sourceFile,
+                    app.prefabs, app.subTilesets)
+    app.recordRecentFile(path)
     app.unsaved = false
     app.dirty = false
     app.lastAutosaveAt = GetTime()
@@ -430,12 +1381,29 @@ proc doOpenProject(app: App, path: string) =
   try:
     let parsed = loadProjectFile(path)
     app.loadSheetInto(parsed.sheet, parsed.name, parsed.sourceFile, resetHistory = true)
+    # embedded prefab library: kept in project state (saved back verbatim)
+    # AND merged into the global library by id (P1-1)
+    app.prefabs = parsed.prefabs
+    # carved GBA sub-tilesets ride the project (v2.1)
+    app.subTilesets = parsed.subTilesets
+    if parsed.prefabs.len > 0:
+      let fresh = mergeIntoLibrary(app.prefabLibrary, parsed.prefabs)
+      if fresh > 0:
+        app.prefabLibDirty = true
+        savePrefabLibrary(prefabLibraryPath(), app.prefabLibrary)
+        app.prefabLibDirty = false
     if parsed.ui.zoom >= 1:
       app.showGrid = parsed.ui.showGrid
       app.activeColor = parsed.ui.activeColor
       app.activeLayer = if parsed.ui.activeLayer == 1: top else: bottom
       app.tool = ToolKind(parsed.ui.tool)
-    app.toast("Opened " & path.splitFile().name)
+    var m = "Opened " & path.splitFile().name
+    if parsed.prefabs.len > 0:
+      m.add " (" & $parsed.prefabs.len & " prefabs kept)"
+    if parsed.subTilesets.len > 0:
+      m.add " (" & $parsed.subTilesets.len & " sub-tilesets)"
+    app.toast(m)
+    app.recordRecentFile(path)
   except CatchableError as e:
     app.modal = mkMessage
     app.modalTitle = "Open failed"
@@ -444,6 +1412,7 @@ proc doOpenProject(app: App, path: string) =
 
 proc loadDemo(app: App) =
   app.loadSheetInto(buildDemoSheet(), "demo_outdoor", "", resetHistory = true)
+  app.prefabs = @[]
   app.toast("Loaded demo tileset (32 metatiles)")
 
 proc deleteSelected(app: App, erasePixelsOnly: bool) =
@@ -467,7 +1436,9 @@ proc updateStats(app: App) =
     app.statsCache = @[]
   else:
     app.statsCache = exportStats(app.sheet)
+  app.paletteUsageCache = paletteUsage(app.sheet)
   app.statsDirty = false
+  app.paletteUsageDirty = false
 
 # ------------------------------------------------------------------
 # settings (theme + UI scale)
@@ -499,6 +1470,26 @@ proc applyLoadedSettings(app: App) =
   applySettings(app.settings)
   app.sheetTexValid = false
   fitWindowToScale()
+  # remembered window bounds (P2-5), clamped onto the monitor
+  if app.settings.winW >= 640 and app.settings.winH >= 400:
+    let monW = GetMonitorWidth(GetCurrentMonitor()).int
+    let monH = GetMonitorHeight(GetCurrentMonitor()).int
+    var w = min(app.settings.winW, monW)
+    var h = min(app.settings.winH, monH)
+    var x = max(0, min(app.settings.winX, monW - 200))
+    var y = max(0, min(app.settings.winY, monH - 100))
+    if x + w > monW: w = min(w, monW - x)
+    if y + h > monH: h = min(h, monH - y)
+    SetWindowSize(w, h)
+    SetWindowPosition(x.cint, y.cint)
+
+proc saveWindowBounds(app: App) =
+  let pos = GetWindowPosition()
+  app.settings.winX = int(pos.x)
+  app.settings.winY = int(pos.y)
+  app.settings.winW = GetScreenWidth().int
+  app.settings.winH = GetScreenHeight().int
+  saveSettings(app.settings)
 
 # ------------------------------------------------------------------
 # layout + drawing
@@ -514,7 +1505,7 @@ type Layout = object
 proc headerRow2Width(): int =
   ## Total x-consumption of the header action row on ONE line
   ## (import .. grid toggle). Keep the numbers in sync with drawHeader.
-  Pad + sc(116 + 96 + 82 + 82 + 128 + 124 + 112) + sc(66)
+  Pad + sc(116 + 96 + 82 + 82 + 128 + 86 + 108 + 124 + 112) + sc(66)
 
 proc computeLayout(app: App): Layout =
   result.W = GetScreenWidth().int
@@ -656,855 +1647,21 @@ proc drawSplitters(app: App, L: var Layout) =
   let ey = L.editY - Pad div 2
   discard app.splitterH(L, ey, L.sheetX, L.sheetW)
 
-proc drawHeader(app: App, L: Layout) =
-  DrawRectangle(0, 0, L.W, HeaderH, BgPanel)
-  DrawRectangle(0, HeaderH - 1, L.W, 1, Border)
-  # row 1: brand + project name
-  text("GBA", Pad + sc(2), sc(8), FontTitle, Accent)
-  text(" TILESET STUDIO", Pad + sc(62), sc(8), FontTitle, TextMain)
-  let brandW = MeasureText("GBA TILESET STUDIO", FontTitle.cint).int
-  text("v" & AppVersion, Pad + brandW + sc(16), sc(12), FontSmall, TextFaint)
-  var x = sc(310)
-  text("Project", x, sc(4), FontSmall, TextDim)
-  if textField(app.ctx, "projname", x, sc(21), sc(200), sc(22), app.projectName, "project name"):
-    discard
-  if app.unsaved:
-    DrawCircle(x + sc(210), sc(15), sc(3), Amber)
-    app.ctx.tooltip("projname", "unsaved changes")
-  # settings button, anchored to the top-right corner (always reachable,
-  # raised + icon so it reads as a real button)
-  if settingsButton(app.ctx, "settings", L.W - sc(116) - Pad, sc(8), sc(116), sc(28),
-                    on = app.view == mvSettings):
-    app.view = if app.view == mvSettings: mvEditor else: mvSettings
-  app.ctx.tooltip("settings", "Theme, UI scale and pane layout")
-  # row 2: actions (wraps onto a second line on narrow windows / big scales)
-  x = Pad
-  var rowY = sc(46)
-  proc rowWrap(needW: int) =
-    if x > Pad and x + needW > L.W - Pad:
-      x = Pad
-      rowY += sc(27)
-  rowWrap(sc(108))
-  if button(app.ctx, "import", x, rowY, sc(108), sc(21), "Import PNG", accent = true):
-    let path = openPngDialog(app.lastFrameDir)
-    if path.len > 0:
-      app.pendingImportPath = path
-      app.pendingRemoveEmpty = false
-      app.modal = mkImportOpts
-      app.modalTitle = "Import PNG"
-  x += sc(116)
-  rowWrap(sc(88))
-  if button(app.ctx, "demo", x, rowY, sc(88), sc(21), "Load Demo"):
-    if app.unsaved and app.sheet.blocks.len > 0:
-      app.modal = mkConfirmDemo
-      app.modalTitle = "Load demo tileset?"
-      app.modalMsg = "You have unsaved changes - loading the demo will replace the current tileset."
-    else:
-      app.loadDemo()
-  x += sc(96)
-  rowWrap(sc(74))
-  if button(app.ctx, "open", x, rowY, sc(74), sc(21), "Open..."):
-    let path = openProjectDialog("")
-    if path.len > 0: app.doOpenProject(path)
-  x += sc(82)
-  rowWrap(sc(74))
-  if button(app.ctx, "save", x, rowY, sc(74), sc(21), "Save"):
-    app.doSaveProject()
-  x += sc(82)
-  rowWrap(sc(112))
-  if button(app.ctx, "export", x, rowY, sc(112), sc(21), "Export ZIP", accent = true,
-            enabled = app.sheet.blocks.len > 0):
-    let path = saveZipDialog(
-      (if app.projectName.len > 0: app.projectName else: "tileset") & "_porymap.zip")
-    if path.len > 0: app.doExport(path)
-  x += sc(128)
-  # history
-  let canUndo = app.past.len > 0
-  let canRedo = app.future.len > 0
-  rowWrap(sc(120))
-  if button(app.ctx, "undo", x, rowY, sc(56), sc(21), "Undo", enabled = canUndo):
-    app.undo()
-  app.ctx.tooltip("undo", "Undo (Ctrl+Z)")
-  if button(app.ctx, "redo", x + sc(60), rowY, sc(56), sc(21), "Redo", enabled = canRedo):
-    app.redo()
-  app.ctx.tooltip("redo", "Redo (Ctrl+Y)")
-  x += sc(124)
-  # zoom
-  rowWrap(sc(112))
-  if button(app.ctx, "zoomout", x, rowY, sc(30), sc(21), "-", enabled = app.zoomIdx > 0):
-    dec app.zoomIdx
-  app.ctx.tooltip("zoomout", "Zoom out (-)")
-  let zl = $(ZoomLevels[app.zoomIdx] div 16) & "x"
-  textC(zl, x + sc(30), rowY + sc(4), sc(44), FontSmall, TextDim)
-  if button(app.ctx, "zoomin", x + sc(74), rowY, sc(30), sc(21), "+", enabled = app.zoomIdx < ZoomLevels.len - 1):
-    inc app.zoomIdx
-  app.ctx.tooltip("zoomin", "Zoom in (+)")
-  x += sc(112)
-  rowWrap(sc(66))
-  if toggle(app.ctx, "gridtgl", x, rowY, sc(66), sc(21), "Grid", app.showGrid):
-    app.showGrid = not app.showGrid
-  app.ctx.tooltip("gridtgl", "Toggle grid overlay (G)")
-
-proc drawLeftPanel(app: App, L: Layout) =
-  drawPanel(L.leftX, L.leftY, L.leftW, L.leftH)
-  let innerX = L.leftX + 1
-  let innerY = L.leftY + 1
-  let innerW = L.leftW - 2
-  let innerH = L.leftH - 2
-  # the panel content becomes scrollable when taller than the panel
-  # (large UI scales on small windows, very short windows)
-  let scrollable = app.leftContentH > innerH
-  let viewW = if scrollable: innerW - sc(10) else: innerW
-  if scrollable:
-    let viewMax = app.leftContentH - innerH
-    if app.ctx.inp.wheel != 0 and
-        app.ctx.inp.mouse.pointIn(L.leftX, L.leftY, L.leftW, L.leftH):
-      app.leftScroll = max(0, min(viewMax,
-        app.leftScroll - int(app.ctx.inp.wheel * sc(48).float32)))
-    app.leftScroll = max(0, min(app.leftScroll, viewMax))
-    BeginScissorMode(innerX, innerY, viewW, innerH)
-    app.ctx.clipOn = true
-    app.ctx.clipX = innerX
-    app.ctx.clipY = innerY
-    app.ctx.clipW = viewW
-    app.ctx.clipH = innerH
-  let contentTop = L.leftY + Pad
-  var y = contentTop - app.leftScroll
-  let panelW = if scrollable: L.leftW - sc(12) else: L.leftW
-  text("TOOLS", L.leftX + Pad, y, FontSmall, TextDim)
-  y += sc(18)
-  let names = ["Pencil", "Eraser", "Picker", "Fill"]
-  let keys = ["B", "E", "I", "F"]
-  for i, n in names:
-    let on = app.tool == ToolKind(i)
-    if tabButton(app.ctx, "tool" & $i, L.leftX + Pad, y, panelW - 2 * Pad, sc(26),
-                 n & "  " & keys[i], on):
-      app.tool = ToolKind(i)
-    inc y, sc(28)
-  y += sc(8)
-  text("LAYER", L.leftX + Pad, y, FontSmall, TextDim)
-  y += sc(18)
-  if tabButton(app.ctx, "layerbottom", L.leftX + Pad, y, (panelW - 3 * Pad) div 2, sc(26),
-               "Bottom", app.activeLayer == bottom):
-    app.activeLayer = bottom
-  if tabButton(app.ctx, "layertop", L.leftX + Pad + (panelW - 3 * Pad) div 2 + Pad, y,
-               (panelW - 3 * Pad) div 2, sc(26), "Top", app.activeLayer == top):
-    app.activeLayer = top
-  app.ctx.tooltip("layertop", "Toggle layer (T)")
-  y += sc(34)
-  text("PALETTE", L.leftX + Pad, y, FontSmall, TextDim)
-  y += sc(18)
-  let sw = (panelW - 3 * Pad) div 2
-  let sh = sc(26)
-  for i in 0 ..< 16:
-    let col = i mod 2
-    let row = i div 2
-    let sx = L.leftX + Pad + col * (sw + Pad)
-    let sy = y + row * (sh + sc(4))
-    let c = app.sheet.palette[i]
-    let (r, g, b) = gbaToRgb8(c)
-    let isHot = app.ctx.hovered(sx, sy, sw, sh, "pal" & $i)
-    DrawRectangle(sx, sy, sw, sh, color(r, g, b, 255))
-    DrawRectangleLinesEx(rect(sx.float32, sy.float32, sw.float32, sh.float32), 1,
-                         if isHot: HoverOutline else: Border)
-    if i == app.activeColor:
-      DrawRectangleLinesEx(rect(sx.float32 - 1, sy.float32 - 1,
-                                (sw + 2).float32, (sh + 2).float32), 2, Accent)
-    # label colour follows the SWATCH brightness (not the theme): dark
-    # swatches get light text, bright swatches dark text — otherwise index
-    # numbers vanish on near-black palette entries
-    text($i, sx + sc(3), sy + sc(3), FontSmall,
-         if (r + g + b) div 3 > 120: color(12, 14, 16, 255)
-         else: color(238, 242, 246, 255))
-    # click = select; right-click = edit color
-    if app.ctx.consumeClick(sx, sy, sw, sh):
-      app.activeColor = i
-    if app.ctx.inp.rightPressed and app.ctx.inp.mouse.pointIn(sx, sy, sw, sh):
-      app.colorEditIndex = i
-      app.colorEditOrig = app.sheet.palette[i]
-      app.colorEditR = app.sheet.palette[i].r
-      app.colorEditG = app.sheet.palette[i].g
-      app.colorEditB = app.sheet.palette[i].b
-      app.modal = mkColorEditor
-      app.modalTitle = "Edit palette color " & $i
-    app.ctx.tooltip("pal" & $i, gbaHex24(app.sheet.palette[i]) & "  " &
-      formatBgr15(app.sheet.palette[i]) & "  (right-click to edit)")
-  y += 8 * (sh + sc(4)) + sc(6)
-  if button(app.ctx, "editpal", L.leftX + Pad, y, panelW - 2 * Pad, sc(26), "Edit color..."):
-    let i = app.activeColor
-    app.colorEditIndex = i
-    app.colorEditOrig = app.sheet.palette[i]
-    app.colorEditR = app.sheet.palette[i].r
-    app.colorEditG = app.sheet.palette[i].g
-    app.colorEditB = app.sheet.palette[i].b
-    app.modal = mkColorEditor
-    app.modalTitle = "Edit palette color " & $i
-  y += sc(34)
-  if toggle(app.ctx, "transmode", L.leftX + Pad, y, panelW - 2 * Pad, sc(26),
-            if app.transparentMode == checker: "Checker bg" else: "Magenta bg",
-            app.transparentMode == magenta):
-    app.transparentMode = if app.transparentMode == checker: magenta else: checker
-    app.sheetTexValid = false
-  app.leftContentH = y + sc(26) + Pad - contentTop
-  if scrollable:
-    EndScissorMode()
-    app.ctx.clipOn = false
-    discard vScrollBar(app.ctx, innerX + innerW - sc(10), innerY, sc(10), innerH,
-                       app.leftContentH, app.leftScroll)
-  else:
-    app.leftScroll = 0
-
-proc drawRightPanel(app: App, L: Layout) =
-  drawPanel(L.rightX, L.rightY, L.rightW, L.rightH)
-  let innerX = L.rightX + 1
-  let innerY = L.rightY + 1
-  let innerW = L.rightW - 2
-  let innerH = L.rightH - 2
-  # scrollable when the metatile form overflows (large scales / short windows)
-  let scrollable = app.rightContentH > innerH
-  if scrollable:
-    let viewMax = app.rightContentH - innerH
-    if app.ctx.inp.wheel != 0 and
-        app.ctx.inp.mouse.pointIn(L.rightX, L.rightY, L.rightW, L.rightH):
-      app.rightScroll = max(0, min(viewMax,
-        app.rightScroll - int(app.ctx.inp.wheel * sc(48).float32)))
-    app.rightScroll = max(0, min(app.rightScroll, viewMax))
-    BeginScissorMode(innerX, innerY, innerW - sc(10), innerH)
-    app.ctx.clipOn = true
-    app.ctx.clipX = innerX
-    app.ctx.clipY = innerY
-    app.ctx.clipW = innerW - sc(10)
-    app.ctx.clipH = innerH
-  let contentTop = L.rightY + Pad
-  var y = contentTop - app.rightScroll
-  let x = L.rightX + Pad
-  let w = (if scrollable: L.rightW - sc(12) else: L.rightW) - 2 * Pad
-  text("METATILE", x, y, FontSmall, TextDim)
-  y += sc(18)
-  let hasSel = app.selectedBlock in 0 ..< app.sheet.blocks.len
-  let blk = if hasSel: some(app.sheet.blocks[app.selectedBlock]) else: none(Block)
-  # preview (composite, 3x)
-  let pvS = sc(3)                 # preview pixel size
-  let pvP = sc(64)                # preview panel size
-  drawPanel(x, y, pvP, pvP, sunken = true)
-  if blk.isSome:
-    let pal = effectivePalette(app.sheet, blk.get)
-    for py in 0 ..< BlockPx:
-      for px in 0 ..< BlockPx:
-        let i = py * BlockPx + px
-        var idx = int(blk.get.bottom[i])
-        let t = int(blk.get.top[i])
-        if t != 0: idx = t
-        if idx != 0:
-          let c = if idx < pal.len: pal[idx] else: pal[0]
-          let (r, g, b) = gbaToRgb8(c)
-          DrawRectangle(x + sc(4) + px * pvS, y + sc(4) + py * pvS, pvS, pvS,
-                        color(r, g, b, 255))
-  text("#" & $app.selectedBlock, x + sc(76), y + sc(4), FontLarge, TextMain)
-  if blk.isSome:
-    text(truncTo(if blk.get.label.len > 0: blk.get.label else: "(unlabeled)", w - sc(80)),
-         x + sc(76), y + sc(28), FontSmall, TextDim)
-    text("0x" & resolveBehavior(blk.get.behavior).toHex(3), x + sc(76), y + sc(44), FontSmall, TextFaint)
-  y += sc(74)
-  text("Label", x, y, FontSmall, TextDim)
-  y += sc(16)
-  if hasSel and blk.isSome:
-    var labelBuf = blk.get.label
-    if textField(app.ctx, "blabel", x, y, w, sc(26), labelBuf, "METATILE_LABEL"):
-      app.pushHistory()
-      app.sheet.blocks[app.selectedBlock].label = labelBuf
-      app.sheetTexValid = false # labels do not affect pixels; keep dirty flag sane
-      app.statsDirty = true
-  else:
-    DrawRectangle(x, y, w, sc(26), BgSunken)
-  y += sc(34)
-  text("Behavior", x, y, FontSmall, TextDim)
-  y += sc(16)
-  let behaviorLabel = if blk.isSome: blk.get.behavior else: "-"
-  if button(app.ctx, "behavior", x, y, w, sc(26), truncTo(behaviorLabel, w - sc(30)),
-            enabled = hasSel):
-    app.behaviorFilter = ""
-    app.behaviorScroll = 0
-    app.modal = mkBehaviorPicker
-    app.modalTitle = "Metatile behavior"
-  y += sc(34)
-  text("Layer type", x, y, FontSmall, TextDim)
-  y += sc(16)
-  let layerNames = LAYER_TYPE_NAMES
-  let curLayer = if blk.isSome: blk.get.layerType else: 0
-  app.ctx.dropdown("layertype", x, y, w, sc(26), layerNames, curLayer) do (i: int):
-    if hasSel:
-      app.pushHistory()
-      app.sheet.blocks[app.selectedBlock].layerType = i
-      app.statsDirty = true
-  y += sc(34)
-  text("Terrain", x, y, FontSmall, TextDim)
-  y += sc(16)
-  let curTerrain = if blk.isSome: blk.get.terrain else: 0
-  app.ctx.dropdown("terrain", x, y, w, sc(26), TERRAIN_NAMES, curTerrain) do (i: int):
-    if hasSel:
-      app.pushHistory()
-      app.sheet.blocks[app.selectedBlock].terrain = i
-      app.statsDirty = true
-  y += sc(34)
-  if hasSel and blk.isSome:
-    if toggle(app.ctx, "encounter", x, y, (w - Pad) div 2, sc(26), "Encounter",
-              blk.get.encounter):
-      app.pushHistory()
-      app.sheet.blocks[app.selectedBlock].encounter = not blk.get.encounter
-      app.statsDirty = true
-    if toggle(app.ctx, "priority", x + (w - Pad) div 2 + Pad, y, (w - Pad) div 2, sc(26),
-              "Priority", blk.get.priority):
-      app.pushHistory()
-      app.sheet.blocks[app.selectedBlock].priority = not blk.get.priority
-  y += sc(34)
-  # flips apply to selection
-  let halfW = (w - Pad) div 2
-  if button(app.ctx, "fliph", x, y, halfW, sc(26), "Flip H"):
-    app.pushHistory()
-    flipSelection(app.sheet, app.selectionIndices(), h = true, v = false)
-    app.sheetTexValid = false
-  if button(app.ctx, "flipv", x + halfW + Pad, y, halfW, sc(26), "Flip V"):
-    app.pushHistory()
-    flipSelection(app.sheet, app.selectionIndices(), h = false, v = true)
-    app.sheetTexValid = false
-  y += sc(32)
-  if button(app.ctx, "dup", x, y, halfW, sc(26), "Duplicate"):
-    app.pushHistory()
-    discard duplicateBlock(app.sheet, app.selectedBlock)
-    app.sheetTexValid = false
-    app.statsDirty = true
-  if button(app.ctx, "addrow", x + halfW + Pad, y, halfW, sc(26), "+ Blank row"):
-    app.pushHistory()
-    addBlankRow(app.sheet)
-    app.sheetTexValid = false
-    app.statsDirty = true
-  y += sc(32)
-  if button(app.ctx, "delblock", x, y, w, sc(26), "Delete metatile(s)", danger = true,
-            enabled = app.selectionIndices().len > 0):
-    app.deleteSelected(erasePixelsOnly = false)
-  app.rightContentH = y + sc(26) + Pad - contentTop
-  if scrollable:
-    EndScissorMode()
-    app.ctx.clipOn = false
-    discard vScrollBar(app.ctx, innerX + innerW - sc(10), innerY, sc(10), innerH,
-                       app.rightContentH, app.rightScroll)
-  else:
-    app.rightScroll = 0
-
-proc drawSheetView(app: App, L: Layout) =
-  drawPanel(L.sheetX, L.sheetY, L.sheetW, L.sheetH, sunken = true)
-  let innerX = L.sheetX + 1
-  let innerY = L.sheetY + 1
-  let innerW = L.sheetW - 2
-  let innerH = L.sheetH - 2
-  if app.sheet.blocks.len == 0:
-    textC("no tileset - Import PNG, Load Demo or Open a project",
-          innerX, innerY + innerH div 2 - 10, innerW, FontMedium, TextFaint)
-    return
-  let zoom = ZoomLevels[app.zoomIdx]
-  let contentW = app.sheet.columns * zoom
-  let contentH = app.sheet.rows * zoom
-  # wheel: scroll or zoom (ctrl)
-  if app.ctx.inp.wheel != 0:
-    let over = app.ctx.inp.mouse.pointIn(innerX, innerY, innerW, innerH)
-    if over and app.ctx.inp.ctrl:
-      let old = app.zoomIdx
-      app.zoomIdx = max(0, min(ZoomLevels.len - 1,
-        app.zoomIdx + (if app.ctx.inp.wheel > 0: 1 else: -1)))
-      if old != app.zoomIdx:
-        app.scrollX = (app.scrollX + int(app.ctx.inp.mouse.x)) * ZoomLevels[app.zoomIdx] div zoom - int(app.ctx.inp.mouse.x)
-        app.scrollY = (app.scrollY + int(app.ctx.inp.mouse.y)) * ZoomLevels[app.zoomIdx] div zoom - int(app.ctx.inp.mouse.y)
-    elif over:
-      app.scrollY -= int(app.ctx.inp.wheel * sc(48).float32)
-  app.scrollX = max(0, min(app.scrollX, max(0, contentW - innerW)))
-  app.scrollY = max(0, min(app.scrollY, max(0, contentH - innerH)))
-  BeginScissorMode(innerX.cint, innerY.cint, innerW.cint, innerH.cint)
-  let drawX = innerX - app.scrollX
-  let drawY = innerY - app.scrollY
-  DrawTexturePro(app.sheetTex,
-                 rect(0, 0, app.sheetTexW.float32, app.sheetTexH.float32),
-                 rect(drawX.float32, drawY.float32, contentW.float32, contentH.float32),
-                 v2(0, 0), 0, color(255, 255, 255, 255))
-  # grid overlay (screen space, crisp)
-  if app.showGrid:
-    for c in 0 .. app.sheet.columns:
-      let gx = drawX + c * zoom
-      DrawRectangle(gx.cint, innerY.cint, 1, innerH.cint,
-                    if c mod 2 == 0: GridA else: GridB)
-    for r in 0 .. app.sheet.rows:
-      let gy = drawY + r * zoom
-      DrawRectangle(innerX.cint, gy.cint, innerW.cint, 1,
-                    if r mod 2 == 0: GridA else: GridB)
-    if zoom >= sc(48):
-      for c in 0 .. app.sheet.columns * 2:
-        let gx = drawX + c * (zoom div 2)
-        DrawRectangle(gx.cint, innerY.cint, 1, innerH.cint, GridSub)
-      for r in 0 .. app.sheet.rows * 2:
-        let gy = drawY + r * (zoom div 2)
-        DrawRectangle(innerX.cint, gy.cint, innerW.cint, 1, GridSub)
-  # hover
-  let mx = app.ctx.inp.mouse.x.int
-  let my = app.ctx.inp.mouse.y.int
-  let hoverBx = (mx - drawX) div zoom
-  let hoverBy = (my - drawY) div zoom
-  if hoverBx >= 0 and hoverBx < app.sheet.columns and hoverBy >= 0 and
-      hoverBy < app.sheet.rows and app.ctx.inp.mouse.pointIn(innerX, innerY, innerW, innerH):
-    let hoverIdx = hoverBy * app.sheet.columns + hoverBx
-    if hoverIdx < app.sheet.blocks.len:
-      DrawRectangleLinesEx(rect((drawX + hoverBx * zoom).float32,
-                                (drawY + hoverBy * zoom).float32,
-                                zoom.float32, zoom.float32), 1, HoverGlow)
-  # selection rect
-  for idx in app.selectionIndices():
-    let c = idx mod app.sheet.columns
-    let r = idx div app.sheet.columns
-    DrawRectangleLinesEx(rect((drawX + c * zoom).float32,
-                              (drawY + r * zoom).float32,
-                              zoom.float32, zoom.float32), 2, SelectionGlow)
-  EndScissorMode()
-  # scrollbars
-  let sbW = sc(10)
-  if contentH > innerH:
-    discard vScrollBar(app.ctx, innerX + innerW - sbW, innerY, sbW, innerH,
-                       contentH, app.scrollY)
-  if contentW > innerW:
-    discard hScrollBar(app.ctx, innerX, innerY + innerH - sbW, innerW - (if contentH > innerH: sbW else: 0),
-                       contentW, app.scrollX)
-  # click / drag select
-  let inView = app.ctx.inp.mouse.pointIn(innerX, innerY, innerW, innerH)
-  if inView and (app.ctx.inp.leftPressed or app.ctx.inp.leftDown):
-    let bx = (mx - drawX) div zoom
-    let by = (my - drawY) div zoom
-    if bx >= 0 and bx < app.sheet.columns and by >= 0 and by < app.sheet.rows:
-      let idx = by * app.sheet.columns + bx
-      if idx < app.sheet.blocks.len:
-        if app.ctx.inp.shift:
-          if app.selAnchor < 0: app.selAnchor = app.selectedBlock
-          app.selActive = idx
-        elif app.ctx.inp.leftPressed:
-          app.selectedBlock = idx
-          app.selAnchor = -1
-
-proc drawPixelEditor(app: App, L: Layout) =
-  drawPanel(L.editX, L.editY, L.editW, L.editH)
-  # effective zoom: the user zoom is clamped so the canvas fits the panel
-  # height and leaves room for the side controls (and the right panel);
-  # the canvas shifts left when the window is narrow
-  let availH = L.editH - 2 * Pad
-  let availW = L.editW - 2 * Pad
-  var z = min(app.editorZoom, max(6, availH div BlockPx))
-  if BlockPx * z > availW - sc(92):
-    z = max(6, (availW - sc(92)) div BlockPx)
-  let canvasW = BlockPx * z
-  let cx = L.editX + Pad + min(sc(190), max(Pad, availW - canvasW - sc(92)))
-  let cy = L.editY + (L.editH - canvasW) div 2
-  # title / info column: only when the gap left of the canvas is wide enough
-  # to be readable (at extreme scales on narrow windows the canvas takes
-  # the space instead of riding over the text)
-  let textColW = cx - (L.editX + Pad) - Pad
-  let showInfo = textColW >= sc(70)
-  if showInfo:
-    text("PIXEL EDITOR", L.editX + Pad, L.editY + sc(8), FontSmall, TextDim)
-  let hasSel = app.selectedBlock in 0 ..< app.sheet.blocks.len
-  if not hasSel:
-    textC("select a metatile in the sheet view", L.editX, L.editY + L.editH div 2,
-          L.editW, FontMedium, TextFaint)
-    return
-  let blk = app.sheet.blocks[app.selectedBlock]
-  if showInfo:
-    text(truncTo("metatile #" & $app.selectedBlock &
-      (if blk.label.len > 0: "  " & blk.label else: ""), textColW),
-      L.editX + Pad, L.editY + sc(26), FontMedium, TextMain)
-    text(truncTo("editing " & (if app.activeLayer == bottom: "bottom" else: "top") &
-      " layer | " & $ToolKind(app.tool), textColW, FontSmall), L.editX + Pad, L.editY + sc(46), FontSmall, TextDim)
-    text(truncTo("left: apply tool", textColW), L.editX + Pad, L.editY + L.editH - sc(40), FontSmall, TextFaint)
-    text(truncTo("right: erase", textColW), L.editX + Pad, L.editY + L.editH - sc(26), FontSmall, TextFaint)
-  # canvas
-  DrawRectangle(cx, cy, canvasW, canvasW, BgSunken)
-  DrawTexturePro(app.editTex, rect(0, 0, 16, 16),
-                 rect(cx.float32, cy.float32, canvasW.float32, canvasW.float32),
-                 v2(0, 0), 0, color(255, 255, 255, 255))
-  if app.showGrid:
-    for i in 0 .. 16:
-      DrawRectangle(cx + i * z, cy, 1, canvasW, GridPixel)
-      DrawRectangle(cx, cy + i * z, canvasW, 1, GridPixel)
-    # 8x8 quadrant lines stronger
-    for i in [0, 8, 16]:
-      DrawRectangle(cx + i * z, cy, 1, canvasW, GridPixelStrong)
-      DrawRectangle(cx, cy + i * z, canvasW, 1, GridPixelStrong)
-  DrawRectangleLinesEx(rect(cx.float32 - 1, cy.float32 - 1,
-                            (canvasW + 2).float32, (canvasW + 2).float32), 1, BorderHi)
-  # hover cell
-  let mx = app.ctx.inp.mouse.x.int
-  let my = app.ctx.inp.mouse.y.int
-  let px = (mx - cx) div z
-  let py = (my - cy) div z
-  let overCanvas = px >= 0 and px < BlockPx and py >= 0 and py < BlockPx and
-    app.ctx.inp.mouse.pointIn(cx, cy, canvasW, canvasW)
-  if overCanvas:
-    DrawRectangleLinesEx(rect((cx + px * z).float32, (cy + py * z).float32,
-                              z.float32, z.float32), 1, HoverCell)
-    app.ctx.hot = "pixeleditor"
-  # painting
-  if overCanvas and (app.ctx.inp.leftPressed or app.ctx.inp.rightPressed):
-    app.pushHistory()
-    app.strokeActive = true
-  if app.strokeActive and overCanvas:
-    let erase = app.ctx.inp.rightDown
-    let tool = if erase: eraser else: app.tool
-    let picked = paintBlockPixel(app.sheet, app.selectedBlock, px, py, tool,
-                                 app.activeColor, app.activeLayer)
-    if picked >= 0 and tool == picker:
-      app.activeColor = min(15, picked)
-    if tool in {pencil, eraser, fill}:
-      app.dirty = true
-      app.statsDirty = true
-  if not app.ctx.inp.leftDown and not app.ctx.inp.rightDown:
-    app.strokeActive = false
-  # pixel info
-  if overCanvas:
-    let i = py * BlockPx + px
-    let val = int(app.sheet.blocks[app.selectedBlock].layerOf(app.activeLayer)[i])
-    text("(" & $px & "," & $py & ") idx " & $val, cx, cy + canvasW + sc(6), FontSmall, TextDim)
-  # editor side controls (right of canvas) — a compact 2-per-row grid so
-  # the stack fits beside the canvas at every UI scale
-  let zx = cx + canvasW + sc(12)
-  let zy = cy
-  if button(app.ctx, "edzoomout", zx, zy, sc(36), sc(28), "-", enabled = app.editorZoom > 6):
-    dec app.editorZoom
-  app.ctx.tooltip("edzoomout", "Pixel editor zoom out")
-  if button(app.ctx, "edzoomin", zx + sc(42), zy, sc(36), sc(28), "+", enabled = app.editorZoom < 24):
-    inc app.editorZoom
-  app.ctx.tooltip("edzoomin", "Pixel editor zoom in")
-  if toggle(app.ctx, "edghost", zx, zy + sc(32), sc(78), sc(28), "Ghost",
-            app.ghostInactive):
-    app.ghostInactive = not app.ghostInactive
-  app.ctx.tooltip("edghost", "Ghost the inactive layer")
-  # layer quick-toggle
-  if tabButton(app.ctx, "edbottom", zx, zy + sc(64), sc(36), sc(28), "Bot",
-               app.activeLayer == bottom):
-    app.activeLayer = bottom
-  app.ctx.tooltip("edbottom", "Edit bottom layer (T)")
-  if tabButton(app.ctx, "edtop", zx + sc(42), zy + sc(64), sc(36), sc(28), "Top",
-               app.activeLayer == top):
-    app.activeLayer = top
-  app.ctx.tooltip("edtop", "Edit top layer (T)")
-
-proc drawStatusBar(app: App, L: Layout) =
-  DrawRectangle(0, L.H - StatusH, L.W, StatusH, BgPanel)
-  DrawRectangle(0, (L.H - StatusH - 1).cint, L.W, 1, Border)
-  let hints = "B/E/I/F tools | T layer | G grid | C/V/X clipboard | Del delete | Shift+Del clear | Ctrl+Z/Y history | Ctrl+S save"
-  let hintsW = MeasureText(hints.cstring, FontSmall.cint).int
-  let ty = L.H - StatusH + sc(6)
-  if app.statsCache.len > 0:
-    let stats = app.statsCache.join("   |   ")
-    let avail = L.W - Pad * 2 - hintsW - sc(24)
-    if avail >= sc(120):
-      text(truncTo(stats, avail, FontSmall), Pad, ty, FontSmall, TextDim)
-    else:
-      text(truncTo(app.statsCache[0], L.W - Pad * 2 - hintsW - sc(24), FontSmall),
-           Pad, ty, FontSmall, TextDim)
-  else:
-    text("empty project", Pad, ty, FontSmall, TextFaint)
-  textR(hints, L.W - Pad, ty, FontSmall, TextFaint)
-
 # ------------------------------------------------------------------
-# settings view
+# per-view drawing code (P2-0 split — textual includes, same order)
 # ------------------------------------------------------------------
-
-proc drawSettingsPage(app: App, L: Layout) =
-  ## Theme (dark / light / system), UI scale and pane layout. Everything
-  ## applies live. The page scrolls when the content outgrows the window
-  ## (large UI scales on short windows) — the Done button stays pinned.
-  let x = Pad
-  let y = HeaderH + Pad
-  let w = L.W - 2 * Pad
-  let h = L.H - HeaderH - StatusH - 2 * Pad
-  drawPanel(x, y, w, h)
-  let innerX = x + 1
-  let innerY = y + 1
-  let innerW = w - 2
-  let innerH = h - 2
-  let scrollable = app.setContentH > innerH
-  let viewW = if scrollable: innerW - sc(10) else: innerW
-  if scrollable:
-    let viewMax = app.setContentH - innerH
-    if app.ctx.inp.wheel != 0 and app.ctx.inp.mouse.pointIn(x, y, w, h):
-      app.setScroll = max(0, min(viewMax,
-        app.setScroll - int(app.ctx.inp.wheel * sc(48).float32)))
-    app.setScroll = max(0, min(app.setScroll, viewMax))
-    BeginScissorMode(innerX, innerY, viewW, innerH)
-    app.ctx.clipOn = true
-    app.ctx.clipX = innerX
-    app.ctx.clipY = innerY
-    app.ctx.clipW = viewW
-    app.ctx.clipH = innerH
-  let cx = x + sc(24)
-  var yy = y + sc(18) - app.setScroll
-  text("SETTINGS", cx, yy, FontTitle, TextMain)
-  DrawRectangle(cx, yy + FontTitle + sc(6), w - sc(48), 1, Border)
-  yy += FontTitle + sc(30)
-
-  # --- theme ------------------------------------------------------
-  text("THEME", cx, yy, FontSmall, TextDim)
-  yy += sc(24)
-  let themeNames = ["Dark", "Light", "System"]
-  let themeTips = ["Emerald on charcoal - the original studio look",
-                   "Paper palette for bright rooms",
-                   "Follow your desktop's colour scheme"]
-  let btnW = sc(110)
-  let btnH = sc(30)
-  for i, n in themeNames:
-    let on = app.settings.theme == ThemeKind(i)
-    if tabButton(app.ctx, "settheme" & $i, cx + i * (btnW + sc(10)), yy, btnW, btnH,
-                 n, on):
-      if not on: app.setTheme(ThemeKind(i))
-    app.ctx.tooltip("settheme" & $i, themeTips[i])
-  yy += btnH + sc(12)
-  let themeNote = case app.settings.theme
-    of thSystem: "System - your desktop prefers " &
-                 (if themeIsDark(): "dark" else: "light")
-    of thDark: "Dark - emerald on charcoal"
-    of thLight: "Light - paper"
-  text(themeNote, cx, yy, FontSmall, TextFaint)
-  yy += sc(40)
-
-  # --- UI scale ---------------------------------------------------
-  text("UI SCALE", cx, yy, FontSmall, TextDim)
-  yy += sc(24)
-  let scaleSteps = [0.75'f32, 1.0'f32, 1.25'f32, 1.5'f32, 1.75'f32]
-  let scaleLabels = ["75%", "100%", "125%", "150%", "175%"]
-  for i, s in scaleSteps:
-    let on = abs(app.settings.scale - s) < 0.01'f32
-    if tabButton(app.ctx, "setscale" & $i, cx + i * (sc(84) + sc(10)), yy, sc(84), btnH,
-                 scaleLabels[i], on):
-      if not on: app.setScale(s)
-    app.ctx.tooltip("setscale" & $i, "Interface at " & scaleLabels[i])
-  yy += btnH + sc(12)
-  text("Scales fonts, panels and controls - applied instantly and saved.",
-       cx, yy, FontSmall, TextFaint)
-  yy += sc(40)
-
-  # --- pane layout ------------------------------------------------
-  text("PANE LAYOUT", cx, yy, FontSmall, TextDim)
-  yy += sc(24)
-  text("Drag the bars between panels to resize the tools palette, the",
-       cx, yy, FontSmall, TextMain)
-  yy += sc(20)
-  text("metatile panel and the pixel editor. Sizes are remembered.",
-       cx, yy, FontSmall, TextMain)
-  yy += sc(26)
-  let custom = app.leftBase > 0 or app.rightBase > 0 or app.editBase > 0
-  if button(app.ctx, "resetpanes", cx, yy, sc(180), btnH, "Reset pane layout",
-            enabled = custom):
-    app.leftBase = 0
-    app.rightBase = 0
-    app.editBase = 0
-    app.savePaneSizes()
-  app.ctx.tooltip("resetpanes", "Back to the default panel sizes")
-  yy += btnH + sc(28)
-
-  # --- about ------------------------------------------------------
-  text("ABOUT", cx, yy, FontSmall, TextDim)
-  yy += sc(24)
-  text("GBA Tileset Studio v" & AppVersion & " - native Nim + raylib",
-       cx, yy, FontMedium, TextMain)
-  yy += sc(26)
-  text("Settings are stored in " & settingsPath(), cx, yy, FontSmall, TextFaint)
-  # content height for next frame's scrollability check (+ bottom padding so
-  # the last section can scroll clear of the pinned Done button)
-  app.setContentH = yy + sc(26) + sc(56) - (y + sc(18))
-  if scrollable:
-    EndScissorMode()
-    app.ctx.clipOn = false
-    discard vScrollBar(app.ctx, innerX + innerW - sc(10), innerY, sc(10), innerH,
-                       app.setContentH, app.setScroll)
-  else:
-    app.setScroll = 0
-
-  # done -> back to the editor (bottom-LEFT: the bottom-right corner is
-  # where toasts appear). Pinned: always visible regardless of scroll.
-  if button(app.ctx, "setdone", x + Pad, y + h - sc(38) - Pad,
-            sc(104), sc(30), "Done", accent = true):
-    app.view = mvEditor
-  app.ctx.tooltip("setdone", "Back to the editor (Esc)")
-
-# ------------------------------------------------------------------
-# modals + toasts
-# ------------------------------------------------------------------
-
-proc drawModal(app: App, L: Layout) =
-  if app.modal == mkNone: return
-  DrawRectangle(0, 0, L.W, L.H, OverlayDim)
-  let mw = min(sc(480), L.W - 2 * Pad)
-  let mh = case app.modal
-           of mkImportOpts: min(sc(240), L.H - 2 * Pad)
-           of mkBehaviorPicker: min(sc(420), L.H - 2 * Pad)
-           of mkExportSummary: min(sc(300), L.H - 2 * Pad)
-           of mkColorEditor: min(sc(300), L.H - 2 * Pad)
-           else: min(sc(190), L.H - 2 * Pad)
-  let mx = (L.W - mw) div 2
-  let my = (L.H - mh) div 2
-  DrawRectangle(mx, my, mw, mh, BgPanel)
-  DrawRectangleLinesEx(rect(mx.float32, my.float32, mw.float32, mh.float32), 2, BorderHi)
-  text(app.modalTitle, mx + sc(16), my + sc(12), FontLarge, if app.modalErr: Danger else: TextMain)
-  var y = my + sc(44)
-  case app.modal
-  of mkNone: discard
-  of mkConfirmDemo:
-    text(app.modalMsg, mx + sc(16), y, FontMedium, TextMain)
-    y = my + mh - sc(48)
-    if button(app.ctx, "md-yes", mx + mw - sc(190), y, sc(84), sc(30), "Load demo", accent = true):
-      app.loadDemo()
-      app.modal = mkNone
-    if button(app.ctx, "md-no", mx + mw - sc(96), y, sc(80), sc(30), "Cancel"):
-      app.modal = mkNone
-  of mkConfirmRestore:
-    text(app.modalMsg, mx + sc(16), y, FontMedium, TextMain)
-    y = my + mh - sc(48)
-    if button(app.ctx, "md-restore", mx + mw - sc(200), y, sc(94), sc(30), "Restore", accent = true):
-      app.doOpenProject(autosavePath())
-      app.modal = mkNone
-    if button(app.ctx, "md-restore-no", mx + mw - sc(96), y, sc(80), sc(30), "Discard"):
-      app.modal = mkNone
-  of mkMessage:
-    text(app.modalMsg, mx + sc(16), y, FontMedium, TextMain)
-    y = my + mh - sc(48)
-    if button(app.ctx, "md-ok", mx + mw - sc(96), y, sc(80), sc(30), "OK", accent = true):
-      app.modal = mkNone
-    if app.ctx.inp.keyPressed == KeyEnter or app.ctx.inp.keyPressed == KeyEscape:
-      app.modal = mkNone
-  of mkImportOpts:
-    let fi = app.pendingImportPath.splitFile()
-    text("File: " & truncTo(fi.name & fi.ext, mw - sc(32)), mx + sc(16), y, FontMedium, TextMain)
-    y += sc(30)
-    text("The PNG is quantized to one 16-colour GBA palette (index 0 = transparent)", mx + sc(16), y, FontSmall, TextDim)
-    y += sc(26)
-    text("and sliced into 16x16 metatiles (8 per row).", mx + sc(16), y, FontSmall, TextDim)
-    y += sc(34)
-    if toggle(app.ctx, "md-removeempty", mx + sc(16), y, mw - sc(32), sc(28),
-              "Remove fully-transparent metatiles", app.pendingRemoveEmpty):
-      app.pendingRemoveEmpty = not app.pendingRemoveEmpty
-    y = my + mh - sc(48)
-    if button(app.ctx, "md-import", mx + mw - sc(190), y, sc(84), sc(30), "Import", accent = true):
-      app.modal = mkNone
-      app.doImport()
-    if button(app.ctx, "md-import-no", mx + mw - sc(96), y, sc(80), sc(30), "Cancel"):
-      app.modal = mkNone
-    if app.ctx.inp.keyPressed == KeyEscape:
-      app.modal = mkNone
-  of mkExportSummary:
-    for line in app.exportSummaryLines:
-      let warn = line.startsWith("!")
-      text(truncTo(line, mw - sc(32)), mx + sc(16), y, FontSmall, if warn: Amber else: TextMain)
-      y += sc(22)
-    y = my + mh - sc(48)
-    if button(app.ctx, "md-exp-ok", mx + mw - sc(96), y, sc(80), sc(30), "OK", accent = true):
-      app.modal = mkNone
-    if app.ctx.inp.keyPressed == KeyEnter:
-      app.modal = mkNone
-  of mkColorEditor:
-    let i = app.colorEditIndex
-    let (pr, pg, pb) = gbaToRgb8(GbaColor(r: app.colorEditR, g: app.colorEditG, b: app.colorEditB))
-    DrawRectangle(mx + mw - sc(96), y - sc(6), sc(80), sc(60), color(pr, pg, pb, 255))
-    DrawRectangleLinesEx(rect((mx + mw - sc(96)).float32, (y - sc(6)).float32,
-                              sc(80).float32, sc(60).float32), 1, BorderHi)
-    text(gbaHex24(GbaColor(r: app.colorEditR, g: app.colorEditG, b: app.colorEditB)),
-         mx + mw - sc(96), y + sc(62), FontSmall, TextMain)
-    text(formatBgr15(GbaColor(r: app.colorEditR, g: app.colorEditG, b: app.colorEditB)),
-         mx + mw - sc(96), y + sc(78), FontSmall, TextDim)
-    var ry = y
-    for (label, val) in [("R", app.colorEditR), ("G", app.colorEditG), ("B", app.colorEditB)]:
-      text(label & " " & $val & "/31", mx + sc(16), ry + sc(4), FontSmall, TextDim)
-      var sliderVal = val
-      discard slider(app.ctx, "col-" & label, mx + sc(70), ry, mw - sc(190), sc(24),
-                     sliderVal, 0, 31)
-      if sliderVal != val:
-        case label
-        of "R": app.colorEditR = sliderVal
-        of "G": app.colorEditG = sliderVal
-        else: app.colorEditB = sliderVal
-      ry += sc(32)
-    y = my + mh - sc(48)
-    if button(app.ctx, "md-col-ok", mx + mw - sc(190), y, sc(84), sc(30), "Apply", accent = true):
-      app.pushHistory()
-      app.sheet.palette[i] = GbaColor(r: app.colorEditR, g: app.colorEditG, b: app.colorEditB)
-      app.sheetTexValid = false
-      app.modal = mkNone
-    if button(app.ctx, "md-col-no", mx + mw - sc(96), y, sc(80), sc(30), "Cancel"):
-      app.modal = mkNone
-    if app.ctx.inp.keyPressed == KeyEscape:
-      app.modal = mkNone
-  of mkBehaviorPicker:
-    if textField(app.ctx, "bfilter", mx + sc(16), y, mw - sc(32), sc(28), app.behaviorFilter,
-                 "filter by name or value..."):
-      app.behaviorScroll = 0
-    y += sc(36)
-    let listH = mh - sc(44) - sc(90)
-    let rowH = sc(22)
-    var filtered = newSeq[int]()
-    let f = app.behaviorFilter.toLowerAscii()
-    for bi, b in METATILE_BEHAVIORS:
-      if f.len == 0 or b.name.toLowerAscii().contains(f) or
-          $b.value == f or ("0x" & b.value.toHex(2).toLowerAscii()).contains(f):
-        filtered.add bi
-    let visible = listH div rowH
-    app.behaviorScroll = max(0, min(app.behaviorScroll, max(0, filtered.len - visible)))
-    BeginScissorMode(mx + sc(14), y, mw - sc(28), listH)
-    var yy = y
-    for n, bi in filtered:
-      let rowY = y + n * rowH - app.behaviorScroll
-      if rowY < y - rowH or rowY > y + listH: continue
-      let b = METATILE_BEHAVIORS[bi]
-      let isHov = app.ctx.inp.mouse.pointIn(mx + sc(14), rowY, mw - sc(28), rowH)
-      if isHov and not b.unused:
-        DrawRectangle(mx + sc(14), rowY, mw - sc(28), rowH, HoverGlow)
-      text(b.name, mx + sc(22), rowY + sc(3), FontSmall,
-           if b.unused: TextFaint elif b.name == "MB_NORMAL": Accent else: TextMain)
-      textR($b.value, mx + mw - sc(22), rowY + sc(3), FontSmall,
-            if b.unused: TextFaint else: TextDim)
-      if app.ctx.inp.leftPressed and isHov and not b.unused:
-        app.pushHistory()
-        app.sheet.blocks[app.selectedBlock].behavior = b.name
-        app.statsDirty = true
-        app.modal = mkNone
-      inc yy
-    EndScissorMode()
-    DrawRectangleLinesEx(rect((mx + sc(14)).float32, y.float32,
-                              (mw - sc(28)).float32, listH.float32), 1, Border)
-    if app.ctx.inp.wheel != 0 and app.ctx.inp.mouse.pointIn(mx + sc(14), y, mw - sc(28), listH):
-      app.behaviorScroll = max(0, app.behaviorScroll - int(app.ctx.inp.wheel * float32(3 * rowH)))
-    y = my + mh - sc(48)
-    if button(app.ctx, "md-beh-cancel", mx + mw - sc(96), y, sc(80), sc(30), "Close"):
-      app.modal = mkNone
-    if app.ctx.inp.keyPressed == KeyEscape:
-      app.modal = mkNone
-
-proc drawToasts(app: App, L: Layout) =
-  var y = L.H - StatusH - sc(44)
-  for i in countdown(app.toasts.len - 1, max(0, app.toasts.len - 4)):
-    let t = app.toasts[i]
-    let age = GetTime() - t.born
-    if age > 3.8: continue
-    let alpha = if age < 3.3: 1.0 else: 1.0 - (age - 3.3) / 0.5
-    let tw = MeasureText(t.msg.cstring, FontMedium.cint).int
-    let tx = L.W - tw - sc(46)
-    let boxW = tw + sc(24)
-    let boxH = sc(30)
-    DrawRectangle(tx, y, boxW, boxH,
-                  color(ToastBg.r.int, ToastBg.g.int, ToastBg.b.int,
-                        int(ToastBg.a.float32 * alpha)))
-    DrawRectangleLinesEx(rect(tx.float32, y.float32, boxW.float32, boxH.float32), 1,
-                         if t.bad: Danger else: Accent)
-    let tc = if t.bad: ToastBad else: ToastOk
-    DrawText(t.msg.cstring, (tx + sc(12)).cint, (y + sc(7)).cint, FontMedium.cint,
-             color(tc.r.int, tc.g.int, tc.b.int, int(255'f32 * alpha)))
-    dec y, sc(36)
-
-# ------------------------------------------------------------------
-# shortcuts + frame
-# ------------------------------------------------------------------
+include views/header
+include views/prefab_panel
+include views/left
+include views/right
+include views/sheet_view
+include views/pixel_editor
+include views/statusbar
+include views/settings_page
+include views/groups_dialog
+include views/subtilesets_dialog
+include views/modals
+include views/toasts
 
 proc handleShortcuts(app: App) =
   let inp = app.ctx.inp
@@ -1579,8 +1736,14 @@ proc handleDroppedFiles(app: App) =
       if path.toLowerAscii().endsWith(".png"):
         app.pendingImportPath = path
         app.pendingRemoveEmpty = false
+        app.loadImportPreview()
         app.modal = mkImportOpts
         app.modalTitle = "Import PNG (dropped)"
+      elif path.toLowerAscii().endsWith(".zip"):
+        app.pendingImportPath = path
+        app.pendingRemoveEmpty = false
+        app.modal = mkImportOpts
+        app.modalTitle = "Import Porymap ZIP (dropped)"
       elif path.toLowerAscii().endsWith(".tilesetproj"):
         app.doOpenProject(path)
       else:
@@ -1648,6 +1811,8 @@ proc frame(app: App) =
   app.ctx.tipForId = ""
 
   handleDroppedFiles(app)
+  app.pollImportJob()
+  app.pollGroupsJob()
   handleShortcuts(app)
   app.updateStats()
   if not app.sheetTexValid:
@@ -1663,8 +1828,8 @@ proc frame(app: App) =
     textC("Design 16x16 metatiles for pokeemerald / Porymap - natively, in a single binary.",
           0, L.H div 2 - sc(100), L.W, FontMedium, TextDim)
     let bx = L.W div 2 - sc(180)
-    if button(app.ctx, "hero-import", bx, L.H div 2 - sc(20), sc(120), sc(34), "Import PNG", accent = true):
-      let path = openPngDialog("")
+    if button(app.ctx, "hero-import", bx, L.H div 2 - sc(20), sc(120), sc(34), "Import...", accent = true):
+      let path = openTilesheetDialog("")
       if path.len > 0:
         app.pendingImportPath = path
         app.pendingRemoveEmpty = false
@@ -1675,7 +1840,7 @@ proc frame(app: App) =
     if button(app.ctx, "hero-open", bx + sc(260), L.H div 2 - sc(20), sc(100), sc(34), "Open..."):
       let path = openProjectDialog("")
       if path.len > 0: app.doOpenProject(path)
-    textC("or drop a .png / .tilesetproj anywhere", 0, L.H div 2 + sc(40), L.W,
+    textC("or drop a .png / .zip / .tilesetproj anywhere", 0, L.H div 2 + sc(40), L.W,
           FontSmall, TextFaint)
     if app.past.len > 0:
       textC("(undo available - Ctrl+Z restores your previous tileset)",
@@ -1830,10 +1995,19 @@ proc runUi*() =
   app.leftBase = app.settings.paneLeft
   app.rightBase = app.settings.paneRight
   app.editBase = app.settings.paneEditH
+  # global prefab library (merged with project prefabs when a project opens)
+  app.prefabLibrary = loadPrefabLibrary(prefabLibraryPath())
   if gStartInSettings:
     app.view = mvSettings
   if gLoadDemoOnStart:
     app.loadDemo()
+  if gImportFileOnStart.len > 0:
+    app.pendingImportPath = gImportFileOnStart
+    app.pendingRemoveEmpty = false
+    app.loadImportPreview()
+    app.modal = mkImportOpts
+    app.modalTitle = if gImportFileOnStart.toLowerAscii().endsWith(".zip"):
+        "Import Porymap ZIP" else: "Import PNG"
   # offer autosave restore (skipped in smoke mode)
   if gScreenshotPath.len == 0 and fileExists(autosavePath()):
     try:
@@ -1857,6 +2031,15 @@ proc runUi*() =
     app.lastAutosaveAt = GetTime()
   if app.sheet.blocks.len > 0:
     app.writeAutosave()
+  app.saveWindowBounds()          # remember size + position (P2-5)
+  app.shutdownImportJob()   # join any in-flight import before teardown
+  app.shutdownGroupsJob()   # join any in-flight grouping analysis
+  if app.prefabLibDirty:
+    savePrefabLibrary(prefabLibraryPath(), app.prefabLibrary)
+  for pv in app.prefabPreviews:
+    UnloadTexture(pv.tex)
+  for pv in app.subPreviews:
+    UnloadTexture(pv.tex)
   if app.editTexValid: UnloadTexture(app.editTex)
   if app.sheetTexW > 0: UnloadTexture(app.sheetTex)
   CloseWindow()

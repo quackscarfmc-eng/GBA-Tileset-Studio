@@ -86,6 +86,22 @@ LA3_: ;
 	}BeforeRet_: ;
 	return result;
 }
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, nossymlinkExists)(NimStringV2 link_p0) {
+	NIM_BOOL result;
+	struct stat res_1;
+	NIM_BOOL T1_;
+	int T2_;
+	nimZeroMem((void*)(&res_1), sizeof(struct stat));
+	T1_ = (NIM_BOOL)0;
+	T2_ = (int)0;
+	T2_ = lstat(nimToCStringConv(link_p0), (&res_1));
+	T1_ = (((NI32)0) <= T2_);
+	if (!(T1_)) goto LA3_;
+	T1_ = S_ISLNK(res_1.st_mode);
+LA3_: ;
+	result = T1_;
+	return result;
+}
 N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, nosdirExists)(NimStringV2 dir_p0) {
 	NIM_BOOL result;
 	struct stat res_1;

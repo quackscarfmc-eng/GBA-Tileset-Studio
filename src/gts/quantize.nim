@@ -9,13 +9,24 @@ type
     ## Reserve index 0 for transparency (alpha<128 or pure magenta).
     reserveTransparent*: bool = true
     ## Usable opaque colors: 15 with transparency reserved, else 16.
+    ## Values > 16 grow the palette (up to 256 entries) — the RAW import mode
+    ## passes 255 so up to 255 opaque colours survive verbatim.
     maxColors*: int = 0
+    ## When the image has more colours than the palette: keep the most
+    ## frequent `maxColors` VERBATIM and nearest-map the rest, instead of
+    ## median-cut averaging. Off by default (TS-parity median cut).
+    topExact*: bool = false
+
+  QuantizeProgress* = proc(done, total: int) {.gcsafe, closure.}
 
   QuantizeResult* = object
-    palette*: seq[GbaColor]      ## always 16 entries
-    indexed*: seq[uint8]         ## one palette index (0..15) per source pixel
+    palette*: seq[GbaColor]      ## 16 entries (256 when maxColors > 15)
+    indexed*: seq[uint8]         ## one palette index (0..255) per source pixel
     width*, height*: int
     transparentCount*: int
+    keptColors*: int             ## source 15-bit colours present verbatim
+    approxPixels*: int           ## opaque pixels whose colour had to shift
+    uniqueColors*: int           ## distinct source 15-bit colours (histogram)
 
   Box = object
     colors: seq[GbaColor]
@@ -166,14 +177,19 @@ proc buildPaletteFromHistogram*(keys: openArray[int], counts: openArray[int],
     weights[i] = counts[i]
   medianCut(keys, colors, weights, maxOpaque)
 
-proc quantizeToGba*(img: RgbaImage, opts: QuantizeOptions = QuantizeOptions()): QuantizeResult =
-  ## Quantize RGBA pixels into a 16-entry GBA palette + index map.
+proc quantizeToGba*(img: RgbaImage, opts: QuantizeOptions = QuantizeOptions(),
+                    progress: QuantizeProgress = nil): QuantizeResult =
+  ## Quantize RGBA pixels into a GBA palette + index map.
   ## Index-aware: exact 15-bit matches always win; transparency stays at 0.
+  ## With `maxColors` > 15 the palette grows past 16 entries (raw import);
+  ## with `topExact` over-palette images keep their most frequent colours
+  ## verbatim instead of being averaged by the median cut.
   let reserveTransparent = opts.reserveTransparent
   let maxOpaque = if opts.maxColors > 0: opts.maxColors
                   elif reserveTransparent: OpaqueColorsPerPalette
                   else: 16
   let total = img.width * img.height
+  let progressEvery = max(1, 1 shl 20)   # fire the callback ~every MiB
 
   var counts: array[32768, int32]
   var slotLut: array[32768, int32]
@@ -207,6 +223,9 @@ proc quantizeToGba*(img: RgbaImage, opts: QuantizeOptions = QuantizeOptions()): 
     else:
       inc counts[k]
     inc p
+    if not progress.isNil and (p and (progressEvery - 1)) == 0:
+      progress(p, total)
+  if not progress.isNil: progress(total, total)
 
   # exact path keeps every 15-bit color verbatim, sorted by frequency
   var opaqueColors = newSeq[GbaColor](0)
@@ -217,13 +236,25 @@ proc quantizeToGba*(img: RgbaImage, opts: QuantizeOptions = QuantizeOptions()): 
       order[i] = (colors[i], counts[keys[i]])
     order.sort(proc(x, y: tuple[c: GbaColor, n: int]): int = y.n - x.n)
     for o in order: opaqueColors.add o.c
+  elif opts.topExact:
+    # raw mode: the most frequent `maxOpaque` colours VERBATIM (frequency
+    # order, like the exact path); everything else nearest-maps onto them
+    var order = newSeq[tuple[c: GbaColor, n: int]](colors.len)
+    for i in 0 ..< colors.len:
+      order[i] = (colors[i], counts[keys[i]])
+    order.sort(proc(x, y: tuple[c: GbaColor, n: int]): int = y.n - x.n)
+    for i in 0 ..< min(maxOpaque, order.len):
+      opaqueColors.add order[i].c
   else:
     var weights = newSeq[int](keys.len)
     for i in 0 ..< keys.len:
       weights[i] = counts[keys[i]]
     opaqueColors = medianCut(keys, colors, weights, maxOpaque)
 
-  var palette = newSeqWith(16, TransparentColor)
+  # palette size: 16 for the classic GBA shape; maxOpaque(+1) when the raw
+  # mode asked for a bigger one. Defaults produce the exact old bytes.
+  let palLen = max(16, maxOpaque + (if reserveTransparent: 1 else: 0))
+  var palette = newSeqWith(palLen, TransparentColor)
   if reserveTransparent: palette[0] = TransparentColor
   for i in 0 ..< min(maxOpaque, opaqueColors.len):
     palette[if reserveTransparent: i + 1 else: i] = opaqueColors[i]
@@ -239,6 +270,16 @@ proc quantizeToGba*(img: RgbaImage, opts: QuantizeOptions = QuantizeOptions()): 
     for ci in 0 ..< colors.len:
       let (r, g, b) = gbaToRgb8(colors[ci])
       lut[keys[ci]] = int16(nearestIndex(palLut, r, g, b))
+
+  # which source colours survived verbatim (for the kept/approx stats):
+  # mark the 15-bit keys of every palette entry, then walk the histogram
+  var keptLut: array[32768, bool]
+  for c in opaqueColors: keptLut[bgr15(c)] = true
+  var keptColors = 0
+  var approxPixels = 0
+  for ci in 0 ..< keys.len:
+    if keptLut[keys[ci]]: inc keptColors
+    else: approxPixels += counts[keys[ci]]
 
   p = 0
   while p < total:
@@ -260,6 +301,9 @@ proc quantizeToGba*(img: RgbaImage, opts: QuantizeOptions = QuantizeOptions()): 
       lut[k] = int16(idx)
     indexed[p] = uint8(idx)
     inc p
+    if not progress.isNil and (p and (progressEvery - 1)) == 0:
+      progress(p, total)
+  if not progress.isNil: progress(total, total)
 
   result = QuantizeResult(
     palette: palette,
@@ -267,4 +311,7 @@ proc quantizeToGba*(img: RgbaImage, opts: QuantizeOptions = QuantizeOptions()): 
     width: img.width,
     height: img.height,
     transparentCount: transparentCount,
+    keptColors: keptColors,
+    approxPixels: approxPixels,
+    uniqueColors: keys.len,
   )

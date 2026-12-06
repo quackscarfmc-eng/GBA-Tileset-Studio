@@ -42,6 +42,8 @@ proc WindowShouldClose*(): bool
 proc SetTargetFPS*(fps: cint)
 proc GetScreenWidth*(): cint
 proc GetScreenHeight*(): cint
+proc GetWindowPosition*(): Vector2
+proc SetWindowPosition*(x: cint, y: cint)
 proc GetTime*(): cdouble
 proc SetExitKey*(key: cint)
 proc SetConfigFlags*(flags: cuint)
@@ -103,6 +105,7 @@ proc UnloadImage*(image: Image)
 const
   MouseLeft* = 0
   MouseRight* = 1
+  MouseMiddle* = 2
 
   KeyNull* = 0
   KeySpace* = 32

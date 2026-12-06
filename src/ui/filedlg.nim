@@ -21,12 +21,20 @@ proc tinyfd_notifyPopup*(aTitle: cstring, aMessage: cstring, aIconType: cstring)
 import std/[os]
 
 proc openPngDialog*(defaultPath: string): string =
-  ## Native PNG picker; "" on cancel.
   var patterns = allocCstringArray(["*.png"])
   defer: patterns.deallocCstringArray()
   let res = tinyfd_openFileDialog("Import PNG tilesheet",
                                   defaultPath.cstring, 1, patterns,
                                   "PNG image".cstring, 0)
+  if not res.isNil: $res else: ""
+
+proc openTilesheetDialog*(defaultPath: string): string =
+  ## PNG tilesheet OR Porymap ZIP / exported tileset — one import entry point.
+  var patterns = allocCstringArray(["*.png", "*.zip"])
+  defer: patterns.deallocCstringArray()
+  let res = tinyfd_openFileDialog("Import tilesheet (PNG or Porymap ZIP)",
+                                  defaultPath.cstring, 2, patterns,
+                                  "PNG image or Porymap tileset ZIP".cstring, 0)
   if not res.isNil: $res else: ""
 
 proc openProjectDialog*(defaultPath: string): string =
@@ -51,6 +59,23 @@ proc saveZipDialog*(defaultPath: string): string =
   let res = tinyfd_saveFileDialog("Export Porymap ZIP",
                                   defaultPath.cstring, 1, patterns,
                                   "Porymap tileset ZIP".cstring)
+  if not res.isNil: $res else: ""
+
+proc openPaletteDialog*(defaultPath: string): string =
+  ## JASC .pal or GIMP .gpl picker; "" on cancel.
+  var patterns = allocCstringArray(["*.pal", "*.gpl"])
+  defer: patterns.deallocCstringArray()
+  let res = tinyfd_openFileDialog("Import palette",
+                                  defaultPath.cstring, 2, patterns,
+                                  "JASC-PAL or GIMP palette".cstring, 0)
+  if not res.isNil: $res else: ""
+
+proc savePaletteDialog*(defaultPath: string): string =
+  var patterns = allocCstringArray(["*.pal", "*.gpl"])
+  defer: patterns.deallocCstringArray()
+  let res = tinyfd_saveFileDialog("Export palette",
+                                  defaultPath.cstring, 2, patterns,
+                                  "JASC-PAL or GIMP palette".cstring)
   if not res.isNil: $res else: ""
 
 proc askConfirm*(title, message: string): bool =

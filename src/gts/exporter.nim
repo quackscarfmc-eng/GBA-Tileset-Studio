@@ -9,7 +9,7 @@
 ## Colour groups are mapped onto the 16 physical GBA palette slots honestly:
 ## lossless whenever the colours fit, explicit warned remaps otherwise.
 import std/[tables, sets, algorithm, sequtils, strutils]
-import types, color, ciede, behaviors, image
+import types, color, ciede, behaviors, image, prefabs, sheet
 import zippy/ziparchives
 
 proc binStr*(b: openArray[uint8]): string =
@@ -42,7 +42,7 @@ proc escapeJson*(s: string): string =
   result.add '"'
 
 type
-  JKind = enum jvObj, jvArr, jvStr, jvInt, jvBool
+  JKind = enum jvObj, jvArr, jvStr, jvInt, jvBool, jvNull
 
   JVal* = ref object
     case kind*: JKind
@@ -56,8 +56,11 @@ type
       num*: int
     of jvBool:
       flag*: bool
+    of jvNull:
+      discard
 
 proc jStr*(v: string): JVal = JVal(kind: jvStr, str: v)
+proc jNullVal*(): JVal = JVal(kind: jvNull)
 proc jInt*(v: int): JVal = JVal(kind: jvInt, num: v)
 proc jBool*(v: bool): JVal = JVal(kind: jvBool, flag: v)
 proc jArr*(v: seq[JVal] = @[]): JVal = JVal(kind: jvArr, items: v)
@@ -78,6 +81,8 @@ proc jsDump*(v: JVal, indent: int): string =
       buf.add $v.num
     of jvBool:
       buf.add if v.flag: "true" else: "false"
+    of jvNull:
+      buf.add "null"
     of jvObj:
       if v.fields.len == 0:
         buf.add "{}"
@@ -110,57 +115,6 @@ proc jsDump*(v: JVal, indent: int): string =
 # ------------------------------------------------------------------
 # Palette remapping helpers (shared with the grouping engine)
 # ------------------------------------------------------------------
-
-proc remapLayerToPalette*(layer: openArray[uint8], fromPal, toPal: openArray[GbaColor]): seq[uint8] =
-  ## Remap a layer's indices from one palette to another (nearest ΔE00,
-  ## exact matches win). Missing source colours fall back to index 1.
-  var lut = newSeq[int16](max(16, fromPal.len))
-  for i in 0 ..< lut.len: lut[i] = -1
-  result = newSeq[uint8](layer.len)
-  for i in 0 ..< layer.len:
-    let idx = int(layer[i])
-    if idx == 0:
-      result[i] = 0
-      continue
-    var mapped = int(lut[min(idx, lut.len - 1)])
-    if mapped < 0:
-      # missing source colour (corrupt data) + no-candidate → index 1
-      mapped = 1
-      if idx < fromPal.len:
-        let color = fromPal[idx]
-        var best = Inf
-        for j in 1 ..< toPal.len:
-          let d = gbaDeltaE(color, toPal[j])
-          if d < best:
-            best = d
-            mapped = j
-      lut[min(idx, lut.len - 1)] = int16(mapped)
-    result[i] = uint8(mapped)
-
-proc countShiftedPixels*(layer: openArray[uint8], fromPal, toPal: openArray[GbaColor]): int =
-  ## Count pixels whose colour changes when a layer is remapped from → to.
-  for i in 0 ..< layer.len:
-    let idx = int(layer[i])
-    if idx == 0: continue
-    if idx >= fromPal.len: continue
-    let src = fromPal[idx]
-    var best = 1
-    var bestD = high(int)
-    var exact = false
-    for j in 1 ..< toPal.len:
-      let t = toPal[j]
-      if t.r == src.r and t.g == src.g and t.b == src.b:
-        best = j
-        exact = true
-        break
-      let dr = t.r - src.r
-      let dg = t.g - src.g
-      let db = t.b - src.b
-      let d = dr * dr * 30 + dg * dg * 59 + db * db * 11
-      if d < bestD:
-        bestD = d
-        best = j
-    if not exact: inc result
 
 proc capPalette*(palette: openArray[GbaColor], cap: int): seq[GbaColor] =
   ## Top-`cap` opaque colours by palette order (palettes are usage-sorted).
@@ -201,6 +155,22 @@ proc planSlotMapping*(sheet: Tilesheet): SlotPlan =
   var groups = newSeq[ColorGroup]()
   for g in sheet.groups:
     if g.blockIds.len > 0: groups.add g
+
+  # ---- 0. raw (unindexed) primary: > 16 entries cannot sit on hardware --
+  # Blocks still on the primary that NO group claims get a pseudo-group so
+  # the pending machinery (free slot -> lossless merge -> top-15 + warned
+  # remap) treats the raw palette exactly like a hi-colour group. Group
+  # members were assigned from their group palette and stay on its path.
+  if sheet.palette.len > 16:
+    var claimed = initHashSet[int]()
+    for g in groups:
+      for idv in g.blockIds: claimed.incl idv
+    var rawIds = newSeq[int]()
+    for b in sheet.blocks:
+      if b.palette == 0 and not claimed.contains(b.id): rawIds.add b.id
+    if rawIds.len > 0:
+      groups.add ColorGroup(id: 16, name: "Primary (raw)",
+                            palette: sheet.palette, blockIds: rawIds)
 
   # ---- 1. direct-fit groups claim their slots ---------------------------
   var claimed = newSeq[bool](16)
@@ -360,7 +330,7 @@ proc extractLayerPatches*(layer: openArray[uint8]): array[4, seq[uint8]] =
         patch[y * SubtilePx + x] = layer[(oy + y) * BlockPx + (ox + x)]
     result[q] = patch
 
-proc patchKey(slot: int, patch: openArray[uint8]): string =
+proc patchKey*(slot: int, patch: openArray[uint8]): string =
   ## Exact-match key per palette slot (identical patterns in different slots
   ## are DIFFERENT hardware tiles).
   result = newStringOfCap(1 + patch.len)
@@ -597,7 +567,8 @@ proc tilesetJsonGuidance(name: string, metatiles, tileRows: int): string =
   "   - `\"numPalettes\"` = 16."
 
 proc buildReadme(name: string, sheet: Tilesheet, segments: openArray[SegmentPlan],
-                 artifacts: openArray[SegmentArtifacts]): string =
+                 artifacts: openArray[SegmentArtifacts],
+                 hasPrefabs = false): string =
   let segmented = segments.len > 1
   let totalTiles = artifacts.mapIt(it.uniqueTiles).foldl(a + b, 0)
   let multiPalette = sheet.groups.len > 0
@@ -622,6 +593,8 @@ proc buildReadme(name: string, sheet: Tilesheet, segments: openArray[SegmentPlan
     contents.add "- `metatile_attributes.bin` — " & $sheet.blocks.len &
       " u16 LE entries: behavior[0-8] | layerType[9-10] | encounter[11] | terrain[12-14]"
     contents.add "- `metatile_labels.json`    — Porymap metatile labels"
+  if hasPrefabs:
+    contents.add "- `prefabs.json` — prefab definitions; metatiles stamped from a prefab are labeled `<NAME>_<row>_<col>` in `metatile_labels.json`"
   contents.add "- `studio_meta.json` — full GBA Tileset Studio v2 project (16×16 blocks; re-import the ZIP to keep editing everything as one project)"
 
   var notes = newSeq[string]()
@@ -638,6 +611,8 @@ proc buildReadme(name: string, sheet: Tilesheet, segments: openArray[SegmentPlan
   notes.add "- Palette index 0 is the transparent slot (magenta 255,0,255 in tiles.png)."
   notes.add "- Metatile labels become `<TILESET>_<LABEL>` constants via `metatile_labels.json` (per segment, ids are segment-relative)."
   notes.add "- Re-import this ZIP into GBA Tileset Studio to continue editing: `studio_meta.json` restores the full unsegmented project pixel-perfectly."
+  if hasPrefabs:
+    notes.add "- `prefabs.json` documents reusable multi-metatile structures; every metatile stamped from a prefab keeps its `<PREFAB>_<row>_<col>` label constant in `metatile_labels.json`."
   if multiPalette:
     notes.add ""
     notes.add "## Multi-palette export (colour groups)"
@@ -683,9 +658,10 @@ proc buildReadme(name: string, sheet: Tilesheet, segments: openArray[SegmentPlan
 # ------------------------------------------------------------------
 
 
-proc sheetStudioMetaJson(sheet: Tilesheet): string =
+proc sheetStudioMetaJson*(cleanName: string, sheet: Tilesheet): string =
   ## `{version: 2, name, sheet}` — JSON.stringify(_, null, 2)-exact, same
   ## shape the web app writes so its ZIP import restores everything.
+  ## The top-level name is the SANITIZED project name (TS parity: `clean`).
   proc colorObj(c: GbaColor): JVal =
     jObj(@[("r", jInt(c.r)), ("g", jInt(c.g)), ("b", jInt(c.b))])
   var paletteArr = newSeq[JVal]()
@@ -716,39 +692,283 @@ proc sheetStudioMetaJson(sheet: Tilesheet): string =
     bf.add ("terrain", jInt(b.terrain))
     bf.add ("priority", jBool(b.priority))
     bf.add ("background", jBool(b.background))
-    if b.palette != 0:
-      bf.add ("palette", jInt(b.palette))
     bf.add ("bottom", jArr(bottom))
     bf.add ("top", jArr(top))
+    # TS parity: `palette` is assigned AFTER block construction in the store,
+    # so JSON.stringify emits it AFTER top — keep the same byte order.
+    if b.palette != 0:
+      bf.add ("palette", jInt(b.palette))
     blocksArr.add jObj(bf)
   var sheetFields = newSeq[tuple[key: string, val: JVal]]()
   sheetFields.add ("name", jStr(sheet.name))
   sheetFields.add ("columns", jInt(sheet.columns))
   sheetFields.add ("rows", jInt(sheet.rows))
   sheetFields.add ("palette", jArr(paletteArr))
+  sheetFields.add ("blocks", jArr(blocksArr))
+  # TS parity: groups are assigned after sheet construction (import flow /
+  # grouping dialog), so JSON.stringify emits them AFTER blocks.
   if groupsArr.len > 0:
     sheetFields.add ("groups", jArr(groupsArr))
-  sheetFields.add ("blocks", jArr(blocksArr))
-  jsDump(jObj(@[("version", jInt(2)), ("name", jStr(sheet.name)),
+  jsDump(jObj(@[("version", jInt(2)), ("name", jStr(cleanName)),
                 ("sheet", jObj(sheetFields))]), 2)
+
+# ------------------------------------------------------------------
+# prefabs.json (root-level prefab manifest)
+# ------------------------------------------------------------------
+
+proc buildPrefabsJson*(prefabs: openArray[Prefab]): string =
+  ## How prefabs map to labeled metatiles — JSON.stringify(_, null, 2)-exact
+  ## (an absent source serializes as JSON null, like the TS `p.source ?? null`).
+  var items = newSeq[JVal]()
+  for p in prefabs:
+    var fields = newSeq[tuple[key: string, val: JVal]]()
+    fields.add ("name", jStr(p.name))
+    fields.add ("cols", jInt(p.cols))
+    fields.add ("rows", jInt(p.rows))
+    fields.add ("source", if p.source.len > 0: jStr(p.source) else: jNullVal())
+    fields.add ("note", jStr("prefab definition; metatiles stamped from this " &
+      "prefab are labeled <NAME>_<row>_<col> in metatile_labels.json"))
+    items.add jObj(fields)
+  jsDump(jObj(@[("version", jInt(1)), ("prefabs", jArr(items))]), 2)
+
+# ------------------------------------------------------------------
+# Per-colour-group tileset folders (groupSplit layout)
+# ------------------------------------------------------------------
+
+type
+  GroupFolderPlan* = object
+    folderName*: string        ## sanitized, unique under groups/
+    group*: ColorGroup
+    members*: seq[Block]       ## member blocks in sheet order (ids re-base)
+    palette*: seq[GbaColor]    ## this folder's slot-0 palette
+
+  GroupFolderInfo* = object
+    folderName*: string
+    groupName*: string
+    metatiles*: int
+    tiles*: int                ## unique subtiles total (summed per segment)
+    segments*: int             ## 1 = files sit directly in the group folder
+    originalIds*: seq[int]     ## original sheet metatile ids, re-based order
+
+proc planGroupFolders*(sheet: Tilesheet): tuple[plans: seq[GroupFolderPlan],
+                                                 warnings: seq[string]] =
+  ## One plan per colour group that actually owns blocks. Members are claimed
+  ## via the group's blockIds AND a matching Block.palette slot (guards stale
+  ## memberships); blocks whose palette is 0 are only exported when colour
+  ## group 0 claims them — everything else is skipped by group export.
+  ## Hi-colour groups (> 15 opaque colours) cannot be a single-palette
+  ## tileset: members are remapped onto the top-15 palette and every folder
+  ## where that happened is warned about — the studio copy stays exact.
+  var usedNames = initHashSet[string]()
+  for group in sheet.groups:
+    if group.blockIds.len == 0: continue
+    var members = newSeq[Block]()
+    for b in sheet.blocks:
+      if group.blockIds.contains(b.id) and b.palette == group.id:
+        members.add b
+    if members.len == 0: continue # empty / unclaimed group -> no folder
+    # Group 0 = primary palette slot: its blocks' indices are sheet-relative.
+    let srcPal = if group.id == 0: sheet.palette else: group.palette
+    var palette = normalizePalette16(srcPal, sheet.palette)
+    if opaqueCount(srcPal) > 15:
+      # hi-colour group: cap the folder palette to the top-15 and remap
+      palette = capPalette(srcPal, 15)
+      var shifted = 0
+      for mi in 0 ..< members.len:
+        shifted += countShiftedPixels(members[mi].bottom, srcPal, palette)
+        shifted += countShiftedPixels(members[mi].top, srcPal, palette)
+        members[mi].bottom = remapLayerToPalette(members[mi].bottom, srcPal, palette)
+        members[mi].top = remapLayerToPalette(members[mi].top, srcPal, palette)
+      result.warnings.add "Group folder \"" & group.name & "\" uses " &
+        $opaqueCount(srcPal) & " opaque colours — capped to its top 15 for " &
+        "the single-palette folder (" & $shifted & " shifted pixels)."
+    var folderName = sanitizeTilesetName(group.name)
+    if folderName.len == 0: folderName = "palette_" & $(group.id + 1)
+    if folderName in usedNames: folderName = folderName & "_" & $group.id
+    while folderName in usedNames: folderName = folderName & "_x"
+    usedNames.incl folderName
+    result.plans.add GroupFolderPlan(folderName: folderName, group: group,
+                                     members: members, palette: palette)
+
+proc mirroredSlots(palette: seq[GbaColor]): array[16, seq[GbaColor]] =
+  ## All-16-mirrors slots array for a single-palette tileset (group folders).
+  let p = normalizePalette16(palette, palette)
+  for i in 0 ..< 16: result[i] = p
+
+proc writeGroupFolder(entries: var OrderedTable[string, string],
+                      plan: GroupFolderPlan): GroupFolderInfo =
+  ## Write one group's self-contained single-palette tileset folder. Every
+  ## metatile is re-based to id 0..n-1 (group-member order) and references
+  ## palette slot 0; groups exceeding the caps split into `_00`, `_01`…
+  ## subfolders via the same computeSegments logic as the segmented layout.
+  let root = "groups/" & plan.folderName
+  var rebased = plan.members
+  for b in rebased.mitems: b.palette = 0
+  let tempSheet = Tilesheet(
+    name: plan.folderName,
+    columns: 8, # standard 8-block grid for a self-contained tileset
+    rows: max(1, ceilDiv(rebased.len, 8)),
+    palette: plan.palette,
+    blocks: rebased,
+  )
+  let slots = mirroredSlots(plan.palette)
+  let segments = computeSegments(tempSheet)
+  var tiles = 0
+  if segments.len == 1:
+    let artifacts = buildSegmentArtifacts(plan.folderName, segments[0].blocks, slots)
+    addSegmentFiles(entries, root, artifacts, slots)
+    tiles = artifacts.uniqueTiles
+  else:
+    for i in 0 ..< segments.len:
+      let segName = plan.folderName & "_" & ($i).align(2, '0')
+      let artifacts = buildSegmentArtifacts(segName, segments[i].blocks, slots)
+      addSegmentFiles(entries, root & "/_" & ($i).align(2, '0'), artifacts, slots)
+      tiles += artifacts.uniqueTiles
+  GroupFolderInfo(
+    folderName: plan.folderName,
+    groupName: plan.group.name,
+    metatiles: rebased.len,
+    tiles: tiles,
+    segments: segments.len,
+    originalIds: plan.members.mapIt(it.id),
+  )
+
+proc formatIdRanges*(ids: openArray[int]): string =
+  ## '0-37, 44, 50-63' style compression for long id lists.
+  if ids.len == 0: return "(none)"
+  var sorted = @ids
+  sorted.sort(system.cmp[int])
+  var parts = newSeq[string]()
+  var startVal = sorted[0]
+  var prev = sorted[0]
+  for idv in sorted[1 ..^ 1]:
+    if idv == prev + 1:
+      prev = idv
+      continue
+    parts.add(if startVal == prev: $startVal else: $startVal & "-" & $prev)
+    startVal = idv
+    prev = idv
+  parts.add(if startVal == prev: $startVal else: $startVal & "-" & $prev)
+  parts.join(", ")
+
+proc buildGroupedReadme(name: string, sheet: Tilesheet,
+                        infos: openArray[GroupFolderInfo],
+                        hasPrefabs: bool): string =
+  ## README for the groupSplit layout: one self-contained single-palette
+  ## tileset folder per colour group, with the original <-> re-based id map.
+  let totalSegments = infos.foldl(a + b.segments, 0)
+
+  var contents = newSeq[string]()
+  var folders = newSeq[string]()
+  for g in infos: folders.add "`groups/" & g.folderName & "/`"
+  contents.add "- " & folders.join(", ") &
+    " — one self-contained single-palette Porymap tileset per colour group (" &
+    $infos.len & " groups, " & $totalSegments &
+    " tileset" & (if totalSegments == 1: "" else: "s") & " total)"
+  contents.add "- Each group folder holds its own `tiles.png`, `palettes.json` (slot 0 = that group's palette; slots 1-15 mirror it), `palettes/00.pal…15.pal`, `metatiles.bin`, `metatile_attributes.bin`, `metatile_labels.json`"
+  contents.add "- Groups exceeding pokeemerald's " & $MaxMetatilesPerSegment &
+    "-metatile / " & $MaxTilesPerSegment &
+    "-tile caps are further split into `_00`, `_01`… subfolders inside the group folder — one tileset each"
+  if hasPrefabs:
+    contents.add "- `prefabs.json` — prefab definitions; metatiles stamped from a prefab are labeled `<NAME>_<row>_<col>` in `metatile_labels.json`"
+  contents.add "- `studio_meta.json` — the COMPLETE unsplit GBA Tileset Studio v2 project (all metatiles incl. every colour group; re-import the ZIP to keep editing everything as one multi-palette project)"
+
+  var installSteps = newSeq[string]()
+  for g in infos:
+    let tileRows = max(1, ceilDiv(g.tiles, SubtileColumns))
+    var lines = newSeq[string]()
+    lines.add "### `groups/" & g.folderName & "/` — \u201C" & g.groupName &
+      "\u201D (" & $g.metatiles & " metatiles, " & $g.tiles & " tiles" &
+      (if g.segments > 1: ", " & $g.segments & " segments" else: "") & ")"
+    lines.add ""
+    lines.add "1. Create the folder `data/tilesets/primary/general/" &
+      g.folderName & "/` (or secondary/... as appropriate)."
+    lines.add "2. Copy everything from `groups/" & g.folderName & "/` into it."
+    if g.segments > 1:
+      lines.add "   - This group exceeded the " & $MaxMetatilesPerSegment &
+        "-metatile / " & $MaxTilesPerSegment &
+        "-tile caps and was split into `" & g.folderName & "_00`…`" &
+        g.folderName & "_" & ($(g.segments - 1)).align(2, '0') &
+        "` — copy each `_00`-style subfolder as its own tileset (metatile ids continue across subfolders)."
+    lines.add "3. In `tileset.json`: `\"tilesImage\"` → `.../" & g.folderName &
+      "/tiles.png`, `\"numMetatiles\"` = " & $g.metatiles &
+      ", `\"numTiles\"` = 16 × " & $tileRows & " = " & $(SubtileColumns * tileRows) &
+      ", `\"numPalettes\"` = 16, and point `\"metatilesFile\"` / `\"metatileAttributesFile\"` at the .bin files."
+    lines.add "4. Register a tileset header (e.g. `gTileset_" & g.folderName &
+      "`) in `src/data/tilesets/headers.h` and `headers.c`."
+    lines.add "- Original → re-based metatile ids: original ids " &
+      formatIdRanges(g.originalIds) & " map to re-based ids 0…" &
+      $(g.metatiles - 1) & " in sheet order (`metatile_labels.json` is prefixed with `" &
+      g.folderName.toUpperAscii() & "_`)."
+    lines.add ""
+    installSteps.add lines.join("\n")
+
+  var notes = newSeq[string]()
+  notes.add "- The source sheet uses " & $sheet.groups.len &
+    " colour groups; each folder flattens ONE group into a conventional single-palette tileset: every `metatiles.bin` ref word uses palette slot 0, and slot 0 is that group's optimised 16-colour palette."
+  notes.add "- Metatile ids are re-based per folder (0…n-1, group-member order); the mapping back to the original project ids is listed per group above."
+  notes.add "- Metatiles whose palette slot is 0/undefined (the primary palette) are exported only when colour group 0 claims them; other ungrouped metatiles are not part of any group folder."
+  if hasPrefabs:
+    notes.add "- `prefabs.json` documents reusable multi-metatile structures; every metatile stamped from a prefab keeps its `<PREFAB>_<row>_<col>` label constant in `metatile_labels.json`."
+  notes.add "- Re-import this ZIP into GBA Tileset Studio: `studio_meta.json` restores the full unsplit multi-palette project pixel-perfectly."
+
+  result = "# " & name & " — Porymap tileset export, split by colour group (pokeemerald / pokeemerald-expansion)\n\n" &
+    "Generated by GBA Tileset Studio (16×16 editing model).\n\n" &
+    "## Contents\n" & contents.join("\n") & "\n\n" &
+    "## How to install into pokeemerald\n" & installSteps.join("\n") & "\n" &
+    "In Porymap, each group folder appears as its own tileset after rebuilding (`make`); assign metatile behaviors/labels as usual.\n\n" &
+    "## Colour groups / multi-palette notes\n" & notes.join("\n") & "\n"
 
 # ------------------------------------------------------------------
 # ZIP assembly
 # ------------------------------------------------------------------
 
 type
+  PorymapExportOptions* = object
+    ## Optional multi-palette / prefab switches for buildPorymapZip.
+    groupSplit*: bool   ## one single-palette tileset folder per colour group
+                        ## under groups/ (needs >1 group; falls back to the
+                        ## standard layout otherwise)
+    prefabs*: seq[Prefab]  ## non-empty -> root-level prefabs.json
+
   ExportResult* = object
     zipBytes*: string
     fileName*: string
-    segments*: int
+    segments*: int       ## tilesets written (groupSplit counts every folder)
+    groups*: int         ## colour-group folders written (groupSplit only)
     warnings*: seq[string]
     lossless*: bool
 
-proc buildPorymapZip*(name: string, sheet: Tilesheet): ExportResult =
-  ## Build the Porymap-ready ZIP entirely in memory.
+proc buildPorymapZip*(name: string, sheet: Tilesheet,
+                      opts = PorymapExportOptions()): ExportResult =
+  ## Build the Porymap-ready ZIP entirely in memory. Default opts keep the
+  ## fixed v1.2 layout (flat or segments/) — options only ADD behaviour.
   let clean = sanitizeTilesetName(name)
   var entries = initOrderedTable[string, string]()
+  let hasPrefabs = opts.prefabs.len > 0
+  let prefabsJson = if hasPrefabs: buildPrefabsJson(opts.prefabs) else: ""
 
+  # ---- groupSplit layout: one single-palette tileset folder per group ----
+  if opts.groupSplit and sheet.groups.len > 1:
+    let (plans, groupWarnings) = planGroupFolders(sheet)
+    if plans.len > 0:
+      var infos = newSeq[GroupFolderInfo]()
+      for plan in plans:
+        infos.add writeGroupFolder(entries, plan)
+      entries["studio_meta.json"] = sheetStudioMetaJson(clean, sheet)
+      if hasPrefabs: entries["prefabs.json"] = prefabsJson
+      entries["README.md"] = buildGroupedReadme(clean, sheet, infos, hasPrefabs)
+      return ExportResult(
+        zipBytes: createZipArchive(entries),
+        fileName: clean & "_porymap.zip",
+        segments: infos.foldl(a + b.segments, 0),
+        groups: infos.len,
+        warnings: groupWarnings,
+        lossless: groupWarnings.len == 0,
+      )
+    # every group empty -> fall through to the standard layout
+
+  # ---- standard layout: flat root (single segment) or segments/ folders ----
   # Honest slot planning: exact groups → 16 physical slots with explicit,
   # per-group warnings when the GBA format forces a colour decision.
   let plan = planSlotMapping(sheet)
@@ -777,13 +997,15 @@ proc buildPorymapZip*(name: string, sheet: Tilesheet): ExportResult =
       let segName = clean & "_" & ($i).align(2, '0')
       addSegmentFiles(entries, "segments/" & segName, artifacts[i], slots)
 
-  entries["studio_meta.json"] = sheetStudioMetaJson(sheet)
-  entries["README.md"] = buildReadme(clean, sheet, segments, artifacts)
+  if hasPrefabs: entries["prefabs.json"] = prefabsJson
+  entries["studio_meta.json"] = sheetStudioMetaJson(clean, sheet)
+  entries["README.md"] = buildReadme(clean, sheet, segments, artifacts, hasPrefabs)
 
   result = ExportResult(
     zipBytes: createZipArchive(entries),
     fileName: clean & "_porymap.zip",
     segments: segments.len,
+    groups: 0,
     warnings: plan.warnings,
     lossless: plan.lossless,
   )
@@ -811,6 +1033,9 @@ proc exportStats*(sheet: Tilesheet): seq[string] =
   else:
     result.add $sheet.blocks.len & "/" & $MaxMetatilesPerSegment &
       " of the Porymap metatile limit used"
+  if sheet.palette.len > 16:
+    result.add "(!) raw / unindexed import - " & $opaqueCount(sheet.palette) &
+      " colours in the primary palette (a GBA slot holds 15); export warns and maps honestly"
   if sheet.groups.len > 0:
     var hiColor = 0
     for g in sheet.groups:

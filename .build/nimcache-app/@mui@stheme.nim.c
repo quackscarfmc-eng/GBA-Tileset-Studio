@@ -19,66 +19,305 @@
 #undef far
 #undef powerpc
 #undef unix
+typedef struct tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg;
 typedef struct tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ;
+typedef struct NimStrPayload NimStrPayload;
+typedef struct NimStringV2 NimStringV2;
+typedef struct tyTuple__XOVT24GHXwqiEj5GCsEGCA tyTuple__XOVT24GHXwqiEj5GCsEGCA;
+typedef struct tyObject_StringTableObj__l9cGD7VXhUdilocknLX4S9aA tyObject_StringTableObj__l9cGD7VXhUdilocknLX4S9aA;
+typedef struct TNimTypeV2 TNimTypeV2;
+typedef struct Exception Exception;
+typedef struct RootObj RootObj;
+typedef struct tySequence__HUTew5FI3Xa3hNtshtkN2A tySequence__HUTew5FI3Xa3hNtshtkN2A;
+typedef struct tySequence__HUTew5FI3Xa3hNtshtkN2A_Content tySequence__HUTew5FI3Xa3hNtshtkN2A_Content;
 typedef struct tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw;
+typedef struct tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ;
 struct tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ {
 	NU8 r;
 	NU8 g;
 	NU8 b;
 	NU8 a;
 };
+struct tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg {
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ bgDeep;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ bgPanel;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ bgPanelHi;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ bgSunken;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ border;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ borderHi;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ textMain;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ textDim;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ textFaint;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ accent;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ accentDark;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ accentDim;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ amber;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ amberDim;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ danger;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ selectionGlow;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ hoverGlow;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ checkerDark;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ checkerLight;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ scrollBar;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ panelHover;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ accentHover;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ dangerHoverBg;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ accentBright;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ fieldBgFocus;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ scrollBarDim;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ hoverOutline;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ hoverCell;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ tipBg;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ tipShadow;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ toastBg;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ toastOk;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ toastBad;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ overlayDim;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ gridA;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ gridB;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ gridSub;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ gridPixel;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ gridPixelStrong;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ splitter;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ splitterHover;
+};
+typedef NU8 tyEnum_ThemeKind__5Vy77qyyLygS9c2mbtwrugg;
+struct NimStrPayload {
+	NI cap;
+	NIM_CHAR data[SEQ_DECL_SIZE];
+};
+struct NimStringV2 {
+	NI len;
+	NimStrPayload* p;
+};
+struct tyTuple__XOVT24GHXwqiEj5GCsEGCA {
+	NimStringV2 Field0;
+	NI Field1;
+};
+typedef NU8 tySet_tyEnum_ProcessOption__HJ39b3k58B9ca9b9ag0utGW8nw;
+typedef NU8 tySet_tyChar__nmiMWKVIe46vacnhAFrQvw[32];
+struct TNimTypeV2 {
+	void* destructor;
+	NI size;
+	NI16 align;
+	NI16 depth;
+	NU32* display;
+	void* traceImpl;
+	void* typeInfoV1;
+	NI flags;
+	void* vTable[SEQ_DECL_SIZE];
+};
+struct RootObj {
+	TNimTypeV2* m_type;
+};
+struct tySequence__HUTew5FI3Xa3hNtshtkN2A {
+  NI len; tySequence__HUTew5FI3Xa3hNtshtkN2A_Content* p;
+};
+struct Exception {
+	RootObj Sup;
+	Exception* parent;
+	NCSTRING name;
+	NimStringV2 message;
+	tySequence__HUTew5FI3Xa3hNtshtkN2A trace;
+	Exception* up;
+};
+typedef NimStringV2 tyArray__Re75IspeoxXy2oCZHwcRrA[2];
 struct tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw {
 	float x;
 	float y;
 	float width;
 	float height;
 };
+struct tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ {
+	NCSTRING procname;
+	NI line;
+	NCSTRING filename;
+};
+struct tySequence__HUTew5FI3Xa3hNtshtkN2A_Content { NI cap; tyObject_StackTraceEntry__KuruHgThWCy2BEsxpqrNUQ data[SEQ_DECL_SIZE]; };
+static N_INLINE(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ, color__uiZtheme_u54)(NI r_p0, NI g_p1, NI b_p2, NI a_p3);
 static N_INLINE(void, nimZeroMem)(void* p_p0, NI size_p1);
 static N_INLINE(void, nimSetMem__systemZmemory_u7)(void* a_p0, int v_p1, NI size_p2);
 static N_INLINE(NIM_BOOL*, nimErrorFlag)(void);
-N_CDECL(void, DrawRectangle)(int posX_p0, int posY_p1, int width_p2, int height_p3, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ color_p4);
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, systemPrefersDark__uiZtheme_u907)(void);
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, detectSystemPrefersDark__uiZtheme_u864)(void);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, tryCmdOut__uiZtheme_u858)(NimStringV2 cmd_p0);
+N_LIB_PRIVATE N_NIMCALL(tyTuple__XOVT24GHXwqiEj5GCsEGCA, execCmdEx__pureZosproc_u1741)(NimStringV2 command_p0, tySet_tyEnum_ProcessOption__HJ39b3k58B9ca9b9ag0utGW8nw options_p1, tyObject_StringTableObj__l9cGD7VXhUdilocknLX4S9aA* env_p2, NimStringV2 workingDir_p3, NimStringV2 input_p4);
+N_LIB_PRIVATE N_NIMCALL(void, eqdestroy___pureZosproc_u1785)(tyTuple__XOVT24GHXwqiEj5GCsEGCA* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(void, eqwasMoved___system_u2705)(NimStringV2* dest_p0);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, nsuStrip)(NimStringV2 s_p0, NIM_BOOL leading_p1, NIM_BOOL trailing_p2, tySet_tyChar__nmiMWKVIe46vacnhAFrQvw chars_p3);
+static N_INLINE(void, eqdestroy___system_u281)(NimStringV2 x_p0);
+N_LIB_PRIVATE N_NOCONV(void, deallocShared)(void* p_p0);
+static N_INLINE(NIM_BOOL, isObjDisplayCheck)(TNimTypeV2* source_p0, NI16 targetDepth_p1, NU32 token_p2);
+static N_INLINE(Exception*, nimBorrowCurrentException)(void);
+static N_INLINE(void, popCurrentException)(void);
+N_LIB_PRIVATE N_NIMCALL(void, eqcopy___stdZtypedthreads_u223)(Exception** dest_p0, Exception* src_p1, NIM_BOOL cyclic_p2);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, nsuToLowerAsciiStr)(NimStringV2 s_p0);
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, contains__pureZstrutils_u1899)(NimStringV2 s_p0, NimStringV2 sub_p1);
+static N_INLINE(void, appendString)(NimStringV2* dest_p0, NimStringV2 src_p1);
+static N_INLINE(void, copyMem__system_u1731)(void* dest_p0, void* source_p1, NI size_p2);
+static N_INLINE(void, nimCopyMem)(void* dest_p0, void* source_p1, NI size_p2);
 N_LIB_PRIVATE N_NOINLINE(void, raiseRangeErrorI)(NI64 i_p0, NI64 a_p1, NI64 b_p2);
+N_LIB_PRIVATE N_NOINLINE(void, raiseOverflow)(void);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, rawNewString)(NI space_p0);
+static N_INLINE(NimStringV2, slash___stdZprivateZospaths2_u88)(NimStringV2 head_p0, NimStringV2 tail_p1);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, nosjoinPath)(NimStringV2 head_p0, NimStringV2 tail_p1);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, nosgetHomeDir)(void);
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, nosfileExists)(NimStringV2 filename_p0);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, readFile__stdZsyncio_u529)(NimStringV2 filename_p0);
+N_LIB_PRIVATE N_NOINLINE(void, raiseIndexError2)(NI i_p0, NI n_p1);
+N_LIB_PRIVATE N_NIMCALL(void, eqsink___system_u2714)(NimStringV2* dest_p0, NimStringV2 src_p1);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, substr__system_u8888)(NimStringV2 s_p0, NI first_p1, NI last_p2);
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, nsuStartsWith)(NimStringV2 s_p0, NimStringV2 prefix_p1);
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, existsEnv__stdZenvvars_u20)(NimStringV2 key_p0);
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, getEnv__stdZenvvars_u15)(NimStringV2 key_p0, NimStringV2 default_p1);
+N_LIB_PRIVATE N_NIMCALL(void, applyPalette__uiZtheme_u913)(tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg* p_p0);
+static N_INLINE(NF32, min__system_u1169)(NF32 x_p0, NF32 y_p1);
+static N_INLINE(NF32, max__system_u1202)(NF32 x_p0, NF32 y_p1);
+static N_INLINE(NI, sc__uiZtheme_u948)(NI v_p0);
+static N_INLINE(void, DrawRectangle__uiZraylib_u293)(NI x_p0, NI y_p1, NI w_p2, NI h_p3, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ c_p4);
+N_CDECL(void, DrawRectangle)(int posX_p0, int posY_p1, int width_p2, int height_p3, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ color_p4);
 N_CDECL(void, DrawRectangleLinesEx)(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw rect_p0, float lineThick_p1, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ color_p2);
-static N_INLINE(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw, rect__uiZraylib_u206)(NF32 x_p0, NF32 y_p1, NF32 w_p2, NF32 h_p3);
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ CheckerDark__uiZtheme_u204 = {((NU8)38), ((NU8)44), ((NU8)52), ((NU8)255)}
+static N_INLINE(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw, rect__uiZraylib_u220)(NF32 x_p0, NF32 y_p1, NF32 w_p2, NF32 h_p3);
+N_LIB_PRIVATE N_NIMCALL(void, nimTestErrorFlag)(void);
+static const struct {
+  NI cap; NIM_CHAR data[0+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_2 = { 0 | NIM_STRLIT_FLAG, "" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_3 = {0, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_2};
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_4 = {0, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_2};
+static NIM_CONST tySet_tyChar__nmiMWKVIe46vacnhAFrQvw TM__EANAXOAe61Pzm4H8gReVHQ_5 = {
+0x00, 0x3e, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
 ;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ CheckerLight__uiZtheme_u214 = {((NU8)52), ((NU8)59), ((NU8)68), ((NU8)255)}
+static const struct {
+  NI cap; NIM_CHAR data[54+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_6 = { 54 | NIM_STRLIT_FLAG, "gsettings get org.gnome.desktop.interface color-scheme" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_7 = {54, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_6};
+static const struct {
+  NI cap; NIM_CHAR data[4+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_8 = { 4 | NIM_STRLIT_FLAG, "dark" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_9 = {4, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_8};
+static const struct {
+  NI cap; NIM_CHAR data[5+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_10 = { 5 | NIM_STRLIT_FLAG, "light" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_11 = {5, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_10};
+static const struct {
+  NI cap; NIM_CHAR data[12+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_13 = { 12 | NIM_STRLIT_FLAG, "kreadconfig6" };
+static const struct {
+  NI cap; NIM_CHAR data[12+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_14 = { 12 | NIM_STRLIT_FLAG, "kreadconfig5" };
+static const struct {
+  NI cap; NIM_CHAR data[34+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_16 = { 34 | NIM_STRLIT_FLAG, " --group General --key ColorScheme" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_17 = {34, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_16};
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_18 = {4, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_8};
+static const struct {
+  NI cap; NIM_CHAR data[39+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_19 = { 39 | NIM_STRLIT_FLAG, "xfconf-query -c xsettings -p /ThemeName" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_20 = {39, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_19};
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_21 = {4, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_8};
+static const struct {
+  NI cap; NIM_CHAR data[7+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_23 = { 7 | NIM_STRLIT_FLAG, "gtk-3.0" };
+static const struct {
+  NI cap; NIM_CHAR data[7+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_24 = { 7 | NIM_STRLIT_FLAG, "gtk-4.0" };
+static const struct {
+  NI cap; NIM_CHAR data[7+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_25 = { 7 | NIM_STRLIT_FLAG, ".config" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_26 = {7, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_25};
+static const struct {
+  NI cap; NIM_CHAR data[12+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_27 = { 12 | NIM_STRLIT_FLAG, "settings.ini" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_28 = {12, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_27};
+static const struct {
+  NI cap; NIM_CHAR data[33+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_35 = { 33 | NIM_STRLIT_FLAG, "gtk-application-prefer-dark-theme" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_36 = {33, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_35};
+static const struct {
+  NI cap; NIM_CHAR data[4+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_37 = { 4 | NIM_STRLIT_FLAG, "true" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_38 = {4, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_37};
+static const struct {
+  NI cap; NIM_CHAR data[14+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_39 = { 14 | NIM_STRLIT_FLAG, "gtk-theme-name" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_40 = {14, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_39};
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_41 = {4, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_8};
+static const struct {
+  NI cap; NIM_CHAR data[9+1];
+} TM__EANAXOAe61Pzm4H8gReVHQ_42 = { 9 | NIM_STRLIT_FLAG, "GTK_THEME" };
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_43 = {9, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_42};
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_44 = {9, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_42};
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_45 = {0, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_2};
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_46 = {4, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_8};
+static const NimStringV2 TM__EANAXOAe61Pzm4H8gReVHQ_47 = {5, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_10};
+static NIM_CONST tyArray__Re75IspeoxXy2oCZHwcRrA TM__EANAXOAe61Pzm4H8gReVHQ_12 = {{12, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_13},
+{12, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_14}}
 ;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ BgDeep__uiZtheme_u34 = {((NU8)13), ((NU8)17), ((NU8)22), ((NU8)255)}
+static NIM_CONST tyArray__Re75IspeoxXy2oCZHwcRrA TM__EANAXOAe61Pzm4H8gReVHQ_22 = {{7, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_23},
+{7, (NimStrPayload*)&TM__EANAXOAe61Pzm4H8gReVHQ_24}}
 ;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ Accent__uiZtheme_u124 = {((NU8)52), ((NU8)211), ((NU8)153), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ TextDim__uiZtheme_u104 = {((NU8)136), ((NU8)152), ((NU8)166), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ BgPanelHi__uiZtheme_u54 = {((NU8)27), ((NU8)35), ((NU8)44), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ BorderHi__uiZtheme_u84 = {((NU8)52), ((NU8)66), ((NU8)82), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ AccentDim__uiZtheme_u144 = {((NU8)23), ((NU8)63), ((NU8)50), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ AccentDark__uiZtheme_u134 = {((NU8)16), ((NU8)122), ((NU8)87), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ Danger__uiZtheme_u174 = {((NU8)248), ((NU8)113), ((NU8)113), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ TextMain__uiZtheme_u94 = {((NU8)224), ((NU8)232), ((NU8)238), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ TextFaint__uiZtheme_u114 = {((NU8)90), ((NU8)104), ((NU8)118), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ BgPanel__uiZtheme_u44 = {((NU8)21), ((NU8)27), ((NU8)34), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ Border__uiZtheme_u74 = {((NU8)38), ((NU8)48), ((NU8)60), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ BgSunken__uiZtheme_u64 = {((NU8)15), ((NU8)20), ((NU8)26), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ Amber__uiZtheme_u154 = {((NU8)251), ((NU8)191), ((NU8)36), ((NU8)255)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ HoverGlow__uiZtheme_u194 = {((NU8)255), ((NU8)255), ((NU8)255), ((NU8)22)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ SelectionGlow__uiZtheme_u184 = {((NU8)52), ((NU8)211), ((NU8)153), ((NU8)200)}
-;
-N_LIB_PRIVATE NIM_CONST tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ ScrollBar__uiZtheme_u224 = {((NU8)48), ((NU8)60), ((NU8)74), ((NU8)255)}
-;
+N_LIB_PRIVATE tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg DarkPal__uiZtheme_u446;
 extern NIM_THREADVAR NIM_BOOL nimInErrorMode__system_u4447;
+N_LIB_PRIVATE tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg LightPal__uiZtheme_u816;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ BgDeep__uiZtheme_u817;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ BgPanel__uiZtheme_u818;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ BgPanelHi__uiZtheme_u819;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ BgSunken__uiZtheme_u820;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ Border__uiZtheme_u821;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ BorderHi__uiZtheme_u822;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ TextMain__uiZtheme_u823;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ TextDim__uiZtheme_u824;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ TextFaint__uiZtheme_u825;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ Accent__uiZtheme_u826;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ AccentDark__uiZtheme_u827;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ AccentDim__uiZtheme_u828;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ Amber__uiZtheme_u829;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ AmberDim__uiZtheme_u830;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ Danger__uiZtheme_u831;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ SelectionGlow__uiZtheme_u832;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ HoverGlow__uiZtheme_u833;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ CheckerDark__uiZtheme_u834;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ CheckerLight__uiZtheme_u835;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ ScrollBar__uiZtheme_u836;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ PanelHover__uiZtheme_u837;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ AccentHover__uiZtheme_u838;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ DangerHoverBg__uiZtheme_u839;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ AccentBright__uiZtheme_u840;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ FieldBgFocus__uiZtheme_u841;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ ScrollBarDim__uiZtheme_u842;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ HoverOutline__uiZtheme_u843;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ HoverCell__uiZtheme_u844;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ TipBg__uiZtheme_u845;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ TipShadow__uiZtheme_u846;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ ToastBg__uiZtheme_u847;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ ToastOk__uiZtheme_u848;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ ToastBad__uiZtheme_u849;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ OverlayDim__uiZtheme_u850;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ GridA__uiZtheme_u851;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ GridB__uiZtheme_u852;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ GridSub__uiZtheme_u853;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ GridPixel__uiZtheme_u854;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ GridPixelStrong__uiZtheme_u855;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ Splitter__uiZtheme_u856;
+N_LIB_PRIVATE tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ SplitterHover__uiZtheme_u857;
+N_LIB_PRIVATE NI sysDarkCache__uiZtheme_u906 = ((NI)-1);
+N_LIB_PRIVATE tyEnum_ThemeKind__5Vy77qyyLygS9c2mbtwrugg gThemeKind__uiZtheme_u909 = ((tyEnum_ThemeKind__5Vy77qyyLygS9c2mbtwrugg)0);
+N_LIB_PRIVATE NIM_BOOL gResolvedDark__uiZtheme_u910 = NIM_TRUE;
+N_LIB_PRIVATE NF32 uiScale__uiZtheme_u947 = 1.0f;
+N_LIB_PRIVATE NI FontSmall__uiZtheme_u951 = ((NI)12);
+N_LIB_PRIVATE NI FontMedium__uiZtheme_u952 = ((NI)14);
+N_LIB_PRIVATE NI FontLarge__uiZtheme_u953 = ((NI)18);
+N_LIB_PRIVATE NI FontTitle__uiZtheme_u954 = ((NI)22);
+N_LIB_PRIVATE NI HeaderH__uiZtheme_u955 = ((NI)68);
+N_LIB_PRIVATE NI StatusH__uiZtheme_u956 = ((NI)26);
+N_LIB_PRIVATE NI LeftPanelW__uiZtheme_u957 = ((NI)172);
+N_LIB_PRIVATE NI RightPanelW__uiZtheme_u958 = ((NI)296);
+N_LIB_PRIVATE NI EditorH__uiZtheme_u959 = ((NI)268);
+N_LIB_PRIVATE NI Pad__uiZtheme_u960 = ((NI)8);
+extern NIM_THREADVAR Exception* currException__system_u4154;
 static N_INLINE(void, nimSetMem__systemZmemory_u7)(void* a_p0, int v_p1, NI size_p2) {
 	void* T1_;
 	T1_ = (void*)0;
@@ -96,7 +335,992 @@ NIM_BOOL* nimErr_;
 	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
 	}BeforeRet_: ;
 }
-static N_INLINE(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw, rect__uiZraylib_u206)(NF32 x_p0, NF32 y_p1, NF32 w_p2, NF32 h_p3) {
+static N_INLINE(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ, color__uiZtheme_u54)(NI r_p0, NI g_p1, NI b_p2, NI a_p3) {
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ result;
+	NU8 colontmpD_;
+	NU8 colontmpD__2;
+	NU8 colontmpD__3;
+	NU8 colontmpD__4;
+	nimZeroMem((void*)(&result), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	colontmpD_ = (NU8)0;
+	colontmpD__2 = (NU8)0;
+	colontmpD__3 = (NU8)0;
+	colontmpD__4 = (NU8)0;
+	colontmpD_ = ((NU8) (r_p0));
+	result.r = colontmpD_;
+	colontmpD__2 = ((NU8) (g_p1));
+	result.g = colontmpD__2;
+	colontmpD__3 = ((NU8) (b_p2));
+	result.b = colontmpD__3;
+	colontmpD__4 = ((NU8) (a_p3));
+	result.a = colontmpD__4;
+	return result;
+}
+static N_INLINE(void, eqdestroy___system_u281)(NimStringV2 x_p0) {
+}
+static N_INLINE(NIM_BOOL, isObjDisplayCheck)(TNimTypeV2* source_p0, NI16 targetDepth_p1, NU32 token_p2) {
+	NIM_BOOL result;
+	NIM_BOOL T1_;
+	T1_ = (NIM_BOOL)0;
+	T1_ = (targetDepth_p1 <= (*source_p0).depth);
+	if (!(T1_)) goto LA2_;
+	T1_ = ((*source_p0).display[targetDepth_p1] == token_p2);
+LA2_: ;
+	result = T1_;
+	return result;
+}
+static N_INLINE(Exception*, nimBorrowCurrentException)(void) {
+	Exception* result;
+	result = currException__system_u4154;
+	return result;
+}
+static N_INLINE(void, popCurrentException)(void) {
+	eqcopy___stdZtypedthreads_u223(&currException__system_u4154, (*currException__system_u4154).up, NIM_FALSE);
+}
+N_LIB_PRIVATE N_NIMCALL(NimStringV2, tryCmdOut__uiZtheme_u858)(NimStringV2 cmd_p0) {
+	NimStringV2 result;
+	tyTuple__XOVT24GHXwqiEj5GCsEGCA tmpTuple_1;
+	NimStringV2 outp_1;
+	tyTuple__XOVT24GHXwqiEj5GCsEGCA T3_;
+	NI code_1;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result.len = 0; result.p = NIM_NIL;
+	nimZeroMem((void*)(&tmpTuple_1), sizeof(tyTuple__XOVT24GHXwqiEj5GCsEGCA));
+	outp_1.len = 0; outp_1.p = NIM_NIL;
+	nimZeroMem((void*)(&T3_), sizeof(tyTuple__XOVT24GHXwqiEj5GCsEGCA));
+	T3_ = execCmdEx__pureZosproc_u1741(cmd_p0, 10, ((tyObject_StringTableObj__l9cGD7VXhUdilocknLX4S9aA*) NIM_NIL), TM__EANAXOAe61Pzm4H8gReVHQ_3, TM__EANAXOAe61Pzm4H8gReVHQ_4);
+	if (NIM_UNLIKELY(*nimErr_)) {eqdestroy___pureZosproc_u1785(&T3_); goto LA2_;}
+	tmpTuple_1 = T3_;
+	outp_1 = tmpTuple_1.Field0;
+	eqwasMoved___system_u2705((&tmpTuple_1.Field0));
+	code_1 = tmpTuple_1.Field1;
+	{
+		NimStringV2 T8_;
+		if (!(code_1 == ((NI)0))) goto LA6_;
+		T8_.len = 0; T8_.p = NIM_NIL;
+		T8_ = nsuStrip(outp_1, NIM_TRUE, NIM_TRUE, TM__EANAXOAe61Pzm4H8gReVHQ_5);
+		if (NIM_UNLIKELY(*nimErr_)) {eqdestroy___system_u281(T8_); goto LA2_;}
+		result = T8_;
+	}
+LA6_: ;
+	{
+		LA2_:;
+	}
+	{
+		if (outp_1.p && !(outp_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(outp_1.p);
+}
+		eqdestroy___pureZosproc_u1785((&tmpTuple_1));
+	}
+	if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
+	if (NIM_UNLIKELY(*nimErr_)) {
+		LA1_:;
+		if (isObjDisplayCheck(nimBorrowCurrentException()->Sup.m_type, 2, 3189274368)) {
+			*nimErr_ = NIM_FALSE;
+			popCurrentException();
+			LA12_:;
+		}
+	}
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+static N_INLINE(void, nimCopyMem)(void* dest_p0, void* source_p1, NI size_p2) {
+	void* T1_;
+	T1_ = (void*)0;
+	T1_ = memcpy(dest_p0, source_p1, ((size_t) (size_p2)));
+}
+static N_INLINE(void, copyMem__system_u1731)(void* dest_p0, void* source_p1, NI size_p2) {
+	nimCopyMem(dest_p0, source_p1, size_p2);
+}
+static N_INLINE(void, appendString)(NimStringV2* dest_p0, NimStringV2 src_p1) {
+{	{
+		NI TM__EANAXOAe61Pzm4H8gReVHQ_15;
+		if (!(((NI)0) < src_p1.len)) goto LA3_;
+		if ((src_p1.len) < ((NI)0) || (src_p1.len) > ((NI)IL64(9223372036854775807))){ raiseRangeErrorI(src_p1.len, ((NI)0), ((NI)IL64(9223372036854775807))); goto BeforeRet_;
+		}
+		copyMem__system_u1731(((void*) ((&(*(*dest_p0).p).data[(*dest_p0).len]))), ((void*) ((&(*src_p1.p).data[((NI)0)]))), (src_p1.len));
+		if (nimAddInt((*dest_p0).len, src_p1.len, &TM__EANAXOAe61Pzm4H8gReVHQ_15)) { raiseOverflow(); goto BeforeRet_;
+		};
+		(*dest_p0).len = (NI)(TM__EANAXOAe61Pzm4H8gReVHQ_15);
+		(*(*dest_p0).p).data[(*dest_p0).len] = 0;
+	}
+LA3_: ;
+	}BeforeRet_: ;
+}
+static N_INLINE(NimStringV2, slash___stdZprivateZospaths2_u88)(NimStringV2 head_p0, NimStringV2 tail_p1) {
+	NimStringV2 result;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result.len = 0; result.p = NIM_NIL;
+	result = nosjoinPath(head_p0, tail_p1);
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, detectSystemPrefersDark__uiZtheme_u864)(void) {
+	NIM_BOOL result;
+	NimStringV2 gs_1;
+	NimStringV2 xf_1;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	result = (NIM_BOOL)0;
+	gs_1.len = 0; gs_1.p = NIM_NIL;
+	xf_1.len = 0; xf_1.p = NIM_NIL;
+	gs_1 = tryCmdOut__uiZtheme_u858(TM__EANAXOAe61Pzm4H8gReVHQ_7);
+	if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
+	{
+		NimStringV2 s_1;
+		if (!(((NI)0) < gs_1.len)) goto LA4_;
+		s_1.len = 0; s_1.p = NIM_NIL;
+		s_1 = nsuToLowerAsciiStr(gs_1);
+		if (NIM_UNLIKELY(*nimErr_)) goto LA6_;
+		{
+			NIM_BOOL T9_;
+			T9_ = (NIM_BOOL)0;
+			T9_ = contains__pureZstrutils_u1899(s_1, TM__EANAXOAe61Pzm4H8gReVHQ_9);
+			if (NIM_UNLIKELY(*nimErr_)) goto LA6_;
+			if (!T9_) goto LA10_;
+			result = NIM_TRUE;
+			if (s_1.p && !(s_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(s_1.p);
+}
+			if (xf_1.p && !(xf_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(xf_1.p);
+}
+			if (gs_1.p && !(gs_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(gs_1.p);
+}
+			goto BeforeRet_;
+		}
+LA10_: ;
+		{
+			NIM_BOOL T14_;
+			T14_ = (NIM_BOOL)0;
+			T14_ = contains__pureZstrutils_u1899(s_1, TM__EANAXOAe61Pzm4H8gReVHQ_11);
+			if (NIM_UNLIKELY(*nimErr_)) goto LA6_;
+			if (!T14_) goto LA15_;
+			result = NIM_FALSE;
+			if (s_1.p && !(s_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(s_1.p);
+}
+			if (xf_1.p && !(xf_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(xf_1.p);
+}
+			if (gs_1.p && !(gs_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(gs_1.p);
+}
+			goto BeforeRet_;
+		}
+LA15_: ;
+		{
+			LA6_:;
+		}
+		{
+			if (s_1.p && !(s_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(s_1.p);
+}
+		}
+		if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
+	}
+LA4_: ;
+	{
+		NimStringV2 kr_1;
+		NI i_1;
+		kr_1.len = 0; kr_1.p = NIM_NIL;
+		i_1 = ((NI)0);
+		{
+			while (1) {
+				NimStringV2 ks_1;
+				NimStringV2 colontmpD_;
+				NimStringV2 T23_;
+				ks_1.len = 0; ks_1.p = NIM_NIL;
+				colontmpD_.len = 0; colontmpD_.p = NIM_NIL;
+				kr_1 = TM__EANAXOAe61Pzm4H8gReVHQ_12[(i_1)- 0];
+				T23_.len = 0; T23_.p = NIM_NIL;
+				T23_ = rawNewString(kr_1.len + 34);
+appendString((&T23_), kr_1);
+appendString((&T23_), TM__EANAXOAe61Pzm4H8gReVHQ_17);
+				colontmpD_ = T23_;
+				ks_1 = tryCmdOut__uiZtheme_u858(colontmpD_);
+				if (NIM_UNLIKELY(*nimErr_)) goto LA22_;
+				{
+					NimStringV2 colontmpD__2;
+					if (!(((NI)0) < ks_1.len)) goto LA26_;
+					colontmpD__2.len = 0; colontmpD__2.p = NIM_NIL;
+					colontmpD__2 = nsuToLowerAsciiStr(ks_1);
+					if (NIM_UNLIKELY(*nimErr_)) goto LA28_;
+					result = contains__pureZstrutils_u1899(colontmpD__2, TM__EANAXOAe61Pzm4H8gReVHQ_18);
+					if (NIM_UNLIKELY(*nimErr_)) goto LA28_;
+					if (colontmpD__2.p && !(colontmpD__2.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__2.p);
+}
+					if (colontmpD_.p && !(colontmpD_.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD_.p);
+}
+					if (ks_1.p && !(ks_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(ks_1.p);
+}
+					if (xf_1.p && !(xf_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(xf_1.p);
+}
+					if (gs_1.p && !(gs_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(gs_1.p);
+}
+					goto BeforeRet_;
+					{
+						LA28_:;
+					}
+					{
+						if (colontmpD__2.p && !(colontmpD__2.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__2.p);
+}
+					}
+					if (NIM_UNLIKELY(*nimErr_)) goto LA22_;
+				}
+LA26_: ;
+				{
+					if (!(((NI)1) <= i_1)) goto LA33_;
+					if (colontmpD_.p && !(colontmpD_.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD_.p);
+}
+					if (ks_1.p && !(ks_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(ks_1.p);
+}
+					goto LA20;
+				}
+LA33_: ;
+				i_1 += ((NI)1);
+				{
+					LA22_:;
+				}
+				{
+					if (colontmpD_.p && !(colontmpD_.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD_.p);
+}
+					if (ks_1.p && !(ks_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(ks_1.p);
+}
+				}
+				if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
+			}
+		} LA20: ;
+	}
+	xf_1 = tryCmdOut__uiZtheme_u858(TM__EANAXOAe61Pzm4H8gReVHQ_20);
+	if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
+	{
+		NimStringV2 colontmpD__3;
+		if (!(((NI)0) < xf_1.len)) goto LA39_;
+		colontmpD__3.len = 0; colontmpD__3.p = NIM_NIL;
+		colontmpD__3 = nsuToLowerAsciiStr(xf_1);
+		if (NIM_UNLIKELY(*nimErr_)) goto LA41_;
+		result = contains__pureZstrutils_u1899(colontmpD__3, TM__EANAXOAe61Pzm4H8gReVHQ_21);
+		if (NIM_UNLIKELY(*nimErr_)) goto LA41_;
+		if (colontmpD__3.p && !(colontmpD__3.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__3.p);
+}
+		if (xf_1.p && !(xf_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(xf_1.p);
+}
+		if (gs_1.p && !(gs_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(gs_1.p);
+}
+		goto BeforeRet_;
+		{
+			LA41_:;
+		}
+		{
+			if (colontmpD__3.p && !(colontmpD__3.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__3.p);
+}
+		}
+		if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
+	}
+LA39_: ;
+	{
+		NimStringV2 gtkver_1;
+		NI i_2;
+		gtkver_1.len = 0; gtkver_1.p = NIM_NIL;
+		i_2 = ((NI)0);
+		{
+			while (1) {
+				NimStringV2 ini_1;
+				NimStringV2 colontmpD__4;
+				NimStringV2 colontmpD__5;
+				NimStringV2 colontmpD__6;
+				ini_1.len = 0; ini_1.p = NIM_NIL;
+				colontmpD__4.len = 0; colontmpD__4.p = NIM_NIL;
+				colontmpD__5.len = 0; colontmpD__5.p = NIM_NIL;
+				colontmpD__6.len = 0; colontmpD__6.p = NIM_NIL;
+				gtkver_1 = TM__EANAXOAe61Pzm4H8gReVHQ_22[(i_2)- 0];
+				colontmpD__4 = nosgetHomeDir();
+				if (NIM_UNLIKELY(*nimErr_)) goto LA47_;
+				colontmpD__5 = slash___stdZprivateZospaths2_u88(colontmpD__4, TM__EANAXOAe61Pzm4H8gReVHQ_26);
+				if (NIM_UNLIKELY(*nimErr_)) goto LA47_;
+				colontmpD__6 = slash___stdZprivateZospaths2_u88(colontmpD__5, gtkver_1);
+				if (NIM_UNLIKELY(*nimErr_)) goto LA47_;
+				ini_1 = slash___stdZprivateZospaths2_u88(colontmpD__6, TM__EANAXOAe61Pzm4H8gReVHQ_28);
+				if (NIM_UNLIKELY(*nimErr_)) goto LA47_;
+				{
+					NIM_BOOL T50_;
+					T50_ = (NIM_BOOL)0;
+					T50_ = nosfileExists(ini_1);
+					if (NIM_UNLIKELY(*nimErr_)) goto LA47_;
+					if (!T50_) goto LA51_;
+					{
+						NimStringV2 ln_1;
+						NimStringV2 colontmp_;
+						NimStringV2 T56_;
+						NI first_1;
+						NI last_1;
+						NI eolpos_1;
+						ln_1.len = 0; ln_1.p = NIM_NIL;
+						colontmp_.len = 0; colontmp_.p = NIM_NIL;
+						ln_1.len = 0; ln_1.p = NIM_NIL;
+						colontmp_.len = 0; colontmp_.p = NIM_NIL;
+						T56_.len = 0; T56_.p = NIM_NIL;
+						T56_ = readFile__stdZsyncio_u529(ini_1);
+						if (NIM_UNLIKELY(*nimErr_)) {eqdestroy___system_u281(T56_); goto LA55_;}
+						colontmp_ = T56_;
+						first_1 = ((NI)0);
+						last_1 = ((NI)0);
+						eolpos_1 = ((NI)0);
+						{
+							while (1) {
+								NI colontmpD__7;
+								NI colontmpD__8;
+								NimStringV2 l_1;
+								NimStringV2 colontmpD__9;
+								NI T81_;
+								NimStringV2 T87_;
+								NimStringV2 T88_;
+								NimStringV2 T89_;
+								colontmpD__7 = (NI)0;
+								colontmpD__8 = (NI)0;
+								l_1.len = 0; l_1.p = NIM_NIL;
+								colontmpD__9.len = 0; colontmpD__9.p = NIM_NIL;
+								{
+									while (1) {
+										NIM_BOOL T62_;
+										NI TM__EANAXOAe61Pzm4H8gReVHQ_29;
+										T62_ = (NIM_BOOL)0;
+										T62_ = (last_1 < colontmp_.len);
+										if (!(T62_)) goto LA63_;
+										if (last_1 < 0 || last_1 >= colontmp_.len){ raiseIndexError2(last_1,colontmp_.len-1); goto LA59_;
+										}
+										T62_ = !((((NU8)(colontmp_.p->data[last_1])) == ((NU8)(13)) || ((NU8)(colontmp_.p->data[last_1])) == ((NU8)(10))));
+LA63_: ;
+										if (!T62_) goto LA61;
+										if (nimAddInt(last_1, ((NI)1), &TM__EANAXOAe61Pzm4H8gReVHQ_29)) { raiseOverflow(); goto LA59_;
+										};
+										last_1 = (NI)(TM__EANAXOAe61Pzm4H8gReVHQ_29);
+									} LA61: ;
+								}
+								eolpos_1 = last_1;
+								{
+									if (!(last_1 < colontmp_.len)) goto LA66_;
+									{
+										NI TM__EANAXOAe61Pzm4H8gReVHQ_30;
+										if (last_1 < 0 || last_1 >= colontmp_.len){ raiseIndexError2(last_1,colontmp_.len-1); goto LA59_;
+										}
+										if (!((NU8)(colontmp_.p->data[last_1]) == (NU8)(10))) goto LA70_;
+										if (nimAddInt(last_1, ((NI)1), &TM__EANAXOAe61Pzm4H8gReVHQ_30)) { raiseOverflow(); goto LA59_;
+										};
+										last_1 = (NI)(TM__EANAXOAe61Pzm4H8gReVHQ_30);
+									}
+									goto LA68_;
+LA70_: ;
+									{
+										NI TM__EANAXOAe61Pzm4H8gReVHQ_31;
+										if (last_1 < 0 || last_1 >= colontmp_.len){ raiseIndexError2(last_1,colontmp_.len-1); goto LA59_;
+										}
+										if (!((NU8)(colontmp_.p->data[last_1]) == (NU8)(13))) goto LA73_;
+										if (nimAddInt(last_1, ((NI)1), &TM__EANAXOAe61Pzm4H8gReVHQ_31)) { raiseOverflow(); goto LA59_;
+										};
+										last_1 = (NI)(TM__EANAXOAe61Pzm4H8gReVHQ_31);
+										{
+											NIM_BOOL T77_;
+											NI TM__EANAXOAe61Pzm4H8gReVHQ_32;
+											T77_ = (NIM_BOOL)0;
+											T77_ = (last_1 < colontmp_.len);
+											if (!(T77_)) goto LA78_;
+											if (last_1 < 0 || last_1 >= colontmp_.len){ raiseIndexError2(last_1,colontmp_.len-1); goto LA59_;
+											}
+											T77_ = ((NU8)(colontmp_.p->data[last_1]) == (NU8)(10));
+LA78_: ;
+											if (!T77_) goto LA79_;
+											if (nimAddInt(last_1, ((NI)1), &TM__EANAXOAe61Pzm4H8gReVHQ_32)) { raiseOverflow(); goto LA59_;
+											};
+											last_1 = (NI)(TM__EANAXOAe61Pzm4H8gReVHQ_32);
+										}
+LA79_: ;
+									}
+									goto LA68_;
+LA73_: ;
+LA68_: ;
+								}
+LA66_: ;
+								T81_ = (NI)0;
+								{
+									NI TM__EANAXOAe61Pzm4H8gReVHQ_33;
+									if (!NIM_FALSE) goto LA84_;
+									if (nimSubInt(last_1, ((NI)1), &TM__EANAXOAe61Pzm4H8gReVHQ_33)) { raiseOverflow(); goto LA59_;
+									};
+									colontmpD__7 = (NI)(TM__EANAXOAe61Pzm4H8gReVHQ_33);
+									T81_ = colontmpD__7;
+								}
+								goto LA82_;
+LA84_: ;
+								{
+									NI TM__EANAXOAe61Pzm4H8gReVHQ_34;
+									if (nimSubInt(eolpos_1, ((NI)1), &TM__EANAXOAe61Pzm4H8gReVHQ_34)) { raiseOverflow(); goto LA59_;
+									};
+									colontmpD__8 = (NI)(TM__EANAXOAe61Pzm4H8gReVHQ_34);
+									T81_ = colontmpD__8;
+								}
+LA82_: ;
+								T87_.len = 0; T87_.p = NIM_NIL;
+								T87_ = substr__system_u8888(colontmp_, first_1, T81_);
+								eqsink___system_u2714((&ln_1), T87_);
+								T88_.len = 0; T88_.p = NIM_NIL;
+								T88_ = nsuStrip(ln_1, NIM_TRUE, NIM_TRUE, TM__EANAXOAe61Pzm4H8gReVHQ_5);
+								if (NIM_UNLIKELY(*nimErr_)) {eqdestroy___system_u281(T88_); goto LA59_;}
+								colontmpD__9 = T88_;
+								T89_.len = 0; T89_.p = NIM_NIL;
+								T89_ = nsuToLowerAsciiStr(colontmpD__9);
+								if (NIM_UNLIKELY(*nimErr_)) {eqdestroy___system_u281(T89_); goto LA59_;}
+								l_1 = T89_;
+								{
+									NIM_BOOL T92_;
+									T92_ = (NIM_BOOL)0;
+									T92_ = nsuStartsWith(l_1, TM__EANAXOAe61Pzm4H8gReVHQ_36);
+									if (NIM_UNLIKELY(*nimErr_)) goto LA59_;
+									if (!(T92_)) goto LA93_;
+									T92_ = contains__pureZstrutils_u1899(l_1, TM__EANAXOAe61Pzm4H8gReVHQ_38);
+									if (NIM_UNLIKELY(*nimErr_)) goto LA59_;
+LA93_: ;
+									if (!T92_) goto LA94_;
+									result = NIM_TRUE;
+									if (colontmpD__9.p && !(colontmpD__9.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__9.p);
+}
+									if (l_1.p && !(l_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(l_1.p);
+}
+									if (colontmp_.p && !(colontmp_.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmp_.p);
+}
+									if (ln_1.p && !(ln_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(ln_1.p);
+}
+									if (colontmpD__6.p && !(colontmpD__6.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__6.p);
+}
+									if (colontmpD__5.p && !(colontmpD__5.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__5.p);
+}
+									if (colontmpD__4.p && !(colontmpD__4.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__4.p);
+}
+									if (ini_1.p && !(ini_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(ini_1.p);
+}
+									if (xf_1.p && !(xf_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(xf_1.p);
+}
+									if (gs_1.p && !(gs_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(gs_1.p);
+}
+									goto BeforeRet_;
+								}
+LA94_: ;
+								{
+									NIM_BOOL T98_;
+									T98_ = (NIM_BOOL)0;
+									T98_ = nsuStartsWith(l_1, TM__EANAXOAe61Pzm4H8gReVHQ_40);
+									if (NIM_UNLIKELY(*nimErr_)) goto LA59_;
+									if (!(T98_)) goto LA99_;
+									T98_ = contains__pureZstrutils_u1899(l_1, TM__EANAXOAe61Pzm4H8gReVHQ_41);
+									if (NIM_UNLIKELY(*nimErr_)) goto LA59_;
+LA99_: ;
+									if (!T98_) goto LA100_;
+									result = NIM_TRUE;
+									if (colontmpD__9.p && !(colontmpD__9.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__9.p);
+}
+									if (l_1.p && !(l_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(l_1.p);
+}
+									if (colontmp_.p && !(colontmp_.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmp_.p);
+}
+									if (ln_1.p && !(ln_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(ln_1.p);
+}
+									if (colontmpD__6.p && !(colontmpD__6.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__6.p);
+}
+									if (colontmpD__5.p && !(colontmpD__5.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__5.p);
+}
+									if (colontmpD__4.p && !(colontmpD__4.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__4.p);
+}
+									if (ini_1.p && !(ini_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(ini_1.p);
+}
+									if (xf_1.p && !(xf_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(xf_1.p);
+}
+									if (gs_1.p && !(gs_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(gs_1.p);
+}
+									goto BeforeRet_;
+								}
+LA100_: ;
+								{
+									if (!(eolpos_1 == last_1)) goto LA104_;
+									if (colontmpD__9.p && !(colontmpD__9.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__9.p);
+}
+									if (l_1.p && !(l_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(l_1.p);
+}
+									goto LA57;
+								}
+LA104_: ;
+								first_1 = last_1;
+								{
+									LA59_:;
+								}
+								{
+									if (colontmpD__9.p && !(colontmpD__9.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__9.p);
+}
+									if (l_1.p && !(l_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(l_1.p);
+}
+								}
+								if (NIM_UNLIKELY(*nimErr_)) goto LA55_;
+							}
+						} LA57: ;
+						{
+							LA55_:;
+						}
+						{
+							if (colontmp_.p && !(colontmp_.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmp_.p);
+}
+							if (ln_1.p && !(ln_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(ln_1.p);
+}
+						}
+						if (NIM_UNLIKELY(*nimErr_)) goto LA53_;
+					}
+					if (NIM_UNLIKELY(*nimErr_)) {
+						LA53_:;
+						if (isObjDisplayCheck(nimBorrowCurrentException()->Sup.m_type, 2, 3189274368)) {
+							*nimErr_ = NIM_FALSE;
+							popCurrentException();
+							LA111_:;
+						}
+					}
+					if (NIM_UNLIKELY(*nimErr_)) goto LA47_;
+				}
+LA51_: ;
+				{
+					if (!(((NI)1) <= i_2)) goto LA115_;
+					if (colontmpD__6.p && !(colontmpD__6.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__6.p);
+}
+					if (colontmpD__5.p && !(colontmpD__5.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__5.p);
+}
+					if (colontmpD__4.p && !(colontmpD__4.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__4.p);
+}
+					if (ini_1.p && !(ini_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(ini_1.p);
+}
+					goto LA45;
+				}
+LA115_: ;
+				i_2 += ((NI)1);
+				{
+					LA47_:;
+				}
+				{
+					if (colontmpD__6.p && !(colontmpD__6.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__6.p);
+}
+					if (colontmpD__5.p && !(colontmpD__5.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__5.p);
+}
+					if (colontmpD__4.p && !(colontmpD__4.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__4.p);
+}
+					if (ini_1.p && !(ini_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(ini_1.p);
+}
+				}
+				if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
+			}
+		} LA45: ;
+	}
+	{
+		NIM_BOOL T121_;
+		NimStringV2 t_1;
+		NimStringV2 colontmpD__10;
+		NimStringV2 T125_;
+		NimStringV2 T126_;
+		T121_ = (NIM_BOOL)0;
+		T121_ = existsEnv__stdZenvvars_u20(TM__EANAXOAe61Pzm4H8gReVHQ_43);
+		if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
+		if (!T121_) goto LA122_;
+		t_1.len = 0; t_1.p = NIM_NIL;
+		colontmpD__10.len = 0; colontmpD__10.p = NIM_NIL;
+		T125_.len = 0; T125_.p = NIM_NIL;
+		T125_ = getEnv__stdZenvvars_u15(TM__EANAXOAe61Pzm4H8gReVHQ_44, TM__EANAXOAe61Pzm4H8gReVHQ_45);
+		if (NIM_UNLIKELY(*nimErr_)) {eqdestroy___system_u281(T125_); goto LA124_;}
+		colontmpD__10 = T125_;
+		T126_.len = 0; T126_.p = NIM_NIL;
+		T126_ = nsuToLowerAsciiStr(colontmpD__10);
+		if (NIM_UNLIKELY(*nimErr_)) {eqdestroy___system_u281(T126_); goto LA124_;}
+		t_1 = T126_;
+		{
+			NIM_BOOL T129_;
+			T129_ = (NIM_BOOL)0;
+			T129_ = contains__pureZstrutils_u1899(t_1, TM__EANAXOAe61Pzm4H8gReVHQ_46);
+			if (NIM_UNLIKELY(*nimErr_)) goto LA124_;
+			if (!T129_) goto LA130_;
+			result = NIM_TRUE;
+			if (colontmpD__10.p && !(colontmpD__10.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__10.p);
+}
+			if (t_1.p && !(t_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(t_1.p);
+}
+			if (xf_1.p && !(xf_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(xf_1.p);
+}
+			if (gs_1.p && !(gs_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(gs_1.p);
+}
+			goto BeforeRet_;
+		}
+LA130_: ;
+		{
+			NIM_BOOL T134_;
+			T134_ = (NIM_BOOL)0;
+			T134_ = contains__pureZstrutils_u1899(t_1, TM__EANAXOAe61Pzm4H8gReVHQ_47);
+			if (NIM_UNLIKELY(*nimErr_)) goto LA124_;
+			if (!T134_) goto LA135_;
+			result = NIM_FALSE;
+			if (colontmpD__10.p && !(colontmpD__10.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__10.p);
+}
+			if (t_1.p && !(t_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(t_1.p);
+}
+			if (xf_1.p && !(xf_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(xf_1.p);
+}
+			if (gs_1.p && !(gs_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(gs_1.p);
+}
+			goto BeforeRet_;
+		}
+LA135_: ;
+		{
+			LA124_:;
+		}
+		{
+			if (colontmpD__10.p && !(colontmpD__10.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(colontmpD__10.p);
+}
+			if (t_1.p && !(t_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(t_1.p);
+}
+		}
+		if (NIM_UNLIKELY(*nimErr_)) goto LA1_;
+	}
+LA122_: ;
+	result = NIM_TRUE;
+	{
+		LA1_:;
+	}
+	{
+		if (xf_1.p && !(xf_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(xf_1.p);
+}
+		if (gs_1.p && !(gs_1.p->cap & NIM_STRLIT_FLAG)) {
+ deallocShared(gs_1.p);
+}
+	}
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, systemPrefersDark__uiZtheme_u907)(void) {
+	NIM_BOOL result;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	{
+		NI colontmpD_;
+		NI colontmpD__2;
+		if (!(sysDarkCache__uiZtheme_u906 < ((NI)0))) goto LA3_;
+		colontmpD_ = (NI)0;
+		colontmpD__2 = (NI)0;
+		{
+			NIM_BOOL T7_;
+			T7_ = (NIM_BOOL)0;
+			T7_ = detectSystemPrefersDark__uiZtheme_u864();
+			if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+			if (!T7_) goto LA8_;
+			colontmpD_ = ((NI)1);
+			sysDarkCache__uiZtheme_u906 = colontmpD_;
+		}
+		goto LA5_;
+LA8_: ;
+		{
+			colontmpD__2 = ((NI)0);
+			sysDarkCache__uiZtheme_u906 = colontmpD__2;
+		}
+LA5_: ;
+	}
+LA3_: ;
+	result = (sysDarkCache__uiZtheme_u906 == ((NI)1));
+	}BeforeRet_: ;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(void, applyPalette__uiZtheme_u913)(tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg* p_p0) {
+	BgDeep__uiZtheme_u817 = (*p_p0).bgDeep;
+	BgPanel__uiZtheme_u818 = (*p_p0).bgPanel;
+	BgPanelHi__uiZtheme_u819 = (*p_p0).bgPanelHi;
+	BgSunken__uiZtheme_u820 = (*p_p0).bgSunken;
+	Border__uiZtheme_u821 = (*p_p0).border;
+	BorderHi__uiZtheme_u822 = (*p_p0).borderHi;
+	TextMain__uiZtheme_u823 = (*p_p0).textMain;
+	TextDim__uiZtheme_u824 = (*p_p0).textDim;
+	TextFaint__uiZtheme_u825 = (*p_p0).textFaint;
+	Accent__uiZtheme_u826 = (*p_p0).accent;
+	AccentDark__uiZtheme_u827 = (*p_p0).accentDark;
+	AccentDim__uiZtheme_u828 = (*p_p0).accentDim;
+	Amber__uiZtheme_u829 = (*p_p0).amber;
+	AmberDim__uiZtheme_u830 = (*p_p0).amberDim;
+	Danger__uiZtheme_u831 = (*p_p0).danger;
+	SelectionGlow__uiZtheme_u832 = (*p_p0).selectionGlow;
+	HoverGlow__uiZtheme_u833 = (*p_p0).hoverGlow;
+	CheckerDark__uiZtheme_u834 = (*p_p0).checkerDark;
+	CheckerLight__uiZtheme_u835 = (*p_p0).checkerLight;
+	ScrollBar__uiZtheme_u836 = (*p_p0).scrollBar;
+	PanelHover__uiZtheme_u837 = (*p_p0).panelHover;
+	AccentHover__uiZtheme_u838 = (*p_p0).accentHover;
+	DangerHoverBg__uiZtheme_u839 = (*p_p0).dangerHoverBg;
+	AccentBright__uiZtheme_u840 = (*p_p0).accentBright;
+	FieldBgFocus__uiZtheme_u841 = (*p_p0).fieldBgFocus;
+	ScrollBarDim__uiZtheme_u842 = (*p_p0).scrollBarDim;
+	HoverOutline__uiZtheme_u843 = (*p_p0).hoverOutline;
+	HoverCell__uiZtheme_u844 = (*p_p0).hoverCell;
+	TipBg__uiZtheme_u845 = (*p_p0).tipBg;
+	TipShadow__uiZtheme_u846 = (*p_p0).tipShadow;
+	ToastBg__uiZtheme_u847 = (*p_p0).toastBg;
+	ToastOk__uiZtheme_u848 = (*p_p0).toastOk;
+	ToastBad__uiZtheme_u849 = (*p_p0).toastBad;
+	OverlayDim__uiZtheme_u850 = (*p_p0).overlayDim;
+	GridA__uiZtheme_u851 = (*p_p0).gridA;
+	GridB__uiZtheme_u852 = (*p_p0).gridB;
+	GridSub__uiZtheme_u853 = (*p_p0).gridSub;
+	GridPixel__uiZtheme_u854 = (*p_p0).gridPixel;
+	GridPixelStrong__uiZtheme_u855 = (*p_p0).gridPixelStrong;
+	Splitter__uiZtheme_u856 = (*p_p0).splitter;
+	SplitterHover__uiZtheme_u857 = (*p_p0).splitterHover;
+}
+N_LIB_PRIVATE N_NIMCALL(void, applyThemeKind__uiZtheme_u915)(tyEnum_ThemeKind__5Vy77qyyLygS9c2mbtwrugg k_p0) {
+	NIM_BOOL colontmpD_;
+	NIM_BOOL colontmpD__2;
+	NIM_BOOL colontmpD__3;
+	tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg colontmpD__4;
+	tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg colontmpD__5;
+	NIM_BOOL dark_1;
+	tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg T4_;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	colontmpD_ = (NIM_BOOL)0;
+	colontmpD__2 = (NIM_BOOL)0;
+	colontmpD__3 = (NIM_BOOL)0;
+	nimZeroMem((void*)(&colontmpD__4), sizeof(tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg));
+	nimZeroMem((void*)(&colontmpD__5), sizeof(tyObject_Palette__bQsiI7pCHZ7BEGIwJ9aO0xg));
+	gThemeKind__uiZtheme_u909 = k_p0;
+	switch (k_p0) {
+	case ((tyEnum_ThemeKind__5Vy77qyyLygS9c2mbtwrugg)0):
+	{
+		colontmpD_ = NIM_TRUE;
+		dark_1 = colontmpD_;
+	}
+	break;
+	case ((tyEnum_ThemeKind__5Vy77qyyLygS9c2mbtwrugg)1):
+	{
+		colontmpD__2 = NIM_FALSE;
+		dark_1 = colontmpD__2;
+	}
+	break;
+	case ((tyEnum_ThemeKind__5Vy77qyyLygS9c2mbtwrugg)2):
+	{
+		colontmpD__3 = systemPrefersDark__uiZtheme_u907();
+		if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+		dark_1 = colontmpD__3;
+	}
+	break;
+	default: __builtin_unreachable();
+	}
+	gResolvedDark__uiZtheme_u910 = dark_1;
+	{
+		if (!dark_1) goto LA7_;
+		colontmpD__4 = DarkPal__uiZtheme_u446;
+		T4_ = colontmpD__4;
+	}
+	goto LA5_;
+LA7_: ;
+	{
+		colontmpD__5 = LightPal__uiZtheme_u816;
+		T4_ = colontmpD__5;
+	}
+LA5_: ;
+	applyPalette__uiZtheme_u913((&T4_));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	}BeforeRet_: ;
+}
+static N_INLINE(NF32, min__system_u1169)(NF32 x_p0, NF32 y_p1) {
+	NF32 result;
+	NF32 colontmpD_;
+	NF32 colontmpD__2;
+	colontmpD_ = (NF32)0;
+	colontmpD__2 = (NF32)0;
+	{
+		NIM_BOOL T3_;
+		T3_ = (NIM_BOOL)0;
+		T3_ = (x_p0 <= y_p1);
+		if (T3_) goto LA4_;
+		T3_ = !((y_p1 == y_p1));
+LA4_: ;
+		if (!T3_) goto LA5_;
+		colontmpD_ = x_p0;
+		result = colontmpD_;
+	}
+	goto LA1_;
+LA5_: ;
+	{
+		colontmpD__2 = y_p1;
+		result = colontmpD__2;
+	}
+LA1_: ;
+	return result;
+}
+static N_INLINE(NF32, max__system_u1202)(NF32 x_p0, NF32 y_p1) {
+	NF32 result;
+	NF32 colontmpD_;
+	NF32 colontmpD__2;
+	colontmpD_ = (NF32)0;
+	colontmpD__2 = (NF32)0;
+	{
+		NIM_BOOL T3_;
+		T3_ = (NIM_BOOL)0;
+		T3_ = (y_p1 <= x_p0);
+		if (T3_) goto LA4_;
+		T3_ = !((y_p1 == y_p1));
+LA4_: ;
+		if (!T3_) goto LA5_;
+		colontmpD_ = x_p0;
+		result = colontmpD_;
+	}
+	goto LA1_;
+LA5_: ;
+	{
+		colontmpD__2 = y_p1;
+		result = colontmpD__2;
+	}
+LA1_: ;
+	return result;
+}
+static N_INLINE(NI, sc__uiZtheme_u948)(NI v_p0) {
+	NI result;
+	result = ((NI) (((NF32)(((NF32)(((NF32) (v_p0))) * (NF32)(uiScale__uiZtheme_u947))) + (NF32)(0.5f))));
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(void, setUiScale__uiZtheme_u961)(NF32 s_p0) {
+	NF32 T1_;
+	NI T2_;
+	NI T3_;
+	NI T4_;
+	NI T5_;
+	NI T6_;
+	NI T7_;
+	NI T8_;
+	NI T9_;
+	NI T10_;
+	NI T11_;
+NIM_BOOL* nimErr_;
+{nimErr_ = nimErrorFlag();
+	T1_ = (NF32)0;
+	T1_ = max__system_u1202(0.5f, s_p0);
+	uiScale__uiZtheme_u947 = min__system_u1169(2.5f, T1_);
+	T2_ = (NI)0;
+	T2_ = sc__uiZtheme_u948(((NI)12));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	FontSmall__uiZtheme_u951 = T2_;
+	T3_ = (NI)0;
+	T3_ = sc__uiZtheme_u948(((NI)14));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	FontMedium__uiZtheme_u952 = T3_;
+	T4_ = (NI)0;
+	T4_ = sc__uiZtheme_u948(((NI)18));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	FontLarge__uiZtheme_u953 = T4_;
+	T5_ = (NI)0;
+	T5_ = sc__uiZtheme_u948(((NI)22));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	FontTitle__uiZtheme_u954 = T5_;
+	T6_ = (NI)0;
+	T6_ = sc__uiZtheme_u948(((NI)68));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	HeaderH__uiZtheme_u955 = T6_;
+	T7_ = (NI)0;
+	T7_ = sc__uiZtheme_u948(((NI)26));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	StatusH__uiZtheme_u956 = T7_;
+	T8_ = (NI)0;
+	T8_ = sc__uiZtheme_u948(((NI)172));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LeftPanelW__uiZtheme_u957 = T8_;
+	T9_ = (NI)0;
+	T9_ = sc__uiZtheme_u948(((NI)296));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	RightPanelW__uiZtheme_u958 = T9_;
+	T10_ = (NI)0;
+	T10_ = sc__uiZtheme_u948(((NI)268));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	EditorH__uiZtheme_u959 = T10_;
+	T11_ = (NI)0;
+	T11_ = sc__uiZtheme_u948(((NI)8));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	Pad__uiZtheme_u960 = ((((NI)4) >= T11_) ? ((NI)4) : T11_);
+	}BeforeRet_: ;
+}
+static N_INLINE(void, DrawRectangle__uiZraylib_u293)(NI x_p0, NI y_p1, NI w_p2, NI h_p3, tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ c_p4) {
+{	if ((x_p0) < ((int)(-2147483647 -1)) || (x_p0) > ((int)2147483647)){ raiseRangeErrorI(x_p0, ((int)(-2147483647 -1)), ((int)2147483647)); goto BeforeRet_;
+	}
+	if ((y_p1) < ((int)(-2147483647 -1)) || (y_p1) > ((int)2147483647)){ raiseRangeErrorI(y_p1, ((int)(-2147483647 -1)), ((int)2147483647)); goto BeforeRet_;
+	}
+	if ((w_p2) < ((int)(-2147483647 -1)) || (w_p2) > ((int)2147483647)){ raiseRangeErrorI(w_p2, ((int)(-2147483647 -1)), ((int)2147483647)); goto BeforeRet_;
+	}
+	if ((h_p3) < ((int)(-2147483647 -1)) || (h_p3) > ((int)2147483647)){ raiseRangeErrorI(h_p3, ((int)(-2147483647 -1)), ((int)2147483647)); goto BeforeRet_;
+	}
+	DrawRectangle(((int) (x_p0)), ((int) (y_p1)), ((int) (w_p2)), ((int) (h_p3)), c_p4);
+	}BeforeRet_: ;
+}
+static N_INLINE(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw, rect__uiZraylib_u220)(NF32 x_p0, NF32 y_p1, NF32 w_p2, NF32 h_p3) {
 	tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw result;
 	NF32 colontmpD_;
 	NF32 colontmpD__2;
@@ -116,7 +1340,7 @@ static N_INLINE(tyObject_Rectangle__9a9bqBwKuZ6zkFS1LnzYyTpw, rect__uiZraylib_u2
 	result.height = colontmpD__4;
 	return result;
 }
-N_LIB_PRIVATE N_NIMCALL(void, drawPanel__uiZtheme_u235)(NI x_p0, NI y_p1, NI w_p2, NI h_p3, NIM_BOOL sunken_p4) {
+N_LIB_PRIVATE N_NIMCALL(void, drawPanel__uiZtheme_u963)(NI x_p0, NI y_p1, NI w_p2, NI h_p3, NIM_BOOL sunken_p4) {
 	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ colontmpD_;
 	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ colontmpD__2;
 	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ bg_1;
@@ -127,27 +1351,485 @@ NIM_BOOL* nimErr_;
 	nimZeroMem((void*)(&colontmpD__2), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
 	{
 		if (!sunken_p4) goto LA3_;
-		colontmpD_ = BgSunken__uiZtheme_u64;
+		colontmpD_ = BgSunken__uiZtheme_u820;
 		bg_1 = colontmpD_;
 	}
 	goto LA1_;
 LA3_: ;
 	{
-		colontmpD__2 = BgPanel__uiZtheme_u44;
+		colontmpD__2 = BgPanel__uiZtheme_u818;
 		bg_1 = colontmpD__2;
 	}
 LA1_: ;
-	if ((x_p0) < ((int)(-2147483647 -1)) || (x_p0) > ((int)2147483647)){ raiseRangeErrorI(x_p0, ((int)(-2147483647 -1)), ((int)2147483647)); goto BeforeRet_;
-	}
-	if ((y_p1) < ((int)(-2147483647 -1)) || (y_p1) > ((int)2147483647)){ raiseRangeErrorI(y_p1, ((int)(-2147483647 -1)), ((int)2147483647)); goto BeforeRet_;
-	}
-	if ((w_p2) < ((int)(-2147483647 -1)) || (w_p2) > ((int)2147483647)){ raiseRangeErrorI(w_p2, ((int)(-2147483647 -1)), ((int)2147483647)); goto BeforeRet_;
-	}
-	if ((h_p3) < ((int)(-2147483647 -1)) || (h_p3) > ((int)2147483647)){ raiseRangeErrorI(h_p3, ((int)(-2147483647 -1)), ((int)2147483647)); goto BeforeRet_;
-	}
-	DrawRectangle(((int) (x_p0)), ((int) (y_p1)), ((int) (w_p2)), ((int) (h_p3)), bg_1);
-	T6_ = rect__uiZraylib_u206(((NF32) (x_p0)), ((NF32) (y_p1)), ((NF32) (w_p2)), ((NF32) (h_p3)));
+	DrawRectangle__uiZraylib_u293(x_p0, y_p1, w_p2, h_p3, bg_1);
 	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
-	DrawRectangleLinesEx(T6_, 1.0f, Border__uiZtheme_u74);
+	T6_ = rect__uiZraylib_u220(((NF32) (x_p0)), ((NF32) (y_p1)), ((NF32) (w_p2)), ((NF32) (h_p3)));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DrawRectangleLinesEx(T6_, 1.0f, Border__uiZtheme_u821);
 	}BeforeRet_: ;
 }
+N_LIB_PRIVATE N_NIMCALL(NIM_BOOL, themeIsDark__uiZtheme_u911)(void) {
+	NIM_BOOL result;
+	result = gResolvedDark__uiZtheme_u910;
+	return result;
+}
+N_LIB_PRIVATE N_NIMCALL(void, atmuiatsthemedotnim_Init000)(void) {
+{
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T1_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T2_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T3_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T4_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T5_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T6_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T7_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T8_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T9_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T10_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T11_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T12_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T13_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T14_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T15_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T16_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T17_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T18_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T19_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T20_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T21_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T22_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T23_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T24_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T25_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T26_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T27_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T28_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T29_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T30_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T31_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T32_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T33_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T34_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T35_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T36_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T37_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T38_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T39_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T40_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T41_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T42_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T43_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T44_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T45_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T46_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T47_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T48_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T49_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T50_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T51_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T52_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T53_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T54_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T55_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T56_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T57_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T58_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T59_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T60_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T61_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T62_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T63_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T64_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T65_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T66_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T67_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T68_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T69_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T70_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T71_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T72_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T73_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T74_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T75_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T76_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T77_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T78_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T79_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T80_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T81_;
+	tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ T82_;
+NIM_BOOL* nimErr_;
+nimErr_ = nimErrorFlag();
+	nimZeroMem((void*)(&T1_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T1_ = color__uiZtheme_u54(((NI)13), ((NI)17), ((NI)22), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.bgDeep = T1_;
+	nimZeroMem((void*)(&T2_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T2_ = color__uiZtheme_u54(((NI)21), ((NI)27), ((NI)34), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.bgPanel = T2_;
+	nimZeroMem((void*)(&T3_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T3_ = color__uiZtheme_u54(((NI)27), ((NI)35), ((NI)44), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.bgPanelHi = T3_;
+	nimZeroMem((void*)(&T4_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T4_ = color__uiZtheme_u54(((NI)15), ((NI)20), ((NI)26), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.bgSunken = T4_;
+	nimZeroMem((void*)(&T5_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T5_ = color__uiZtheme_u54(((NI)38), ((NI)48), ((NI)60), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.border = T5_;
+	nimZeroMem((void*)(&T6_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T6_ = color__uiZtheme_u54(((NI)52), ((NI)66), ((NI)82), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.borderHi = T6_;
+	nimZeroMem((void*)(&T7_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T7_ = color__uiZtheme_u54(((NI)224), ((NI)232), ((NI)238), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.textMain = T7_;
+	nimZeroMem((void*)(&T8_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T8_ = color__uiZtheme_u54(((NI)136), ((NI)152), ((NI)166), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.textDim = T8_;
+	nimZeroMem((void*)(&T9_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T9_ = color__uiZtheme_u54(((NI)90), ((NI)104), ((NI)118), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.textFaint = T9_;
+	nimZeroMem((void*)(&T10_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T10_ = color__uiZtheme_u54(((NI)52), ((NI)211), ((NI)153), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.accent = T10_;
+	nimZeroMem((void*)(&T11_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T11_ = color__uiZtheme_u54(((NI)16), ((NI)122), ((NI)87), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.accentDark = T11_;
+	nimZeroMem((void*)(&T12_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T12_ = color__uiZtheme_u54(((NI)23), ((NI)63), ((NI)50), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.accentDim = T12_;
+	nimZeroMem((void*)(&T13_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T13_ = color__uiZtheme_u54(((NI)251), ((NI)191), ((NI)36), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.amber = T13_;
+	nimZeroMem((void*)(&T14_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T14_ = color__uiZtheme_u54(((NI)88), ((NI)66), ((NI)15), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.amberDim = T14_;
+	nimZeroMem((void*)(&T15_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T15_ = color__uiZtheme_u54(((NI)248), ((NI)113), ((NI)113), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.danger = T15_;
+	nimZeroMem((void*)(&T16_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T16_ = color__uiZtheme_u54(((NI)52), ((NI)211), ((NI)153), ((NI)200));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.selectionGlow = T16_;
+	nimZeroMem((void*)(&T17_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T17_ = color__uiZtheme_u54(((NI)255), ((NI)255), ((NI)255), ((NI)22));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.hoverGlow = T17_;
+	nimZeroMem((void*)(&T18_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T18_ = color__uiZtheme_u54(((NI)38), ((NI)44), ((NI)52), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.checkerDark = T18_;
+	nimZeroMem((void*)(&T19_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T19_ = color__uiZtheme_u54(((NI)52), ((NI)59), ((NI)68), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.checkerLight = T19_;
+	nimZeroMem((void*)(&T20_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T20_ = color__uiZtheme_u54(((NI)48), ((NI)60), ((NI)74), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.scrollBar = T20_;
+	nimZeroMem((void*)(&T21_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T21_ = color__uiZtheme_u54(((NI)38), ((NI)48), ((NI)60), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.panelHover = T21_;
+	nimZeroMem((void*)(&T22_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T22_ = color__uiZtheme_u54(((NI)30), ((NI)92), ((NI)72), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.accentHover = T22_;
+	nimZeroMem((void*)(&T23_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T23_ = color__uiZtheme_u54(((NI)120), ((NI)40), ((NI)40), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.dangerHoverBg = T23_;
+	nimZeroMem((void*)(&T24_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T24_ = color__uiZtheme_u54(((NI)120), ((NI)240), ((NI)200), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.accentBright = T24_;
+	nimZeroMem((void*)(&T25_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T25_ = color__uiZtheme_u54(((NI)11), ((NI)15), ((NI)20), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.fieldBgFocus = T25_;
+	nimZeroMem((void*)(&T26_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T26_ = color__uiZtheme_u54(((NI)40), ((NI)50), ((NI)62), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.scrollBarDim = T26_;
+	nimZeroMem((void*)(&T27_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T27_ = color__uiZtheme_u54(((NI)255), ((NI)255), ((NI)255), ((NI)200));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.hoverOutline = T27_;
+	nimZeroMem((void*)(&T28_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T28_ = color__uiZtheme_u54(((NI)255), ((NI)255), ((NI)255), ((NI)180));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.hoverCell = T28_;
+	nimZeroMem((void*)(&T29_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T29_ = color__uiZtheme_u54(((NI)8), ((NI)10), ((NI)13), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.tipBg = T29_;
+	nimZeroMem((void*)(&T30_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T30_ = color__uiZtheme_u54(((NI)0), ((NI)0), ((NI)0), ((NI)70));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.tipShadow = T30_;
+	nimZeroMem((void*)(&T31_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T31_ = color__uiZtheme_u54(((NI)16), ((NI)22), ((NI)28), ((NI)230));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.toastBg = T31_;
+	nimZeroMem((void*)(&T32_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T32_ = color__uiZtheme_u54(((NI)180), ((NI)240), ((NI)214), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.toastOk = T32_;
+	nimZeroMem((void*)(&T33_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T33_ = color__uiZtheme_u54(((NI)248), ((NI)130), ((NI)130), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.toastBad = T33_;
+	nimZeroMem((void*)(&T34_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T34_ = color__uiZtheme_u54(((NI)0), ((NI)0), ((NI)0), ((NI)160));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.overlayDim = T34_;
+	nimZeroMem((void*)(&T35_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T35_ = color__uiZtheme_u54(((NI)30), ((NI)38), ((NI)48), ((NI)200));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.gridA = T35_;
+	nimZeroMem((void*)(&T36_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T36_ = color__uiZtheme_u54(((NI)24), ((NI)30), ((NI)38), ((NI)200));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.gridB = T36_;
+	nimZeroMem((void*)(&T37_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T37_ = color__uiZtheme_u54(((NI)20), ((NI)25), ((NI)32), ((NI)160));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.gridSub = T37_;
+	nimZeroMem((void*)(&T38_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T38_ = color__uiZtheme_u54(((NI)18), ((NI)23), ((NI)30), ((NI)220));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.gridPixel = T38_;
+	nimZeroMem((void*)(&T39_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T39_ = color__uiZtheme_u54(((NI)8), ((NI)10), ((NI)14), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.gridPixelStrong = T39_;
+	nimZeroMem((void*)(&T40_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T40_ = color__uiZtheme_u54(((NI)46), ((NI)58), ((NI)72), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.splitter = T40_;
+	nimZeroMem((void*)(&T41_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T41_ = color__uiZtheme_u54(((NI)52), ((NI)211), ((NI)153), ((NI)180));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	DarkPal__uiZtheme_u446.splitterHover = T41_;
+	nimZeroMem((void*)(&T42_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T42_ = color__uiZtheme_u54(((NI)224), ((NI)228), ((NI)233), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.bgDeep = T42_;
+	nimZeroMem((void*)(&T43_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T43_ = color__uiZtheme_u54(((NI)248), ((NI)249), ((NI)251), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.bgPanel = T43_;
+	nimZeroMem((void*)(&T44_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T44_ = color__uiZtheme_u54(((NI)233), ((NI)237), ((NI)242), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.bgPanelHi = T44_;
+	nimZeroMem((void*)(&T45_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T45_ = color__uiZtheme_u54(((NI)220), ((NI)224), ((NI)231), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.bgSunken = T45_;
+	nimZeroMem((void*)(&T46_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T46_ = color__uiZtheme_u54(((NI)197), ((NI)204), ((NI)214), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.border = T46_;
+	nimZeroMem((void*)(&T47_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T47_ = color__uiZtheme_u54(((NI)156), ((NI)167), ((NI)181), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.borderHi = T47_;
+	nimZeroMem((void*)(&T48_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T48_ = color__uiZtheme_u54(((NI)26), ((NI)32), ((NI)40), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.textMain = T48_;
+	nimZeroMem((void*)(&T49_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T49_ = color__uiZtheme_u54(((NI)88), ((NI)100), ((NI)114), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.textDim = T49_;
+	nimZeroMem((void*)(&T50_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T50_ = color__uiZtheme_u54(((NI)134), ((NI)146), ((NI)160), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.textFaint = T50_;
+	nimZeroMem((void*)(&T51_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T51_ = color__uiZtheme_u54(((NI)5), ((NI)150), ((NI)105), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.accent = T51_;
+	nimZeroMem((void*)(&T52_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T52_ = color__uiZtheme_u54(((NI)4), ((NI)110), ((NI)78), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.accentDark = T52_;
+	nimZeroMem((void*)(&T53_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T53_ = color__uiZtheme_u54(((NI)198), ((NI)240), ((NI)222), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.accentDim = T53_;
+	nimZeroMem((void*)(&T54_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T54_ = color__uiZtheme_u54(((NI)191), ((NI)118), ((NI)4), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.amber = T54_;
+	nimZeroMem((void*)(&T55_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T55_ = color__uiZtheme_u54(((NI)250), ((NI)235), ((NI)200), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.amberDim = T55_;
+	nimZeroMem((void*)(&T56_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T56_ = color__uiZtheme_u54(((NI)211), ((NI)47), ((NI)47), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.danger = T56_;
+	nimZeroMem((void*)(&T57_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T57_ = color__uiZtheme_u54(((NI)5), ((NI)150), ((NI)105), ((NI)220));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.selectionGlow = T57_;
+	nimZeroMem((void*)(&T58_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T58_ = color__uiZtheme_u54(((NI)20), ((NI)30), ((NI)40), ((NI)16));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.hoverGlow = T58_;
+	nimZeroMem((void*)(&T59_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T59_ = color__uiZtheme_u54(((NI)214), ((NI)219), ((NI)227), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.checkerDark = T59_;
+	nimZeroMem((void*)(&T60_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T60_ = color__uiZtheme_u54(((NI)245), ((NI)246), ((NI)248), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.checkerLight = T60_;
+	nimZeroMem((void*)(&T61_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T61_ = color__uiZtheme_u54(((NI)172), ((NI)181), ((NI)194), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.scrollBar = T61_;
+	nimZeroMem((void*)(&T62_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T62_ = color__uiZtheme_u54(((NI)226), ((NI)232), ((NI)239), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.panelHover = T62_;
+	nimZeroMem((void*)(&T63_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T63_ = color__uiZtheme_u54(((NI)163), ((NI)224), ((NI)199), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.accentHover = T63_;
+	nimZeroMem((void*)(&T64_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T64_ = color__uiZtheme_u54(((NI)246), ((NI)205), ((NI)205), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.dangerHoverBg = T64_;
+	nimZeroMem((void*)(&T65_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T65_ = color__uiZtheme_u54(((NI)4), ((NI)128), ((NI)90), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.accentBright = T65_;
+	nimZeroMem((void*)(&T66_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T66_ = color__uiZtheme_u54(((NI)253), ((NI)254), ((NI)255), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.fieldBgFocus = T66_;
+	nimZeroMem((void*)(&T67_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T67_ = color__uiZtheme_u54(((NI)203), ((NI)211), ((NI)222), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.scrollBarDim = T67_;
+	nimZeroMem((void*)(&T68_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T68_ = color__uiZtheme_u54(((NI)20), ((NI)30), ((NI)40), ((NI)170));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.hoverOutline = T68_;
+	nimZeroMem((void*)(&T69_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T69_ = color__uiZtheme_u54(((NI)20), ((NI)30), ((NI)40), ((NI)150));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.hoverCell = T69_;
+	nimZeroMem((void*)(&T70_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T70_ = color__uiZtheme_u54(((NI)250), ((NI)251), ((NI)253), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.tipBg = T70_;
+	nimZeroMem((void*)(&T71_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T71_ = color__uiZtheme_u54(((NI)30), ((NI)40), ((NI)55), ((NI)60));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.tipShadow = T71_;
+	nimZeroMem((void*)(&T72_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T72_ = color__uiZtheme_u54(((NI)252), ((NI)253), ((NI)254), ((NI)235));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.toastBg = T72_;
+	nimZeroMem((void*)(&T73_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T73_ = color__uiZtheme_u54(((NI)5), ((NI)125), ((NI)90), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.toastOk = T73_;
+	nimZeroMem((void*)(&T74_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T74_ = color__uiZtheme_u54(((NI)200), ((NI)45), ((NI)45), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.toastBad = T74_;
+	nimZeroMem((void*)(&T75_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T75_ = color__uiZtheme_u54(((NI)30), ((NI)40), ((NI)55), ((NI)110));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.overlayDim = T75_;
+	nimZeroMem((void*)(&T76_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T76_ = color__uiZtheme_u54(((NI)178), ((NI)187), ((NI)199), ((NI)200));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.gridA = T76_;
+	nimZeroMem((void*)(&T77_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T77_ = color__uiZtheme_u54(((NI)196), ((NI)204), ((NI)214), ((NI)190));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.gridB = T77_;
+	nimZeroMem((void*)(&T78_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T78_ = color__uiZtheme_u54(((NI)205), ((NI)212), ((NI)221), ((NI)160));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.gridSub = T78_;
+	nimZeroMem((void*)(&T79_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T79_ = color__uiZtheme_u54(((NI)205), ((NI)210), ((NI)218), ((NI)220));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.gridPixel = T79_;
+	nimZeroMem((void*)(&T80_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T80_ = color__uiZtheme_u54(((NI)148), ((NI)156), ((NI)168), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.gridPixelStrong = T80_;
+	nimZeroMem((void*)(&T81_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T81_ = color__uiZtheme_u54(((NI)172), ((NI)181), ((NI)194), ((NI)255));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.splitter = T81_;
+	nimZeroMem((void*)(&T82_), sizeof(tyObject_Color__9cewEf5r6iJvqZFAa4PQjtQ));
+	T82_ = color__uiZtheme_u54(((NI)5), ((NI)150), ((NI)105), ((NI)200));
+	if (NIM_UNLIKELY(*nimErr_)) goto BeforeRet_;
+	LightPal__uiZtheme_u816.splitterHover = T82_;
+	BgDeep__uiZtheme_u817 = DarkPal__uiZtheme_u446.bgDeep;
+	BgPanel__uiZtheme_u818 = DarkPal__uiZtheme_u446.bgPanel;
+	BgPanelHi__uiZtheme_u819 = DarkPal__uiZtheme_u446.bgPanelHi;
+	BgSunken__uiZtheme_u820 = DarkPal__uiZtheme_u446.bgSunken;
+	Border__uiZtheme_u821 = DarkPal__uiZtheme_u446.border;
+	BorderHi__uiZtheme_u822 = DarkPal__uiZtheme_u446.borderHi;
+	TextMain__uiZtheme_u823 = DarkPal__uiZtheme_u446.textMain;
+	TextDim__uiZtheme_u824 = DarkPal__uiZtheme_u446.textDim;
+	TextFaint__uiZtheme_u825 = DarkPal__uiZtheme_u446.textFaint;
+	Accent__uiZtheme_u826 = DarkPal__uiZtheme_u446.accent;
+	AccentDark__uiZtheme_u827 = DarkPal__uiZtheme_u446.accentDark;
+	AccentDim__uiZtheme_u828 = DarkPal__uiZtheme_u446.accentDim;
+	Amber__uiZtheme_u829 = DarkPal__uiZtheme_u446.amber;
+	AmberDim__uiZtheme_u830 = DarkPal__uiZtheme_u446.amberDim;
+	Danger__uiZtheme_u831 = DarkPal__uiZtheme_u446.danger;
+	SelectionGlow__uiZtheme_u832 = DarkPal__uiZtheme_u446.selectionGlow;
+	HoverGlow__uiZtheme_u833 = DarkPal__uiZtheme_u446.hoverGlow;
+	CheckerDark__uiZtheme_u834 = DarkPal__uiZtheme_u446.checkerDark;
+	CheckerLight__uiZtheme_u835 = DarkPal__uiZtheme_u446.checkerLight;
+	ScrollBar__uiZtheme_u836 = DarkPal__uiZtheme_u446.scrollBar;
+	PanelHover__uiZtheme_u837 = DarkPal__uiZtheme_u446.panelHover;
+	AccentHover__uiZtheme_u838 = DarkPal__uiZtheme_u446.accentHover;
+	DangerHoverBg__uiZtheme_u839 = DarkPal__uiZtheme_u446.dangerHoverBg;
+	AccentBright__uiZtheme_u840 = DarkPal__uiZtheme_u446.accentBright;
+	FieldBgFocus__uiZtheme_u841 = DarkPal__uiZtheme_u446.fieldBgFocus;
+	ScrollBarDim__uiZtheme_u842 = DarkPal__uiZtheme_u446.scrollBarDim;
+	HoverOutline__uiZtheme_u843 = DarkPal__uiZtheme_u446.hoverOutline;
+	HoverCell__uiZtheme_u844 = DarkPal__uiZtheme_u446.hoverCell;
+	TipBg__uiZtheme_u845 = DarkPal__uiZtheme_u446.tipBg;
+	TipShadow__uiZtheme_u846 = DarkPal__uiZtheme_u446.tipShadow;
+	ToastBg__uiZtheme_u847 = DarkPal__uiZtheme_u446.toastBg;
+	ToastOk__uiZtheme_u848 = DarkPal__uiZtheme_u446.toastOk;
+	ToastBad__uiZtheme_u849 = DarkPal__uiZtheme_u446.toastBad;
+	OverlayDim__uiZtheme_u850 = DarkPal__uiZtheme_u446.overlayDim;
+	GridA__uiZtheme_u851 = DarkPal__uiZtheme_u446.gridA;
+	GridB__uiZtheme_u852 = DarkPal__uiZtheme_u446.gridB;
+	GridSub__uiZtheme_u853 = DarkPal__uiZtheme_u446.gridSub;
+	GridPixel__uiZtheme_u854 = DarkPal__uiZtheme_u446.gridPixel;
+	GridPixelStrong__uiZtheme_u855 = DarkPal__uiZtheme_u446.gridPixelStrong;
+	Splitter__uiZtheme_u856 = DarkPal__uiZtheme_u446.splitter;
+	SplitterHover__uiZtheme_u857 = DarkPal__uiZtheme_u446.splitterHover;
+	BeforeRet_: ;
+	nimTestErrorFlag();
+}
+}
+
